@@ -57,7 +57,7 @@ export async function listLedgerEntries(
  */
 export async function recalculateAccountBalance(
   cariFirmaId: string,
-  transaction?: any // firebase transaction
+  transaction?: any // data-layer transaction
 ): Promise<number> {
   const q = query(
     collection(db, LEDGER_COLLECTION),

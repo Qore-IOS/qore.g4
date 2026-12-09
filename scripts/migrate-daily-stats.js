@@ -21,10 +21,10 @@
  *   node scripts/migrate-daily-stats.js --days 365 --apply
  *   node scripts/migrate-daily-stats.js --days 365 --apply --delete-legacy
  *
- * Env: GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL
+ * Env: APP_BASE_URL
  */
-const admin = require('./db/script-store.cjs');
-const { initAdmin } = require('./lib/database-project');
+const store = require('./db/script-store.cjs');
+const { connectDatabase } = require('./lib/database-project');
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -41,12 +41,10 @@ function parseArgs() {
   return out;
 }
 
-// Kimlik bilgisi ve proje kimliği çözümü scripts/lib/firebase-project.js'te
-// ortaklaştırıldı: eksik/yanlış GOOGLE_APPLICATION_CREDENTIALS durumunda ham
-// ENOENT yerine ne yapılacağını söyleyen bir hata verir, proje kimliğini de
-// env yoksa `.firebaserc`'den çözer.
+// Bağlantı scripts/lib/database-project.js'te ortaklaştırıldı: APP_BASE_URL
+// yoksa ne yapılacağını söyleyen bir hatayla durur.
 function init() {
-  return initAdmin(admin, { quiet: true }).db;
+  return connectDatabase().db;
 }
 
 function formatDateKey(date) {
@@ -79,8 +77,8 @@ async function discoverCompanies(db) {
 }
 
 async function computeDailyStatsForCompany(db, date, companyId) {
-  const dayStart = admin.firestore.Timestamp.fromDate(startOfDay(date));
-  const dayEnd = admin.firestore.Timestamp.fromDate(endOfDay(date));
+  const dayStart = store.Timestamp.fromDate(startOfDay(date));
+  const dayEnd = store.Timestamp.fromDate(endOfDay(date));
 
   const snap = await db.collection('tuketimKayitlari')
     .where('companyId', '==', companyId)
@@ -148,8 +146,8 @@ async function main() {
             companyId,
             totalCount: stats.totalCount,
             byLab: stats.byLab,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: store.FieldValue.serverTimestamp(),
+            updatedAt: store.FieldValue.serverTimestamp(),
           }, { merge: true });
         }
         counters.written++;

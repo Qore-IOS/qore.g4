@@ -43,7 +43,7 @@ export const PATTERNS = {
   INVOICE_NUMBER: /^[A-Za-z0-9\-._/\s]{1,100}$/,
   /** Transaction ID pattern */
   TRANSACTION_ID: /^MK-[A-Za-z0-9]{8,20}$/,
-  /** Firebase document ID pattern */
+  /** document ID pattern */
   DOCUMENT_ID: /^[A-Za-z0-9_-]{1,128}$/,
   /** User ID (Personel kimliği) pattern */
   USER_ID: /^[A-Za-z0-9]{20,128}$/,
@@ -186,7 +186,7 @@ export const malKabulHeaderSchema = z.object({
   depotName: z.string().min(1).max(200),
   userId: z.string().min(1),
   userName: z.string().min(1).max(200),
-  timestamp: z.any(), // Firestore Timestamp
+  timestamp: z.any(), // Timestamp
   itemCount: z.number().int().min(0),
   brands: z.array(z.string().max(100)),
   mode: z.enum(['verified', 'unverified']),

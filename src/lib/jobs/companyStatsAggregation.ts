@@ -23,9 +23,8 @@
  *    actionForms: { todayTechnical, todayApplication, last30DaysTotal },
  *  }
  *
- * Güvenlik: companyStats koleksiyonu sadece companyId match veya
- * superAdmin için okunabilir. Yazma sadece Cloud Functions tarafından
- * (admin SDK bypass eder).
+ * Yazma yalnızca bu arka plan işi tarafından (sunucu tarafı, adminDb)
+ * yapılır. Uygulamada giriş yoktur; erişim dağıtım seviyesinde korunur.
  */
 
 

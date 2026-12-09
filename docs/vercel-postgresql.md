@@ -34,6 +34,12 @@ kurumun erişim katmanını kullanın. Dosyalar Blob'da private tutulur; uygulam
 Okuma sürümlerini kullanan işlemler eşzamanlı değişiklikte yeniden denenir.
 Tarayıcı yalnız Next.js veri API'sine bağlanır. SQL bağlantısı sunucuda kalır.
 
+**Yalnız sunucu koleksiyonları.** `src/lib/data/server-only-collections.ts`
+içindeki koleksiyonlar (`calendarConnections`, `calendarOAuthStates` — takvim
+OAuth token'ları) `/api/data` üzerinden okunamaz/yazılamaz; istek 403 döner.
+Bunlara yalnızca sunucu kodu `adminDb` ile erişir. Gizli bilgi taşıyan yeni bir
+koleksiyon bu listeye eklenmelidir.
+
 Eski iş modüllerinin kullandığı belge API'si uygulamanın kendi adaptörüdür;
 Firebase paketi veya uzak Firebase servisi değildir. Abonelikler görünür sayfada
 15 saniyede bir yenilenir. Eski SDK'nın çevrimdışı yazma kuyruğu kaldırılmıştır;
@@ -100,10 +106,28 @@ derleme tanıları ve TypeScript kontrolü ayrıca incelenmelidir.
 
 Paketlenmiş Android/masaüstü terminalde `NEXT_PUBLIC_API_BASE_URL` uygulamanın
 Vercel adresidir. Paket Firebase anahtarı veya SQL parolası taşımaz. Kurumsal
-masaüstü istemcileri için sunucuda `QORE_ALLOWED_ORIGINS` tam origin listesiyle ayarlanmalıdır (örneğin `capacitor://localhost,http://localhost`). Vercel erişim koruması da bu istemci akışına uygun yapılandırılmalıdır.
+masaüstü istemcileri için sunucuda `QORE_ALLOWED_ORIGINS` tam origin listesiyle ayarlanmalıdır (Android Capacitor `https://localhost`, Electron gömülü paketi `app://terminal`). `/api/data`, `/api/files`, `/api/tasks` ve `/api/health/admin` bu listeyi uygular. Vercel erişim koruması da bu istemci akışına uygun yapılandırılmalıdır.
 
 Ceomed işçileri `scripts/db/script-store.cjs` üzerinden aynı Next.js HTTP API'sini
 kullanır. Makinede `APP_BASE_URL` ayarlayın; Google servis hesabı JSON'u gerekmez.
 Vercel erişim koruması varsa işçi için `VERCEL_AUTOMATION_BYPASS_SECRET` kullanın.
 Oracle Forms/Windows işçilerinin fiziksel ERP entegrasyonu bu Linux ortamında
 çalıştırılarak doğrulanmamıştır.
+
+## Bilinen sınırlar ve riskler
+
+- **Açık API.** Uygulamada giriş olmadığı için `/api/data`, `/api/files` ve AI
+  uçları dağıtıma ulaşabilen herkese açıktır. Vercel Hobby'de Standard
+  Protection üretim alan adını korumayabilir; üretim için uygun plan veya kurumun
+  erişim katmanı gerekir.
+- **Yoklama maliyeti.** `onSnapshot` görünür sekmede 15 sn'de bir sorgu atar.
+  Açık sekme × abonelik sayısı Vercel fonksiyon çağrısı ve Neon işlem süresi
+  olarak faturalanır; plan limitleri izlenmelidir.
+- **Terminal yazımları.** Yerel önbellek ve kalıcı yazma kuyruğu yoktur;
+  bağlantı yokken yazım yapılamaz, sonucu belirsiz yazım otomatik yeniden
+  denenmez.
+- **Veri taşıma.** Eski Firebase projesinden otomatik veri taşıma yapılmamıştır;
+  gerekirse ayrı ve onaylı bir iş olarak planlanmalıdır.
+- **Desteklenmeyen API.** `db.listCollections()` adaptörde yoktur;
+  `scripts/lib/tenant-collections.js` kullanan `audit-collections` ve
+  `backfill-company-id` betikleri bu nedenle çalışmaz.

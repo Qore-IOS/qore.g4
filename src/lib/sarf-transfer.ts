@@ -189,7 +189,7 @@ export async function confirmSarfDelivery({ transfer, companyId, isSuperAdmin, u
     allToShip.push(...available.slice(0, item.adet));
   }
 
-  // Firestore batch limiti 500 — 450'lik parçalara böl.
+  // /api/data işlem limiti 500 — 450'lik parçalara böl.
   const BATCH_LIMIT = 450;
   const batches = [];
   let current = writeBatch(db);

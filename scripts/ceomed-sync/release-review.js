@@ -15,7 +15,7 @@
  *
  * Gerçek gönderim modunda (`ORACLE_FILL_ONLY=0`) bu durum hiç oluşmaz.
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 
 const COLLECTION = 'ceomedIrsaliyeGirisJobs';
 
@@ -32,8 +32,7 @@ async function main() {
 
   if (!projectId) throw new Error('APP_BASE_URL tanımsız.');
 
-  admin.initializeApp();
-  const db = admin.firestore();
+  const db = store.connect();
 
   let q = db.collection(COLLECTION).where('status', '==', 'awaiting_review');
   if (companyId) q = q.where('companyId', '==', companyId);
@@ -68,8 +67,8 @@ async function main() {
   snap.forEach((d) => {
     batch.update(d.ref, {
       status: 'previewed',
-      reviewCompletedAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      reviewCompletedAt: store.FieldValue.serverTimestamp(),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
   });
   await batch.commit();

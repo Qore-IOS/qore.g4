@@ -1,4 +1,4 @@
-import { doc, runTransaction, Timestamp, type Firestore } from './data/client';
+import { doc, runTransaction, Timestamp, type DocumentDatabase } from './data/client';
 
 type FormTypeLetter = 'T' | 'A';
 
@@ -29,7 +29,7 @@ const formatSeq = (seq: number) => (seq <= 9999 ? String(seq).padStart(4, '0') :
  *
  * ═══ BU FONKSİYON ÜRETİMİ İKİ KEZ DURDURDU. OKUMADAN DEĞİŞTİRMEYİN. ═══
  *
- * Form kaydetme yolunda. Buradaki her Firestore erişimi, tüm teknik servis ve
+ * Form kaydetme yolunda. Buradaki her veritabanı erişimi, tüm teknik servis ve
  * aplikasyon formlarının kaydedilebilmesinin ön koşulu.
  *
  * 1. OLAY (#1811): buraya bir `list` sorgusu eklendi. Kurallar list'i belge
@@ -48,17 +48,18 @@ const formatSeq = (seq: number) => (seq <= 9999 ? String(seq).padStart(4, '0') :
  *    üretimdeki her kullanıcının dokümanı ZATEN VARDI. Yeni bir doküman
  *    kimliğine geçmek, herkesi "ilk kez okuma" durumuna soktu.
  *
- * KURAL: burada yalnızca VAR OLDUĞU GARANTİ olan tek bir dokümana `get` yapın.
- * Yeni bir sayaç kimliğine geçmek, önce `firestore.rules`'da var olmayan
- * belgeye okuma izni verilmesini (ve o kuralın CANLIYA ÇIKMASINI) gerektirir.
+ * GEÇMİŞ KURAL: eski belge deposunda yalnızca VAR OLDUĞU GARANTİ olan tek bir
+ * dokümana `get` yapılabiliyordu. PostgreSQL geçişiyle o erişim kuralı
+ * kalktı; yeni bir sayaç kimliğine geçiş artık kural değişikliği gerektirmez
+ * ama ayrı bir değişiklik olarak test edilip doğrulanmalıdır.
  *
  * Bilinen açık: sayaç kullanıcı bazlı olduğu için aynı Ceomed ön ekine düşen
  * iki personel aynı irsaliye numarasını üretebiliyor. Ceomed mükerreri
  * reddediyor, yani sessiz yanlış kayıt değil, panelde `failed` iş olarak çıkar.
- * Çözümü kural değişikliği gerektirir; ayrıntı ORACLE-IRSALIYE.md.
+ * Çözümü şirket bazlı sayaca geçiştir; ayrıntı ORACLE-IRSALIYE.md.
  */
 export async function reserveActionFormNumber(params: {
-  db: Firestore;
+  db: DocumentDatabase;
   companyId?: string | null;
   userUid: string;
   userName?: string | null;

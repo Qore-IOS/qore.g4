@@ -23,7 +23,7 @@
  *   check-stock-usage.bat --stok-kodu 03753379001
  *   check-stock-usage.bat --stok-kodu 03753379001 --gun 2026-08-11
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 
 const STOK_KOLEKSIYONLARI = ['personalStock', 'poolWarehouseStock'];
 const FORM_KOLEKSIYONLARI = {
@@ -64,8 +64,7 @@ async function main() {
   }
   const gun = argOku('gun', new Date().toISOString().slice(0, 10));
 
-  admin.initializeApp();
-  const db = admin.firestore();
+  const db = store.connect();
 
   yaz(`Stok kodu : ${stokKodu}`);
   yaz(`Gün       : ${gun}\n`);

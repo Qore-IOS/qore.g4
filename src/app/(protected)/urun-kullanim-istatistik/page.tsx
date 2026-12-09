@@ -74,7 +74,7 @@ export default function UrunKullanimIstatistikPage() {
         )
       );
 
-      // Normalize Firestore Timestamp -> Date for consumption
+      // Normalize Timestamp -> Date for consumption
       const normalizedConsumption = consumptionSnap.docs.map(d => {
         const raw = d.data() as any;
         if (raw?.consumptionTimestamp instanceof Timestamp) {

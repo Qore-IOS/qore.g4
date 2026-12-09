@@ -116,8 +116,8 @@ export default function DashboardPanel({
   const { data: purchasingTasks = [], isLoading: tasksLoading } = usePurchasingTasks();
   const { data: expiringCountServer = 0, isLoading: expiringLoading } = useExpiringProductsCount();
 
-  // Faz 5: Pre-aggregated özet — anlık KPI değerleri (Cloud Function tarafından
-  // realtime güncellenir). Full koleksiyon scan'i tamamlanmadan önce gözükür.
+  // Faz 5: Pre-aggregated özet — anlık KPI değerleri (companyStatsAggregation
+  // arka plan işi günceller). Full koleksiyon scan'i tamamlanmadan önce gözükür.
   const { data: companyStats } = useCompanyStats();
 
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>('weekly');

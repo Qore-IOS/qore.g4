@@ -21,7 +21,7 @@
  * Bu betik yalnızca kuyruğa YAZAR. Formu doldurmak ve göndermek worker'ın işi;
  * `ORACLE_FILL_ONLY=1` iken gönderim yapılmaz.
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 
 const COLLECTION = 'ceomedIrsaliyeGirisJobs';
 
@@ -85,8 +85,7 @@ async function main() {
     );
   }
 
-  admin.initializeApp();
-  const db = admin.firestore();
+  const db = store.connect();
 
   const bugun = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
 
@@ -104,8 +103,8 @@ async function main() {
     status: 'pending',
     companyId,
     attemptCount: 0,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: store.FieldValue.serverTimestamp(),
+    updatedAt: store.FieldValue.serverTimestamp(),
 
     // --- bu bir test kaydı ---
     test: true,

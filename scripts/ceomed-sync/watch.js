@@ -15,10 +15,10 @@
  *                  olduğunda `ceomedDepoStok/{depotId}` yazar ve
  *                  `metadata/stockLastUpdated` damgasını günceller (açık olan
  *                  paneller bu damgayla anında tazelenir).
- *   3. sevkiyat  — `ceomedSevkiyatRequests` koleksiyonunu Firestore realtime
+ *   3. sevkiyat  — `ceomedSevkiyatRequests` koleksiyonunu periyodik yoklama
  *                  listener ile dinler (yoklama yok, zaten anlık).
  *
- * Qore arayüzü KAPALIYKEN de çalışır: watcher Admin SDK ile doğrudan Firestore'a
+ * Qore arayüzü KAPALIYKEN de çalışır: watcher uygulamanın veri API'si üzerinden veritabanına
  * yazar, tarayıcıya bağımlı değildir.
  *
  * ÖNEMLİ — "anlık" ne demek: Ceomed API'si sorgu tabanlıdır, push/webhook
@@ -31,13 +31,13 @@
  *
  * Env (.env):
  *   CEOMED_BASE_URL, CEOMED_EPOSTA, CEOMED_PAROLA
- *   GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL, CEOMED_COMPANY_ID
+ *   APP_BASE_URL, CEOMED_COMPANY_ID
  *   CEOMED_WATCH_IRSALIYE_SEC   (varsayılan 60)  irsaliye yoklama aralığı
  *   CEOMED_WATCH_DEPO_SEC       (varsayılan 120) depo stoğu yoklama aralığı
  *   CEOMED_WATCH_LOOKBACK_DAYS  (varsayılan 7)   irsaliye taramasında geriye bakış
  *   CEOMED_AUTO_TRANSFER        (varsayılan 1)   0 ise otomatik lab aktarımı kapalı
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 const { login } = require('./login');
 const { fetchIrsaliyeMaster } = require('./fetchIrsaliyeMaster');
 const { fetchOkutulanBarkod } = require('./fetchOkutulanBarkod');
@@ -69,11 +69,8 @@ const ts = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
 const log = (tag, msg) => console.log(`[${ts()}] [${tag}] ${msg}`);
 const errLog = (tag, msg) => console.error(`[${ts()}] [${tag}] ${msg}`);
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 function requireCompanyId() {
@@ -159,7 +156,7 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
           reason: match.reason,
           detail: match.detail,
           candidates: match.candidates,
-          checkedAt: admin.firestore.FieldValue.serverTimestamp(),
+          checkedAt: store.FieldValue.serverTimestamp(),
         },
       },
       { merge: true }
@@ -189,7 +186,7 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
             : 'İrsaliyede kalem yok.',
           skipped: built.skipped,
           labId: lab.id,
-          checkedAt: admin.firestore.FieldValue.serverTimestamp(),
+          checkedAt: store.FieldValue.serverTimestamp(),
         },
       },
       { merge: true }
@@ -197,7 +194,7 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
     return { skipped: 'kalem_yok' };
   }
 
-  const now = admin.firestore.Timestamp.now();
+  const now = store.Timestamp.now();
   const batch = db.batch();
 
   for (const spec of built.stockDocs) {
@@ -250,8 +247,8 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
         locationName: lab.name || '',
         lastEventType: 'transfer',
         lastEventAt: now,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        eventCount: admin.firestore.FieldValue.increment(1),
+        updatedAt: store.FieldValue.serverTimestamp(),
+        eventCount: store.FieldValue.increment(1),
         lastActorUid: null,
         lastActorName: 'Ceomed Otomatik Aktarım',
       },
@@ -292,7 +289,7 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
         unitCount: built.totalUnits,
         docCount: built.stockDocs.length,
         skipped: built.skipped,
-        transferredAt: admin.firestore.FieldValue.serverTimestamp(),
+        transferredAt: store.FieldValue.serverTimestamp(),
       },
     },
     { merge: true }
@@ -300,7 +297,7 @@ async function autoTransferIrsaliye(db, { irsaliyeDoc, hospitals, productsByCode
 
   await batch.commit();
   await db.doc('metadata/stockLastUpdated').set(
-    { lastUpdated: admin.firestore.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
+    { lastUpdated: store.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
     { merge: true }
   );
 
@@ -332,7 +329,7 @@ async function irsaliyeTick(db, session, companyId) {
 
   const relevant = master.filter((i) => ALLOWED_STATUSES.includes((i.DURUM_ACIKLAMA || '').toUpperCase()));
 
-  // Master listeyi Firestore'daki durumla karşılaştır; yalnızca YENİ ya da
+  // Master listeyi veritabanındaki durumla karşılaştır; yalnızca YENİ ya da
   // durumu DEĞİŞEN irsaliyeler için barkod detayını çek. Barkod çağrısı
   // irsaliye başına bir ERP isteği demektir; her turda hepsini çekmek ERP'yi
   // gereksiz yorar ve yoklama aralığını kısaltmayı imkânsız kılar.
@@ -359,7 +356,7 @@ async function irsaliyeTick(db, session, companyId) {
           durumAciklama: mevcutDurum,
           durumTipi: irs.DURUM_TIPI,
           sevkAdresi: irs.ADRES || '',
-          syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+          syncedAt: store.FieldValue.serverTimestamp(),
         },
         { merge: true }
       );
@@ -388,7 +385,7 @@ async function irsaliyeTick(db, session, companyId) {
         items,
         status: statusField || 'pending',
         companyId,
-        syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+        syncedAt: store.FieldValue.serverTimestamp(),
       },
       { merge: true }
     );
@@ -401,7 +398,7 @@ async function irsaliyeTick(db, session, companyId) {
 
   if (yeni || degisen) {
     await db.doc('metadata/stockLastUpdated').set(
-      { lastUpdated: admin.firestore.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
+      { lastUpdated: store.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
       { merge: true }
     );
   }
@@ -493,7 +490,7 @@ async function depoTick(db, session, companyId) {
       const diff = computeDiff(prevItems, items);
 
       // Değişim yoksa YAZMA. Her yoklamada yazmak, kısa aralıklı çalışmada
-      // gereksiz Firestore maliyeti ve sonsuz "stok güncellendi" bildirimi
+      // gereksiz veritabanı yükü ve sonsuz "stok güncellendi" bildirimi
       // üretirdi; açık paneller de boş yere tazelenirdi.
       if (diff.length === 0 && existing.exists) continue;
 
@@ -512,7 +509,7 @@ async function depoTick(db, session, companyId) {
         lastDiff: diff,
         previousSyncedAt: existing.exists ? existing.get('syncedAt') || null : null,
         companyId: tenantId,
-        syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+        syncedAt: store.FieldValue.serverTimestamp(),
       });
       degisen++;
       log('depo', `${depot.name} (DEPO${depot.ceomedDepoKodu}) — ${items.length} kalem, ${diff.length} değişim`);
@@ -524,7 +521,7 @@ async function depoTick(db, session, companyId) {
   if (degisen > 0) {
     // Açık panellerin anında tazelenmesini sağlayan damga.
     await db.doc('metadata/stockLastUpdated').set(
-      { lastUpdated: admin.firestore.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
+      { lastUpdated: store.FieldValue.serverTimestamp(), updatedAt: new Date().toISOString() },
       { merge: true }
     );
   }
@@ -592,7 +589,7 @@ async function loop(name, intervalSec, fn) {
 
 async function main() {
   const companyId = requireCompanyId();
-  const db = initFirestore();
+  const db = connectStore();
   const session = new Session();
 
   log('watcher', `Başlatıldı — companyId=${companyId}`);

@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
       if (isMissingIndexError(error)) {
         return NextResponse.json({
           ok: false,
-          error: 'Depo talep hesaplaması için zorunlu Firestore index eksik. Lütfen depoStok için depotId + isShipped + stokKodu + companyId indeksini oluşturup tekrar deneyin.',
+          error: 'Depo talep hesaplaması için stok sorgusu çalıştırılamadı. Lütfen tekrar deneyin; sorun sürerse veritabanı bağlantısını kontrol edin.',
         }, { status: 412 });
       }
       throw error;

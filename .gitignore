@@ -58,14 +58,7 @@ next-env.d.ts
 .genkit/*
 .env*
 
-# firebase
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
-database-debug.log
-pubsub-debug.log
-firebase-export-*/
-.firebase/
+# local archives
 proje_arsivi.tar.gz
 qore-studio-work
 

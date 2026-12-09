@@ -1,7 +1,7 @@
 import type * as DocumentStore from '../data/admin';
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentWritten } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 
 
@@ -82,12 +82,8 @@ function toMillis(value: any): number {
  * olur. Kısmi girişler `items[].alinanAdet` üzerinde birikir, böylece birden
  * fazla senkrona yayılan teslimatlar da toplanır.
  */
-export const onCeomedStockSyncedCompleteSupplierOrders = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 120, memory: '256MB' })
-  .firestore.document('ceomedDepoStok/{depotId}')
-  .onWrite(async (change, context) => {
-    const depotId = context.params.depotId as string;
+export const onCeomedStockSyncedCompleteSupplierOrders = onDocumentWritten('ceomedDepoStok/{depotId}', async ({ data: change, params }: { data: any; params: Record<string, string> }) => {
+    const depotId = params.depotId as string;
     const after = change.after.exists ? (change.after.data() as any) : null;
     if (!after) return;
     const before = change.before.exists ? (change.before.data() as any) : null;

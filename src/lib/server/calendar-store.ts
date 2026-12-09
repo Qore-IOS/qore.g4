@@ -1,5 +1,5 @@
 /**
- * Kullanıcıların takvim bağlantılarının (refresh token vb.) Firestore'da
+ * Kullanıcıların takvim bağlantılarının (refresh token vb.) veritabanında
  * saklanması ve taze access token üretimi. Yalnızca sunucu tarafı.
  *
  * Koleksiyon: calendarConnections/{uid}
@@ -8,8 +8,9 @@
  *     microsoft?: { email, refreshToken(enc), accessToken(enc), expiry, connectedAt },
  *   }
  *
- * firestore.rules bu koleksiyona tüm client erişimini reddeder; yalnızca
- * Admin SDK (bu dosya) okuyup yazabilir.
+ * /api/data bu koleksiyona tüm istemci erişimini reddeder
+ * (src/lib/data/server-only-collections.ts); yalnızca sunucu tarafı
+ * (adminDb, bu dosya) okuyup yazabilir.
  */
 import { adminDb } from '../data/admin';
 import {

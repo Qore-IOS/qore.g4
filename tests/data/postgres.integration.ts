@@ -76,7 +76,7 @@ test('shared document API preserves converters and reference parents',async()=>{
  const {createDocumentClient}=await import('../../src/lib/data/factory');
  const client=createDocumentClient(async(body:any)=>body.action==='read'||body.action==='count'?readDocuments(body.ref,db as any,body.action==='count'):write(body.operations,body.reads));
  const ref=client.doc(client.db,'protocol','one');await client.setDoc(ref,{at:new Date(4000),n:1});
- const converted=await client.getDoc(ref.withConverter({fromFirestore:(s:any)=>({...s.data(),at:s.data().at.toDate()})}));
+ const converted=await client.getDoc(ref.withConverter({fromData:(s:any)=>({...s.data(),at:s.data().at.toDate()})}));
  assert.equal(converted.data().at.getTime(),4000);assert.equal(converted.ref.parent.id,'protocol');
  const result=await client.getCountFromServer(client.collection(client.db,'protocol'));assert.equal(result.data().count,1);
 });

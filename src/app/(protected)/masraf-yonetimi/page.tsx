@@ -147,7 +147,7 @@ export default function MasrafYonetimiPanel() {
     }
   }
 
-  const saveToFirestore = async () => {
+  const saveToDatabase = async () => {
     if (!currentUser?.uid) {
       toast({ title: 'Oturum Yok', description: 'Lütfen tekrar giriş yapın.', variant: 'destructive' });
       return;
@@ -267,7 +267,7 @@ export default function MasrafYonetimiPanel() {
                   <History className="h-4 w-4 mr-2" />
                   Geçmiş Taleplerim
                 </Button>
-                <Button onClick={saveToFirestore} disabled={isSaving || rows.length === 0}>
+                <Button onClick={saveToDatabase} disabled={isSaving || rows.length === 0}>
                     {isSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                     Kaydet ve Onaya Gönder
                 </Button>

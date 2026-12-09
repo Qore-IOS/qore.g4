@@ -99,7 +99,7 @@ export default function GecmisRafDetayPage() {
       const rackRef = doc(db, 'archiveRacks', rack.id);
       const originalPosition = idxToPos(specimenIndex);
       
-      // Update Firestore: remove from specimens and add to separatedSpecimens map
+      // Update the rack document: remove from specimens and add to separatedSpecimens map
       await updateDoc(rackRef, {
         specimens: arrayRemove(specimenId),
         [`separatedSpecimens.${specimenId}`]: {

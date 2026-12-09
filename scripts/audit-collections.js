@@ -19,17 +19,13 @@
  *   node scripts/audit-collections.js --collections devices,depots  # subset
  *
  * Ortam:
- *   Firebase Studio / Cloud Shell / Compute Engine'de HİÇBİR ŞEY ayarlamayın —
- *   kimlik bilgisi ortamdan gelir, proje kimliği `.firebaserc`'den çözülür.
- *
- *   Yalnızca kendi makinenizde çalışıyorsanız bir anahtar gerekir:
- *     GOOGLE_APPLICATION_CREDENTIALS -> service account JSON'un GERÇEK yolu
- *   Var olmayan bir yol verilirse script ne yapılacağını söyleyerek durur.
- *
- *   APP_BASE_URL isteğe bağlıdır; verilmezse `.firebaserc` kullanılır.
+ *   APP_BASE_URL -> uygulamanın adresi (ör. https://uygulama.vercel.app).
+ *   Script, veritabanına doğrudan değil uygulamanın `/api/data` ucu üzerinden
+ *   bağlanır; makinede veritabanı parolası veya servis hesabı anahtarı gerekmez.
+ *   Vercel erişim koruması açıksa VERCEL_AUTOMATION_BYPASS_SECRET da verin.
  */
-const admin = require('./db/script-store.cjs');
-const { initAdmin } = require('./lib/database-project');
+const store = require('./db/script-store.cjs');
+const { connectDatabase } = require('./lib/database-project');
 const { NEVER_SCOPE, discoverCollections } = require('./lib/tenant-collections');
 const fs = require('fs');
 const path = require('path');
@@ -59,12 +55,10 @@ function parseArgs() {
   return out;
 }
 
-// Kimlik bilgisi ve proje kimliği çözümü scripts/lib/firebase-project.js'te
-// ortaklaştırıldı: eksik/yanlış GOOGLE_APPLICATION_CREDENTIALS durumunda ham
-// ENOENT yerine ne yapılacağını söyleyen bir hata verir, proje kimliğini de
-// env yoksa `.firebaserc`'den çözer.
+// Bağlantı scripts/lib/database-project.js'te ortaklaştırıldı: APP_BASE_URL
+// yoksa ne yapılacağını söyleyen bir hatayla durur.
 function init() {
-  return initAdmin(admin, { quiet: true });
+  return connectDatabase();
 }
 
 function classifyCompanyId(raw) {

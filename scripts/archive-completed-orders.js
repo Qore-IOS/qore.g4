@@ -9,7 +9,7 @@
  * GÜVENLİK:
  *   - Varsayılan mod `--dry-run` (sadece sayar/raporlar, yazmaz).
  *   - Yazma için `--apply` flag'i şart.
- *   - Firestore batched writes; her sipariş 2 işlem (set + delete) olduğundan
+ *   - Toplu yazımlar (batch); her sipariş 2 işlem (set + delete) olduğundan
  *     batch başına en fazla 200 sipariş işlenir (≤ 400 işlem, 500 limitinin altı).
  *   - Arşive yazılan dokümana `archivedAt` damgası eklenir; orijinal alanlar
  *     (id alanı dahil) aynen korunur.
@@ -21,17 +21,13 @@
  *   node scripts/archive-completed-orders.js --company <ID> --apply
  *
  * Ortam:
- *   Firebase Studio / Cloud Shell / Compute Engine'de HİÇBİR ŞEY ayarlamayın —
- *   kimlik bilgisi ortamdan gelir, proje kimliği `.firebaserc`'den çözülür.
- *
- *   Yalnızca kendi makinenizde çalışıyorsanız bir anahtar gerekir:
- *     GOOGLE_APPLICATION_CREDENTIALS -> service account JSON'un GERÇEK yolu
- *   Var olmayan bir yol verilirse script ne yapılacağını söyleyerek durur.
- *
- *   APP_BASE_URL isteğe bağlıdır; verilmezse `.firebaserc` kullanılır.
+ *   APP_BASE_URL -> uygulamanın adresi (ör. https://uygulama.vercel.app).
+ *   Script, veritabanına doğrudan değil uygulamanın `/api/data` ucu üzerinden
+ *   bağlanır; makinede veritabanı parolası veya servis hesabı anahtarı gerekmez.
+ *   Vercel erişim koruması açıksa VERCEL_AUTOMATION_BYPASS_SECRET da verin.
  */
-const admin = require('./db/script-store.cjs');
-const { initAdmin } = require('./lib/database-project');
+const store = require('./db/script-store.cjs');
+const { connectDatabase } = require('./lib/database-project');
 
 const ORDERS_COLLECTION = 'orders';
 const ORDERS_ARCHIVE_COLLECTION = 'ordersArchive';
@@ -54,12 +50,10 @@ function parseArgs() {
   return out;
 }
 
-// Kimlik bilgisi ve proje kimliği çözümü scripts/lib/firebase-project.js'te
-// ortaklaştırıldı: eksik/yanlış GOOGLE_APPLICATION_CREDENTIALS durumunda ham
-// ENOENT yerine ne yapılacağını söyleyen bir hata verir, proje kimliğini de
-// env yoksa `.firebaserc`'den çözer.
+// Bağlantı scripts/lib/database-project.js'te ortaklaştırıldı: APP_BASE_URL
+// yoksa ne yapılacağını söyleyen bir hatayla durur.
 function getDb() {
-  return initAdmin(admin, { quiet: true }).db;
+  return connectDatabase().db;
 }
 
 async function main() {
@@ -96,7 +90,7 @@ async function main() {
       const data = d.data();
       batch.set(db.collection(ORDERS_ARCHIVE_COLLECTION).doc(d.id), {
         ...data,
-        archivedAt: admin.firestore.FieldValue.serverTimestamp(),
+        archivedAt: store.FieldValue.serverTimestamp(),
       });
       batch.delete(db.collection(ORDERS_COLLECTION).doc(d.id));
     }

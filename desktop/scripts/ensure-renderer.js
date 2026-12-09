@@ -94,7 +94,7 @@ if (result.error || result.status !== 0) {
       // mesaj yanlış komutu öneriyordu.
       `  • Bağımlılıklar güncel değil → repo kökünde \`${manager} install\`\n` +
       '  • API adresi eksik → .env.local içinde NEXT_PUBLIC_API_BASE_URL ayarlayın\n' +
-      '    (anahtarlar normalde apphosting.yaml içinden otomatik alınır)',
+      '    (uygulamanın Vercel adresi, ör. https://uygulama.vercel.app)',
   );
 }
 

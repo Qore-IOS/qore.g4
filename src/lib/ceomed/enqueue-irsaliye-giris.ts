@@ -1,9 +1,9 @@
 /**
- * Ceomed irsaliye giriş işini Firestore kuyruğuna yazar.
+ * Ceomed irsaliye giriş işini `ceomedIrsaliyeGirisJobs` kuyruğuna yazar.
  *
  * `irsaliye-giris.ts` saf eşleme katmanıdır; bu dosya onun ürettiği dokümanı
- * Firestore'a bağlar. Ayrı tutulmalarının sebebi eşleme kurallarının Firebase
- * SDK'sı olmadan test edilebilmesidir.
+ * veritabanına bağlar. Ayrı tutulmalarının sebebi eşleme kurallarının veri
+ * katmanı olmadan test edilebilmesidir.
  *
  * İDEMPOTENS: doküman kimliği form kimliğinden türetilir (`formId`). Form kaydı
  * yeniden denenirse, tarayıcı yenilenirse ya da aynı batch iki kez uygulanırsa
@@ -20,7 +20,7 @@ import {
   serverTimestamp,
   setDoc,
   where,
-  type Firestore,
+  type DocumentDatabase,
   type WriteBatch,
 } from '../data/client';
 
@@ -35,23 +35,24 @@ import {
 } from './irsaliye-giris';
 
 /**
- * Bir laboratuvarın Ceomed cari kodunu ve sevk adresini Firestore'dan çözer.
+ * Bir laboratuvarın Ceomed cari kodunu ve sevk adresini veritabanından çözer.
  *
  * Ek hizmet binalarının Ceomed'de kendi carisi yok; bağlı oldukları ana labın
  * carisi üzerinden faturalanıyorlar. Bağ ANA LABDA tutuluyor
  * (`hospitals/{ana}.ekHizmetLabIds` dizisi), o yüzden ana labı bulmak bir
  * `array-contains` SORGUSU gerektiriyor.
  *
- * ⚠️ BU FONKSİYON FORM KAYDETME YOLUNDA ÇAĞRILMAMALI. Sorgular Firestore
- * kurallarınca belge belge değerlendiriliyor; form kaydında bir sorgunun
- * reddedilmesi tüm kaydı düşürür ve üretimi durdurur (iki kez yaşandı).
- * Çağrı yeri her zaman `batch.commit()` SONRASI olmalı.
+ * ⚠️ BU FONKSİYON FORM KAYDETME YOLUNDA ÇAĞRILMAMALI. Eski belge deposunda
+ * sorgular erişim kurallarınca belge belge değerlendiriliyordu ve form
+ * kaydında bir sorgunun reddedilmesi tüm kaydı düşürdü (iki kez yaşandı).
+ * Kurallar kalktı ama ilke geçerli: bir sorgu/ağ hatası form kaydını
+ * düşürmemeli. Çağrı yeri her zaman `batch.commit()` SONRASI olmalı.
  *
  * Sorgu başarısız olursa istisna fırlatmaz: elde ne varsa onunla döner ve iş
  * `blocked` olarak kuyruğa girer — operatör panelden yeniden deneyebilir.
  */
 export async function cariCozAsync(
-  db: Firestore,
+  db: DocumentDatabase,
   hospitalId: string,
 ): Promise<CariCozum & { hata: string | null }> {
   const bos = { cariKodu: '', sevkAdresi: '', kaynak: 'yok' as const, anaLabAdi: null, hata: null };
@@ -140,8 +141,8 @@ export type EnqueueAyriOutcome =
  * Entegrasyon anahtarı. Sorun çıkarsa tek satırla kapatılabilir.
  *
  * GEÇMİŞ: entegrasyon bir kez acil olarak kapatıldı. Sebebi kuyruk yazısının
- * form kaydıyla AYNI BATCH'te olmasıydı — canlı Firestore rules yayını geride
- * kalınca `ceomedIrsaliyeGirisJobs` yazımı reddediliyor, batch atomik olduğu
+ * form kaydıyla AYNI BATCH'te olmasıydı — eski belge deposunun canlı erişim
+ * kuralları geride kalınca `ceomedIrsaliyeGirisJobs` yazımı reddediliyor, batch atomik olduğu
  * için formun tamamı `permission-denied` ile geri alınıyordu. Teknik servis ve
  * aplikasyon formları kapatılamaz hâle gelmişti.
  *
@@ -165,7 +166,7 @@ const CEOMED_IRSALIYE_INTEGRATION_ENABLED = true;
  *          hata değil, beklenen durumdur.
  */
 export function enqueueIrsaliyeGiris(
-  db: Firestore,
+  db: DocumentDatabase,
   batch: WriteBatch,
   input: BuildIrsaliyeGirisInput,
 ): EnqueueOutcome {
@@ -212,7 +213,7 @@ export function enqueueIrsaliyeGiris(
  * buradan çıkan bir istisna kullanıcıya "form kaydedilemedi" gibi görünürdü.
  */
 export async function enqueueIrsaliyeGirisAyri(
-  db: Firestore,
+  db: DocumentDatabase,
   input: BuildIrsaliyeGirisInput,
 ): Promise<EnqueueAyriOutcome> {
   if (!CEOMED_IRSALIYE_INTEGRATION_ENABLED) {

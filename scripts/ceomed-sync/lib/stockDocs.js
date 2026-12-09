@@ -16,10 +16,10 @@
  * (yeniden başlatma, ağ hatası, ERP'nin aynı kaydı tekrar döndürmesi) aynı
  * kimlikler üretilir ve mükerrer stok OLUŞMAZ.
  *
- * Saf fonksiyon: Firestore SDK'sına dokunmaz, doğrudan test edilebilir.
+ * Saf fonksiyon: veritabanı istemcisine dokunmaz, doğrudan test edilebilir.
  */
 
-/** Firestore belge kimliği için güvenli hâle getirir. */
+/** Belge kimliği için güvenli hâle getirir. */
 function safeId(value) {
   return String(value == null ? '' : value)
     .replace(/[^A-Za-z0-9._-]/g, '_')

@@ -1658,7 +1658,7 @@ export default function TotalVerimlilikPanel({
       const normalizeTransferDate = (rawDate: any): Date | null => {
         if (!rawDate) return null;
 
-        // Firestore Timestamp
+        // Timestamp
         if (rawDate?.toDate && typeof rawDate.toDate === 'function') {
           const d = rawDate.toDate();
           return d instanceof Date && !isNaN(d.getTime()) ? d : null;
@@ -3041,7 +3041,7 @@ export default function TotalVerimlilikPanel({
                 }
               }
             } else if (recordDate?.toDate) {
-              // Firestore Timestamp
+              // Timestamp
               dateObj = recordDate.toDate();
             }
 

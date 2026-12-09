@@ -69,7 +69,7 @@ const IDLE: ScanFeedback = {
 /**
  * Tutanak için saklanan son transfer.
  *
- * Firestore'dan yeniden okumak yerine bellekte tutulur: transfer henüz
+ * veritabanından yeniden okumak yerine bellekte tutulur: transfer henüz
  * kuyrukta olabilir ve çevrimdışıyken sunucudan okunamaz. Tutanağın
  * çevrimdışı da basılabilmesi gerekir.
  */
@@ -130,10 +130,11 @@ export default function TerminalTransferPage() {
   /**
    * Depoda duran seri numaralarının dizini.
    *
-   * Okutma anında Firestore'a sorgu ATILMAZ: depo stoğu zaten önbellekte ve
+   * Okutma anında veritabanına sorgu ATILMAZ: depo stoğu zaten önbellekte ve
    * her okutmada ağ turu beklemek, saniyede birkaç kutu okutan bir kullanıcıyı
-   * tamamen durdurur. Doğrulama yazma anında Firestore kuralları ve belge
-   * durumu tarafından zaten yeniden yapılır.
+   * tamamen durdurur. Not: veri API'si yazma anında iş kuralı doğrulaması
+   * YAPMAZ; dizin eskiyse (ör. başka bir terminal aynı seriyi gönderdiyse)
+   * bu ancak sonraki yenilemede görünür.
    */
   const stockBySerial = useMemo(() => {
     const index = new Map<string, DepoStokItem>();
@@ -280,7 +281,7 @@ export default function TerminalTransferPage() {
    * Seri numarasız bir satırın adedini değiştirir.
    *
    * Üst sınır depodaki gerçek adet: elde olmayanı sevk listesine yazmak,
-   * transferi Firestore'a gönderildikten sonra negatif stokla sonuçlandırırdı.
+   * transferi veritabanına gönderildikten sonra negatif stokla sonuçlandırırdı.
    */
   const changeQuantity = (id: string, delta: number) => {
     const source = depotStock.find(item => item.id === id);
@@ -299,8 +300,8 @@ export default function TerminalTransferPage() {
   /**
    * Transferi tamamla — BEKLEMEDEN.
    *
-   * Liste anında temizlenir; Firestore yazımı yerel önbelleğe senkron
-   * uygulandığı için veri o an doğrudur ve gönderim arka planda yürür.
+   * Liste anında temizlenir ve gönderim arka planda yürür. Yerel önbellek
+   * yoktur: gönderim başarısız olursa bekleyen işlemler defterinde görünür.
    */
   const handleCommit = () => {
     if (items.length === 0 || !depotId || !labId || !currentUser) return;
@@ -407,7 +408,7 @@ export default function TerminalTransferPage() {
   /**
    * Son transferin tutanağını indirir.
    *
-   * Veri Firestore'dan DEĞİL, işlem anında saklanan bellekten gelir —
+   * Veri veritabanından DEĞİL, işlem anında saklanan bellekten gelir —
    * çevrimdışıyken de çalışması gerekir.
    */
   const handleDownloadTutanak = async () => {

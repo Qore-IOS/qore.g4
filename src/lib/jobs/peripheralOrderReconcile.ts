@@ -1,6 +1,6 @@
 import type * as DocumentStore from '../data/admin';
 /**
- * Cloud Function: peripheral order delivery auto-reconciliation.
+ * Background job: peripheral order delivery auto-reconciliation.
  *
  * Listens for new stock arrivals at a lab (depoStok docs created with
  * `isShipped == true` and a `hedefKurumId` set — Excel import, PDF irsaliye OCR,
@@ -26,7 +26,7 @@ import type * as DocumentStore from '../data/admin';
 
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentCreated } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 
 
@@ -50,11 +50,7 @@ function pickToDate(value: any): number {
   return 0;
 }
 
-export const onDepoStokAccepted = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 60, memory: '256MB' })
-  .firestore.document('depoStok/{stokId}')
-  .onCreate(async (snap, context) => {
+export const onDepoStokAccepted = onDocumentCreated('depoStok/{stokId}', async (snap, context) => {
     const data = snap.data() as any;
     const stokId = context.params.stokId as string;
 

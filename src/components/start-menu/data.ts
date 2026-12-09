@@ -71,7 +71,7 @@ export interface RecentAction {
   href?: string;
 }
 
-// TODO(qore): replace with a real activity feed (per-user, Firestore-backed).
+// TODO(qore): replace with a real activity feed (per-user, database-backed).
 // Placeholder copy is for the design pass only.
 export const PLACEHOLDER_RECENT_ACTIONS: RecentAction[] = [
   {

@@ -20,7 +20,7 @@ const NAV_BTN =
   'grid place-items-center h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition';
 
 /** PurchasingTask.date is normally a YYYY-MM-DD string, but defensively accept
- *  Firestore Timestamps / Date objects too. */
+ *  Timestamps / Date objects too. */
 function toDate(v: unknown): Date | null {
   if (!v) return null;
   if (v instanceof Date) return isNaN(v.getTime()) ? null : v;

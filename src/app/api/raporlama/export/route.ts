@@ -23,32 +23,32 @@ const COLLECTIONS_CONFIG = [
   { name: 'kumulatifRaporlar', displayName: 'Kümülatif Raporlar' },
 ];
 
-// Firestore Timestamp to ISO string converter
-function serializeFirestoreData(data: any): any {
+// Timestamp to ISO string converter
+function serializeDocumentData(data: any): any {
   if (data === null || data === undefined) {
     return data;
   }
 
-  // Handle Firestore Timestamp
+  // Handle Timestamp
   if (data && typeof data === 'object' && data._seconds !== undefined) {
     return new Date(data._seconds * 1000).toISOString();
   }
 
-  // Handle Firestore Timestamp with toDate method
+  // Handle Timestamp with toDate method
   if (data && typeof data.toDate === 'function') {
     return data.toDate().toISOString();
   }
 
   // Handle arrays
   if (Array.isArray(data)) {
-    return data.map(item => serializeFirestoreData(item));
+    return data.map(item => serializeDocumentData(item));
   }
 
   // Handle objects
   if (typeof data === 'object') {
     const serialized: Record<string, any> = {};
     for (const [key, value] of Object.entries(data)) {
-      serialized[key] = serializeFirestoreData(value);
+      serialized[key] = serializeDocumentData(value);
     }
     return serialized;
   }
@@ -77,7 +77,7 @@ async function fetchCollectionData(collectionName: string, batchSize: number = 1
     snapshot.docs.forEach(doc => {
       results.push({
         id: doc.id,
-        ...serializeFirestoreData(doc.data())
+        ...serializeDocumentData(doc.data())
       });
     });
 

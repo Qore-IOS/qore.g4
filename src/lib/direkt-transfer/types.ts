@@ -37,10 +37,10 @@ export interface FefoViolation {
 }
 
 /**
- * Transfer document root stored in Firestore
+ * Transfer document root stored in the database
  */
 export interface TransferDocument {
-  /** Firestore document ID */
+  /** document ID */
   id: string;
   /** Server-generated timestamp */
   timestamp: TimestampLike;
@@ -110,7 +110,7 @@ export interface TransferFormState {
 }
 
 /**
- * Transfer prerequisites loaded from Firestore
+ * Transfer prerequisites loaded from the database
  */
 export interface TransferPrerequisites {
   /** Available source depots */
@@ -341,7 +341,7 @@ export interface GroupedTransferItem {
  * Serial number entry within a group
  */
 export interface GroupedSerial {
-  /** Firestore document ID */
+  /** document ID */
   id: string;
   /** Serial number value */
   seriNumarasi: string;
@@ -352,7 +352,7 @@ export interface GroupedSerial {
 // ============================================================================
 
 /**
- * Borç transfer record stored in Firestore
+ * Borç transfer record stored in the database
  */
 export interface BorcTransferRecord {
   /** Source depot ID */

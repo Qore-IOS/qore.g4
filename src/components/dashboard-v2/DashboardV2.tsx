@@ -198,7 +198,7 @@ export default function DashboardV2({
   const { data: purchasingTasks = [], isLoading: tasksLoading } = usePurchasingTasks();
   const { data: testDefinitions = [] } = useTestDefinitions();
 
-  // Faz 5: Pre-aggregated KPI özet — Cloud Function realtime günceller.
+  // Faz 5: Pre-aggregated KPI özet — arka plan işi (src/lib/jobs) günceller.
   const { data: companyStats } = useCompanyStats();
 
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>('weekly');
@@ -294,7 +294,7 @@ export default function DashboardV2({
   }, [counterAnalysis.slides.length]);
 
   // Anlık maliyet — costSnapshots/{companyId} dokümanından okunur (her sabah
-  // 06:00'da Cloud Function günceller). Doküman yoksa ilk açılışta istemci
+  // 06:00'da Vercel Cron → /api/jobs günceller). Doküman yoksa ilk açılışta istemci
   // fallback ile hesaplanır. "Yeniden hesapla" elle yeniden hesaplar.
   const [totalStockCost, setTotalStockCost] = useState<number | null>(null);
   const [riskyCost, setRiskyCost] = useState<number | null>(null);

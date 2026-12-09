@@ -43,7 +43,7 @@ test('defter kimliği şirketler arasında çakışmaz', () => {
   );
 });
 
-test('defter kimliği Firestore için güvenli karakterlere indirgenir', () => {
+test('defter kimliği belge yolu için güvenli karakterlere indirgenir', () => {
   const id = buildSerialLedgerId('c/1', 'KOD A', '01)0834/17 21');
   assert.ok(!id.includes('/'), 'belge kimliğinde / bulunamaz');
   assert.ok(/^sl_[A-Za-z0-9._-]+$/.test(id), `beklenmeyen karakter: ${id}`);

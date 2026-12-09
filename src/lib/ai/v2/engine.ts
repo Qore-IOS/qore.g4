@@ -188,7 +188,7 @@ export async function runEngine(opts: EngineRunOptions): Promise<EngineResult> {
       parts: functionCalls.map((c) => ({ functionCall: { name: c.name, args: c.args } })),
     });
 
-    // Execute every tool call sequentially (Firestore handles them quickly)
+    // Execute every tool call sequentially (the data layer handles them quickly)
     const functionResponses: GeminiPart[] = [];
     for (const call of functionCalls) {
       emit({ type: 'tool_call', tool: call.name, args: call.args }, opts.onTrace);

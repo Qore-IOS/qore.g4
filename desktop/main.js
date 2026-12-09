@@ -5,15 +5,16 @@
  *
  *   1. GÖMÜLÜ (varsayılan) — arayüz `desktop/renderer-dist` içinde, uygulamayla
  *      birlikte kurulur ve `app://` protokolünden sunulur. İnternet olmadan
- *      açılır; Firestore'un kalıcı önbelleğinden okur, yazımları kuyruğa alır.
+ *      açılır; veri istekleri uygulamanın Vercel'deki API'sine gider.
  *
  *   2. UZAK — arayüz yayındaki web uygulamasından (`/terminal`) yüklenir.
  *      Gömülü paket yoksa ya da `QORE_TERMINAL_URL` verilmişse bu kip
  *      çalışır. Geliştirmede ve arayüzü yeniden paketlemeden denemek için.
  *
- * Kimlik doğrulama, veri ve yetkiler her iki kipte de Firebase'den gelir;
- * burada saklanan bir kimlik bilgisi YOKTUR. Oturum, Electron'un kalıcı
- * IndexedDB deposunda tutulur — bu yüzden çevrimdışı açılışta korunur.
+ * Veri her iki kipte de uygulamanın `/api/data` ucundan gelir (adres:
+ * `NEXT_PUBLIC_API_BASE_URL`); burada saklanan bir kimlik bilgisi veya
+ * veritabanı parolası YOKTUR. Uygulama girişi yoktur; erişim dağıtım
+ * düzeyinde (Vercel erişim koruması) sınırlandırılır.
  */
 
 'use strict';
@@ -160,7 +161,7 @@ function createWindow() {
     if (errorCode === -3) return; // kullanıcı iptali — normal
 
     // Gömülü kipte ağ hatası pencereyi ETKİLEMEZ: sayfa zaten diskten yüklenir,
-    // başarısız olan yalnızca Firebase'e giden veri istekleridir ve onları
+    // başarısız olan yalnızca veri API'sine giden isteklerdir ve onları
     // arayüzdeki bağlantı göstergesi anlatır. Buraya bir uyarı kutusu koymak
     // her çevrimdışı vardiyada kullanıcının önüne modal çıkarırdı.
     if (useEmbedded()) return;
@@ -216,8 +217,8 @@ if (!app.requestSingleInstanceLock()) {
     /**
      * Geliştirici araçları — yerele İNEN VERİYİ CANLI GÖRMEK İÇİN.
      *
-     * Terminalin tüm çalışma verisi Firestore'un kalıcı önbelleğinde, yani
-     * IndexedDB'de duruyor. O dosyalar diskte LevelDB biçiminde ve uygulama
+     * Terminalin yerel durumu (tercihler, bekleyen işlemler defteri) tarayıcı
+     * depolamasında, yani localStorage/IndexedDB'de duruyor. O dosyalar diskte LevelDB biçiminde ve uygulama
      * açıkken kilitli: dışarıdan bir araçla okunmaya çalışıldığında ya
      * okunamıyor ya da yarım yazılmış bir durum görünüyor.
      *

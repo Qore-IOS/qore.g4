@@ -77,7 +77,7 @@ describe('miadMillis', () => {
     assert.equal(millisGunu(miadMillis({ miad: '02.2027' })), '2027-2-28');
   });
 
-  it('Date ve Firestore Timestamp benzeri değerleri kabul eder', () => {
+  it('Date ve Timestamp benzeri değerleri kabul eder', () => {
     const d = new Date(2027, 1, 1);
     assert.equal(miadMillis({ miad: d }), d.getTime());
     assert.equal(millisGunu(miadMillis({ miad: { toDate: () => d } })), '2027-2-1');

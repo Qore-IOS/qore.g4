@@ -1,7 +1,7 @@
-> Güncel altyapı: Vercel / Neon PostgreSQL. Bu belgedeki eski Firebase,
-> servis hesabı, kural yayımlama ve oturum adımları artık geçersizdir.
-> Güncel kurulum için depodaki `docs/vercel-postgresql.md` belgesini kullanın.
-> Terminal paketi `NEXT_PUBLIC_API_BASE_URL`, ERP işçileri `APP_BASE_URL` kullanır.
+> Güncel altyapı: Vercel / Neon PostgreSQL. Terminal paketi veriyi
+> `NEXT_PUBLIC_API_BASE_URL` üzerindeki `/api/data` ucundan okur/yazar; pakette
+> SQL parolası veya bulut anahtarı yoktur. Mimari sözleşme:
+> `docs/vercel-postgresql.md`.
 
 # Qore Terminal (masaüstü)
 
@@ -12,24 +12,24 @@ bir pencerede açar.
 
 | Kip | Arayüz nereden gelir | İnternetsiz açılır mı | Güncelleme |
 | --- | --- | --- | --- |
-| **Gömülü** (varsayılan) | `renderer-dist/`, uygulamayla kurulur | **Evet** | Yeni `.exe` gerekir |
+| **Gömülü** (varsayılan) | `renderer-dist/`, uygulamayla kurulur | Arayüz açılır, veri gelmez | Yeni `.exe` gerekir |
 | **Uzak** | Yayındaki `/terminal` adresinden | Hayır | Web deploy'u yeter |
 
 `QORE_TERMINAL_URL` verilmişse uzak kip kazanır. Aksi hâlde `renderer-dist/`
 varsa gömülü kip çalışır; o da yoksa kurulum formu adres sorar.
 
-Depoda internet kesiliyorsa **gömülü kipi** kullanın: uygulama internetsiz
-açılır, Firestore'un yerel önbelleğinden okur ve yazımları bağlantı gelene
-kadar kuyrukta tutar.
+Terminal veri için **internet gerektirir**: yerel veri önbelleği veya kalıcı
+yazma kuyruğu yoktur. Gömülü kip yalnızca arayüzün internetsiz açılmasını
+sağlar; bağlantı yokken yeni yazım yapılamaz.
 
 ## Ne yapar, ne yapmaz
 
 **Yapar**
 
 - Terminal arayüzünü adres çubuğu ve sekme olmadan gösterir
-- Gömülü paketi `app://terminal` özel protokolünden sunar (IndexedDB'nin
-  çalışması için gerçek bir kaynak gerekir; `file://` bunu sağlamaz)
-- Oturumu kalıcı tutar (her açılışta yeniden giriş istemez)
+- Gömülü paketi `app://terminal` özel protokolünden sunar (`localStorage` ve
+  sunucudaki `QORE_ALLOWED_ORIGINS` eşleşmesi için sabit bir kaynak gerekir;
+  `file://` bunu sağlamaz)
 - Yazıcıya diyalogsuz basım imkânı verir (`window.qoreDesktop.print()`)
 - Aynı anda tek örnek çalışmasını garanti eder
 
@@ -37,11 +37,12 @@ kadar kuyrukta tutar.
 
 - Kendi ekranlarını yazmaz — arayüz, web uygulamasıyla AYNI bileşenlerden
   üretilir (`terminal-app/`, `src/app/terminal/**` içeriğini import eder)
-- Kendi Firebase yapılandırmasını taşımaz, kimlik bilgisi saklamaz
+- Veritabanı bağlantı bilgisi taşımaz, kimlik bilgisi saklamaz (uygulamada
+  giriş yoktur)
 - Kendi veri modelini tutmaz — yazımlar `src/lib/*/write.ts` üzerinden gider
 
-Bu ayrım bilinçli: masaüstü uygulaması ile web uygulaması **aynı Firestore
-koleksiyonlarına, aynı `src/lib/*/write.ts` modülleriyle** yazar. İkinci bir
+Bu ayrım bilinçli: masaüstü uygulaması ile web uygulaması **aynı veri
+API'sine, aynı `src/lib/*/write.ts` modülleriyle** yazar. İkinci bir
 yazma yolu olmadığı için iki uygulamanın stoğu farklı güncellemesi mümkün
 değildir.
 
@@ -74,14 +75,13 @@ Arayüz paketi repo kökünden üretilir ve `desktop/renderer-dist` içine düş
 
 ```bash
 # repo kökünde
-pnpm build:terminal
+NEXT_PUBLIC_API_BASE_URL=https://<uygulamanin-vercel-adresi> pnpm build:terminal
 ```
 
-Firebase anahtarları (`NEXT_PUBLIC_FIREBASE_*`) `apphosting.yaml` içinden
-otomatik okunur — taze bir klonda ek bir adım gerekmez. Ayrı bir Firebase
-projesine derleyecekseniz `.env.local` yazın; oradaki değerler önceliklidir.
+`NEXT_PUBLIC_API_BASE_URL` zorunludur (ortam değişkeni veya `.env.local`).
 Eksikse build açık bir hata ile durur — sessizce çalışmayan bir `.exe`
-üretmektense.
+üretmektense. Sunucuda `QORE_ALLOWED_ORIGINS` listesine `app://terminal`
+origin'i eklenmelidir.
 
 ## Geliştirme
 

@@ -66,7 +66,7 @@ export const LOT_NUMBER_PATTERN = /^[A-Za-z0-9\-_.\/]*$/;
 export const SERIAL_NUMBER_PATTERN = /^[A-Za-z0-9\-_]*$/;
 
 /**
- * Depot/Hospital ID pattern (Firestore document ID)
+ * Depot/Hospital ID pattern (document ID)
  * Allows alphanumeric and underscore
  */
 export const DOCUMENT_ID_PATTERN = /^[A-Za-z0-9_]+$/;
@@ -283,7 +283,7 @@ export function sanitizeBarcode(value: string | null | undefined): string {
 // ============================================================================
 
 /**
- * Firestore document ID schema
+ * document ID schema
  */
 export const DocumentIdSchema = z
   .string()

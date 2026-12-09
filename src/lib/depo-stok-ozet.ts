@@ -4,7 +4,7 @@
  * Maliyet Gözlem paneli sevk edilmiş stoğu belge belge indirmek yerine
  * `/api/maliyet-gozlem/depo-stok-ozet` route'undan lab + stok kodu başına
  * satır sayısı özetini çeker. Route erişilemezse çağıran taraf
- * `aggregateDepoStokRows` ile eski Firestore yoluna düşebilir.
+ * `aggregateDepoStokRows` ile istemci tarafı yola düşebilir.
  */
 import type { DepoStokCount } from '@/lib/test-cost-calculator';
 

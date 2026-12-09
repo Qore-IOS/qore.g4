@@ -1,8 +1,8 @@
 /**
  * useCompanyStats — Faz 5 pre-aggregated dashboard özet hook'u.
  *
- * `companyStats/{companyId}` dokümanını okur. Bu doküman Cloud Functions
- * tarafından depoStok, tuketimKayitlari, shipments, deviceFaultReports
+ * `companyStats/{companyId}` dokümanını okur. Bu doküman arka plan işleri
+ * (src/lib/jobs/companyStatsAggregation.ts) tarafından depoStok, tuketimKayitlari, shipments, deviceFaultReports
  * koleksiyonlarına yazıldığında otomatik güncellenir.
  *
  * Avantajı: Dashboard sayfa açılışında 10+ koleksiyon scan'i yerine
@@ -51,7 +51,7 @@ export interface CompanyStats {
 
 /**
  * Tek dashboard özetini (firma için) gerçek zamanlı okur.
- * Cloud Function trigger güncellediği anda re-render olur.
+ * Arka plan işi güncelledikten sonraki ilk yoklamada (polling) re-render olur.
  */
 export function useCompanyStats() {
   const { currentCompanyId, isSuperAdmin } = useAuth();
@@ -76,7 +76,7 @@ export function useCompanyStats() {
     gcTime: 5 * 60 * 1000,
   });
 
-  // Realtime listener — Cloud Function yazdığı anda cache'i güncelle.
+  // Dinleyici (yoklama) — arka plan işi yazdıktan sonra cache'i güncelle.
   useEffect(() => {
     if (!currentCompanyId && !isSuperAdmin) return;
     if (!normalizedId || normalizedId === '__legacy__') return;

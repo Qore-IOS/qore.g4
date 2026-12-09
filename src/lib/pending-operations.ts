@@ -3,20 +3,20 @@
  *
  * NE İŞE YARAR
  *
- * Firestore çevrimdışı yazımları zaten kendi kuyruğunda tutar ve bağlantı
- * gelince gönderir; bu kuyruk kalıcıdır, uygulama kapansa bile kaybolmaz.
- * Eksik olan şey GÖRÜNÜRLÜKTÜ: kullanıcı neyin gitmediğini, kaç işlemin
- * beklediğini ve ne zaman gönderildiğini göremiyordu.
+ * Terminal yazımları veri API'sine arka planda gönderilir. Kullanıcı neyin
+ * gitmediğini, kaç işlemin beklediğini ve ne zaman gönderildiğini görebilmeli.
+ * Veri API'sinin kalıcı bir yazma kuyruğu YOKTUR: başarısız bir yazım
+ * otomatik yeniden gönderilmez, defterde "başarısız" olarak kalır.
  *
- * Bu modül, Firestore'un kuyruğunun YANINDA insan tarafından okunabilir bir
+ * Bu modül insan tarafından okunabilir bir
  * defter tutar: "14:32 · Mal kabul · 12 kalem · bekliyor". Kayıtlar
  * `localStorage`'a yazılır, yani uygulama kapanıp açılsa da liste durur.
  *
  * ÖNEMLİ SINIR
  *
- * Bu defter işlemleri GÖNDERMEZ — göndermeyi Firestore yapar. Defter yalnızca
- * durumu yansıtır. İki ayrı kuyruk tutmak (biri gerçek yazımlar, biri kendi
- * yeniden gönderim mantığımız) çift yazma riski doğururdu: SDK bir yazımı
+ * Bu defter işlemleri GÖNDERMEZ — göndermeyi çağıran ekran yapar. Defter
+ * yalnızca durumu yansıtır. İki ayrı kuyruk tutmak (biri gerçek yazımlar, biri kendi
+ * yeniden gönderim mantığımız) çift yazma riski doğururdu: istemci bir yazımı
  * gönderirken bizim de aynı işlemi tekrar göndermemiz, aynı seri numarasının
  * iki kez stoğa girmesi demekti.
  */

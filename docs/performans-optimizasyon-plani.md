@@ -1,5 +1,10 @@
 # Performans Optimizasyon Programı — "Işık Hızı" Planı
 
+> **Not (PostgreSQL/Vercel geçişi):** Bu belgedeki Firestore, kural,
+> Cloud Function ve FCM referansları geçiş öncesi mimariyi anlatır ve analiz
+> kaydı olarak korunur. Güncel veri katmanı `/api/data` → PostgreSQL, arka
+> plan işleri `src/lib/jobs`; sözleşme `docs/vercel-postgresql.md`.
+
 > Amaç: Panellerin saniyelerde değil **milisaniyelerde** açıldığı, etkileşimlerin (barkod
 > okutma, tıklama, yazma) anında yanıt verdiği bir sistem.
 > Hedef bütçeler: **LCP < 1.5 sn**, **INP < 200 ms**, **CLS < 0.05** (her panel için).

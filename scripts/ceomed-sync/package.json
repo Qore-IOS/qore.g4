@@ -2,12 +2,12 @@
   "name": "ceomed-sync",
   "version": "0.1.0",
   "private": true,
-  "description": "Ceomed ERP -> Firestore irsaliye sync worker",
+  "description": "Ceomed ERP -> Qore (/api/data) irsaliye sync worker",
   "scripts": {
     "login": "node login.js",
     "list": "node fetchIrsaliyeMaster.js",
     "barkod": "node fetchOkutulanBarkod.js",
-    "sync": "node syncToFirestore.js"
+    "sync": "node syncIrsaliyeler.js"
   },
   "dependencies": {}
 }

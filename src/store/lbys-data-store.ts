@@ -131,8 +131,8 @@ interface LbysStore {
   // Yeni flag: summary mode aktif mi
   useSummaryMode: boolean;
   /**
-   * Oturumun şirket kapsamı. Firestore kuralları `list` sorgularında companyId
-   * filtresi zorunlu kıldığı için store'un da bunu bilmesi gerekiyor; store bir
+   * Oturumun şirket kapsamı. `list` sorguları companyId filtresiyle kurulduğu
+   * için store'un da bunu bilmesi gerekiyor; store bir
    * React bileşeni olmadığından `useAuth()` çağıramaz, bu yüzden kapsam
    * dışarıdan bir kez set edilir.
    */
@@ -140,12 +140,12 @@ interface LbysStore {
   setCompanyScope: (scope: { companyId: string | null; isSuperAdmin: boolean }) => void;
 
   setViewMode: (mode: ViewMode) => void;
-  loadDataFromFirestore: (dateRange: { from: Date; to: Date }) => Promise<void>;
-  loadAllDataFromFirestore: () => Promise<void>;
+  loadDataFromDatabase: (dateRange: { from: Date; to: Date }) => Promise<void>;
+  loadAllDataFromDatabase: () => Promise<void>;
 
   // Yeni summary tabanlı yükleme
   loadSummaryData: (dateRange: { from: Date; to: Date }) => Promise<void>;
-  loadFilterOptionsFromFirestore: () => Promise<void>;
+  loadFilterOptionsFromDatabase: () => Promise<void>;
 
   processAndUploadExcel: (excelData: any[]) => Promise<void>;
   setFilters: (newFilters: Partial<FilterState>) => void;
@@ -300,8 +300,8 @@ export const useLbysDataStore = create<LbysStore>()(
          } catch(e) { console.error(e); }
       },
 
-      // Yeni: Filter options'ı Firestore'dan yükle
-      loadFilterOptionsFromFirestore: async () => {
+      // Yeni: Filter options'ı veritabanından yükle
+      loadFilterOptionsFromDatabase: async () => {
         try {
           const options = await loadFilterOptions();
           set({ filterOptions: options });
@@ -366,8 +366,8 @@ export const useLbysDataStore = create<LbysStore>()(
         }
       },
 
-      // Legacy: Firestore'dan raw veri yükleme (geriye uyumluluk)
-      loadDataFromFirestore: async (dateRange) => {
+      // Legacy: veritabanından raw veri yükleme (geriye uyumluluk)
+      loadDataFromDatabase: async (dateRange) => {
         const { useSummaryMode } = get();
 
         // Summary mode aktifse, summary'lerden yükle
@@ -397,16 +397,16 @@ export const useLbysDataStore = create<LbysStore>()(
 
             set({ aggregatedData: fetchedData });
             get().applyFilters();
-            console.log(`Qore Analyse: Firestore'dan ${fetchedData.length} kayıt indirildi (${startDate} - ${endDate}).`);
+            console.log(`Qore Analyse: Veritabanından ${fetchedData.length} kayıt indirildi (${startDate} - ${endDate}).`);
         } catch (error: any) {
             set({ error: "Veri indirme hatası: " + error.message });
-            console.error("Firestore query failed:", error);
+            console.error("Database query failed:", error);
         } finally {
             set({ isLoading: false });
         }
       },
 
-      loadAllDataFromFirestore: async () => {
+      loadAllDataFromDatabase: async () => {
         const { useSummaryMode } = get();
 
         if (useSummaryMode) {
@@ -448,10 +448,10 @@ export const useLbysDataStore = create<LbysStore>()(
 
             set({ aggregatedData: fetchedData });
             get().applyFilters();
-            console.log(`Qore Analyse: Firestore'dan toplam ${fetchedData.length} kayıt indirildi (son 90 gün).`);
+            console.log(`Qore Analyse: Veritabanından toplam ${fetchedData.length} kayıt indirildi (son 90 gün).`);
         } catch (error: any) {
             set({ error: "Veri indirme hatası: " + error.message });
-            console.error("Firestore query failed:", error);
+            console.error("Database query failed:", error);
         } finally {
             set({ isLoading: false, processingProgress: { current: 0, total: 0, status: '' } });
         }
@@ -626,7 +626,7 @@ export const useLbysDataStore = create<LbysStore>()(
             console.log(`Qore Analyse: Lab Kabul: ${labAcceptedCount}, Çalışılmış: ${workedCount}, Onaylanmış: ${approvedCount}, Atlanan: ${skippedCount}`);
 
             // =====================================================
-            // Firestore'a yaz (sadece raw veriler - summary ayrı migration ile)
+            // veritabanına yaz (sadece raw veriler - summary ayrı migration ile)
             // =====================================================
             const totalDocs = newRecords.length;
             set({ processingProgress: { current: 0, total: totalDocs, status: 'Buluta Yazılıyor...' } });
@@ -742,7 +742,7 @@ export const useLbysDataStore = create<LbysStore>()(
             showAll: false
          };
          set({ filters: newFilters, viewMode: 'approved' });
-         get().loadDataFromFirestore({ from: lastWeek, to: today });
+         get().loadDataFromDatabase({ from: lastWeek, to: today });
       },
 
       showAllData: () => {
@@ -752,7 +752,7 @@ export const useLbysDataStore = create<LbysStore>()(
             showAll: true
          };
          set({ filters: newFilters });
-         get().loadAllDataFromFirestore();
+         get().loadAllDataFromDatabase();
       },
 
       resetAnalysisData: async () => {
@@ -859,9 +859,9 @@ export const useLbysDataStore = create<LbysStore>()(
             }
           }
 
-          set({ processingProgress: { current: 60, total: 100, status: 'Summary veriler Firestore\'a yazılıyor...' } });
+          set({ processingProgress: { current: 60, total: 100, status: 'Özet veriler veritabanına yazılıyor...' } });
 
-          // Firestore'a yaz
+          // veritabanına yaz
           await saveSummariesBatch(dailySummaries, monthlySummaries, filterOptions, (current, total, status) => {
             const progress = 60 + Math.round((current / total) * 40);
             set({ processingProgress: { current: progress, total: 100, status } });
@@ -948,7 +948,7 @@ export const useLbysDataStore = create<LbysStore>()(
           });
 
           // =====================================================
-          // Firestore'a yaz (optimized batch writing)
+          // veritabanına yaz (optimized batch writing)
           // =====================================================
           const totalDocs = recordsWithNames.length;
           set({ processingProgress: { current: 0, total: totalDocs, status: 'Buluta yazılıyor...' } });

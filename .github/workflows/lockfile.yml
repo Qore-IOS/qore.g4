@@ -3,22 +3,17 @@ name: Lockfile
 # NEDEN AYRI BİR İŞ AKIŞI
 #
 # Depo İKİ lockfile taşıyor (npm ve pnpm) ve geliştiriciler ikisini de
-# kullanıyor. Yalnızca birini güncelleyen bir bağımlılık değişikliği hiçbir
-# kontrole takılmıyordu:
+# kullanıyor. Yalnızca birini güncelleyen bir bağımlılık değişikliği diğer
+# kontrollere takılmayabilir: `android-apk` `npm ci` kullanır ve yalnızca
+# terminal dosyaları değiştiğinde çalışır.
 #
-#   - `firestore-rules-tests` → `pnpm install --no-frozen-lockfile` (sapmayı
-#     bilerek yok sayar)
-#   - `android-apk`           → `npm ci` (pnpm tarafına hiç bakmaz) ve zaten
-#     yalnızca terminal dosyaları değiştiğinde çalışır
-#
-# Sonuç: pnpm-lock.yaml eksik kaldı, PR'lar yeşil geçti ve hata ancak App
-# Hosting CANLI DEPLOY'unda ortaya çıktı:
+# Vercel derlemesi `pnpm install --frozen-lockfile` çalıştırır (bkz.
+# vercel.json). pnpm-lock.yaml eksik kalırsa hata ancak canlı dağıtımda
+# görünür:
 #
 #   ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile"
 #
-# App Hosting derlemesi `pnpm install`i CI kipinde çalıştırır, yani
-# `--frozen-lockfile` varsayılandır. Buradaki kontrol tam olarak aynı komuttur;
-# artık sapma canlıda değil, PR'da görünür.
+# Buradaki kontrol tam olarak aynı komuttur; sapma canlıda değil, PR'da görünür.
 on:
   pull_request:
     paths:

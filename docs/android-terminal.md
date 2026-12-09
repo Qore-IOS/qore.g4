@@ -1,23 +1,25 @@
 # Android Terminal (APK)
 
 Masaüstü terminalinin **aynısı**, Android paketinde. Ayrı bir uygulama
-değildir: ekranlar, yazma mantığı, çevrimdışı davranış ve tema tek kopyadır.
+değildir: ekranlar, yazma mantığı, bağlantı davranışı ve tema tek kopyadır.
 Masaüstü tarafı için bkz. [`masaustu-terminal.md`](./masaustu-terminal.md).
 
 ---
 
 ## Neden Capacitor
 
-Terminalin tamamı **çevrimdışı açılabilmeye** dayanıyor: oturum cihazda
-saklanıyor, ana veri IndexedDB'de duruyor, yazımlar Firestore'un kalıcı
-kuyruğuna giriyor. Bunların hepsi **güvenli kaynak** (secure origin) ister.
+Arayüz paketin içinden açılır; veri ise `NEXT_PUBLIC_API_BASE_URL` üzerindeki
+`/api/data` ucundan gelir (yerel veri önbelleği ve kalıcı yazma kuyruğu
+yoktur). Bunun için sabit bir **güvenli kaynak** (secure origin) gerekir:
+`localStorage` (tema, depo seçimi, bekleyen işlem defteri) ve sunucudaki
+`QORE_ALLOWED_ORIGINS` eşleşmesi bu origin'e bağlıdır.
 
 - Masaüstünde `file://` yetmediği için özel `app://` protokolü kuruldu.
 - Android'de karşılığı Capacitor'ın `https://localhost` sunucusudur
   (`capacitor.config.ts` → `server.androidScheme: 'https'`).
 
-Bu satır kaldırılırsa uygulama açılır ama çevrimdışı davranışın tamamı sessizce
-bozulur — en tehlikeli arıza biçimi.
+Bu satır değiştirilirse origin değişir; sunucudaki `QORE_ALLOWED_ORIGINS`
+listesi güncellenmezse veri istekleri `Origin rejected` ile reddedilir.
 
 ---
 
@@ -176,21 +178,14 @@ cd android && ./gradlew assembleDebug -PincludeX86
 ## Elle eşitleme düğmesi
 
 Bağlantı göstergesinin yanındaki döngü simgesi (`src/lib/terminal-sync.ts`).
-Firestore kuyruğunu normalde kendi boşaltır; bu düğme iki gerçek durum için var:
+Düğme veri API'sinin sağlık ucunu (`/api/health/admin`, `NEXT_PUBLIC_API_BASE_URL`
+üzerinden) yoklar ve bağlantının gerçekten kurulu olup olmadığını söyler.
 
-1. **Bayat bağlantı.** Cihaz ağa yeniden bağlandığında açık kalan soket ölü
-   olabilir ve SDK bunu kendi zaman aşımıyla fark edene kadar kuyruk bekler.
-   Düğme `disableNetwork` → `enableNetwork` turu yaparak yeni bağlantı kurmaya
-   zorlar.
-2. **Yanılan sayaç.** Bekleyen işlemler defteri bir kaydı, yazımı başlatan sözün
-   çözülmesiyle "gönderildi"ye çevirir; o söz uygulama kapanınca kaybolur.
-   Yazımın kendisi kaybolmaz (Firestore kuyruğu kalıcı) ama defter sonsuza kadar
-   "bekliyor"da takılı kalırdı. `waitForPendingWrites()` **tüm** bekleyen
-   yazımlar sunucuca onaylandığında çözülür; ancak o zaman defter düzeltilir.
-
-Onay gelmezse defter **olduğu gibi bırakılır** — gitmemiş bir işlemi
-"gönderildi" göstermek bu ekrandaki tek gerçek tehlike. Aynı mutabakat uygulama
-açılışında sessizce bir kez çalışır.
+Kalıcı bir yazma kuyruğu olmadığı için bu düğme yazım **göndermez**. Sonucu
+bilinmeyen eski "bekliyor" kayıtları, ağ geri geldi diye "gönderildi"ye
+çevrilmez; bu kayıtlar `/terminal/bekleyen` ekranında kalır ve kullanıcı
+veriden kontrol edip gerekirse işlemi tekrarlar. Gitmemiş bir işlemi
+"gönderildi" göstermek bu ekrandaki tek gerçek tehlike.
 
 ---
 
@@ -234,15 +229,16 @@ asıl koruma `default-src 'self'` ve `connect-src` beyaz listesi.
 
 ## Bilinen sınırlar
 
-- **İlk giriş internet ister.** Firebase Auth parolayı sunucuda doğrular. Bir
-  kez girildikten sonra oturum cihazda kalır ve çevrimdışı açılışlarda korunur.
+- **Veri için internet gerekir.** Uygulamada giriş yoktur; yerel veri
+  önbelleği ve kalıcı yazma kuyruğu da yoktur. Bağlantı yokken yeni yazım
+  yapılamaz.
 - **Sessiz yazdırma yok.** Masaüstündeki `window.qoreDesktop.print()`in Android
   karşılığı yoktur; tutanak paylaşım sayfasından yazıcıya gönderilir.
 - **Ekran boyutu.** Arayüz el terminali/tablet ölçüsüne göre tasarlandı. Küçük
   telefonlarda başlık şeridi alt satıra sarar (`TerminalShell`), okunur kalır
   ama ferah değildir.
 - **Cihazda elle test edilmedi.** APK bu ortamda derlendi ve içeriği
-  doğrulandı; gerçek cihazda okutma/çevrimdışı davranış testi sizde.
+  doğrulandı; gerçek cihazda okutma/bağlantı kopması davranış testi sizde.
 
 ---
 
@@ -285,7 +281,7 @@ dolduruyor; ikisini birden yapmaya gerek yok. Manifest'te
 ## Ana ekran widget'ı — ne gerekir
 
 Henüz yok. Teknik engel şu: widget AYRI BİR SÜREÇTE çalışır ve WebView'ın
-IndexedDB'sini okuyamaz. Terminalin bütün verisi orada durduğu için widget
+`localStorage`'ını okuyamaz. Bekleyen işlem defteri orada durduğu için widget
 "bekleyen işlem sayısı" gibi en basit bilgiye bile doğrudan erişemez.
 
 Yapılabilir yol iki parçalı:
@@ -302,35 +298,20 @@ köprüsü ancak taşınacak alanlar belliyken yazılabilir.
 
 ## İnen veri diskte nerede duruyor?
 
-Terminalin tüm çalışma verisi Firestore'un kalıcı önbelleğinde, yani
-**IndexedDB**'de durur — ayrı bir dosyaya JSON yazılmaz.
-
-| Kabuk | Yol |
-| --- | --- |
-| Masaüstü (Windows) | `%APPDATA%\Qore Terminal\IndexedDB\app_terminal_0.indexeddb.leveldb\` |
-| Masaüstü (macOS) | `~/Library/Application Support/Qore Terminal/IndexedDB/…` |
-| Android | `/data/data/com.qore.terminal/app_webview/Default/IndexedDB/…` (uygulamaya özel, root'suz erişilemez) |
-
-Depo seçimi ve bekleyen işlemler defteri ise `localStorage`'da
-(`qore.terminal.depotId.*`, `qore.terminal.pendingOps`).
-
-### Bu dosyaları elle açmayın
-
-Diskteki biçim **LevelDB** — insan tarafından okunabilir değil ve uygulama
-açıkken **kilitli**. Dışarıdan bir araçla okumaya çalışmak ya hiç
-çalışmaz ya da yarım yazılmış bir durum gösterir; kötü ihtimalle önbelleği
-bozar.
+Diskte bir veri kopyası **tutulmaz**: terminal verisi her açılışta veri
+API'sinden okunur ve bellekte durur. Cihazda yalnızca `localStorage` kayıtları
+kalır: depo seçimi ve bekleyen işlemler defteri (`qore.terminal.depotId.*`,
+`qore.terminal.pendingOps`) ve tema tercihi.
 
 ### Canlı bakmanın doğru yolu
 
-**Masaüstü:** `Ctrl+Shift+I` → *Application* → *Storage* → *IndexedDB* →
-`firebaseLocalStorageDb` / `firestore/...`. Kayıtlar değiştikçe orada anında
-güncellenir.
+**Masaüstü:** `Ctrl+Shift+I` → *Network* sekmesinde `/api/data` istekleri,
+*Application* → *Local Storage* altında defter kayıtları.
 
 **Android:** telefonda USB hata ayıklamayı açın, bilgisayarda Chrome'da
 `chrome://inspect` → cihazın altındaki `Qore Terminal` → *inspect*. Aynı
 DevTools penceresi açılır.
 
 Çoğu soru için buna bile gerek yok: açılış ekranı koleksiyon koleksiyon kaç
-kayıt indiğini gösteriyor, `/terminal/bekleyen` ekranı da gönderilmeyi
-bekleyen işlemleri listeliyor.
+kayıt indiğini gösteriyor, `/terminal/bekleyen` ekranı da onayı gelmemiş veya
+başarısız işlemleri listeliyor.

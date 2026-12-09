@@ -28,7 +28,7 @@
  *   ORACLE_DRY_RUN=0 node oracleIrsaliyeWorker.js
  *
  * Env (.env):
- *   GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL, CEOMED_COMPANY_ID
+ *   APP_BASE_URL, CEOMED_COMPANY_ID
  *   ORACLE_DRY_RUN            (varsayılan 1)  0 = gerçekten gönder
  *   ORACLE_FILL_ONLY          (varsayılan 0)  1 = formu doldur, gönderme;
  *                              operatör onayına kadar sıradakini beklet
@@ -45,7 +45,7 @@
  *   CEOMED_CIKIS_BELGE_TIPI   (varsayılan 0)  çıkış irsaliyelerinin belge tipi;
  *                              verify-irsaliye.bat --kesfet ile ölçülür
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 const os = require('os');
 
 const { COLLECTION, validateJob, describeJob } = require('./lib/irsaliyeJob');
@@ -65,7 +65,7 @@ const num = (v, def) => {
 // Yapılandırma değerlerinin hiçbiri meşru olarak tırnakla başlayıp bitmez,
 // dolayısıyla soymak güvenlidir.
 for (const anahtar of [
-  'APP_BASE_URL', 'CEOMED_COMPANY_ID', 'GOOGLE_APPLICATION_CREDENTIALS',
+  'APP_BASE_URL', 'CEOMED_COMPANY_ID',
   'ORACLE_DRY_RUN', 'ORACLE_FILL_ONLY', 'ORACLE_DRIVER', 'ORACLE_PYTHON',
   'ORACLE_MAX_ATTEMPTS', 'ORACLE_MAX_PER_DAY', 'ORACLE_STALE_CLAIM_MIN',
   'ORACLE_POLL_SEC', 'ORACLE_ALLOW_POST_QUANTITY_WARNING', 'ORACLE_DATE_SEP',
@@ -147,11 +147,8 @@ function formKirliBekleniyorMu() {
   return false;
 }
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 function loadDriver() {
@@ -187,9 +184,9 @@ async function claimJob(db, jobId) {
     tx.update(ref, {
       status: 'processing',
       attemptCount,
-      claimedAt: admin.firestore.FieldValue.serverTimestamp(),
+      claimedAt: store.FieldValue.serverTimestamp(),
       claimedBy: WORKER_ID,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
     return { id: jobId, ...data, attemptCount };
   });
@@ -198,8 +195,8 @@ async function claimJob(db, jobId) {
 async function markSent(db, job, result) {
   await db.collection(COLLECTION).doc(job.id).update({
     status: 'sent',
-    sentAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    sentAt: store.FieldValue.serverTimestamp(),
+    updatedAt: store.FieldValue.serverTimestamp(),
     lastError: null,
     ceomedIrsaliyeNo: result.ceomedIrsaliyeNo || null,
     screenshotPath: result.screenshotPath || null,
@@ -250,8 +247,8 @@ function adimlariYaz(ozet, result) {
  * Başarılı gönderim sonrası açık kullanıcılara push bildirimi yazar.
  *
  * NASIL ÇALIŞIR: `notifications` koleksiyonuna bir doküman yazılır;
- * `onNotificationCreated` Cloud Function'ı bunu görüp `targets` ve `companyId`
- * ile eşleşen push token'larına dağıtır. Worker'ın FCM ile doğrudan işi yok.
+ * `onNotificationCreated` arka plan işi (src/lib/jobs) bunu görüp `targets` ve `companyId`
+ * ile eşleşen push token'larına dağıtır. Worker'ın bildirim teslimiyle doğrudan işi yok.
  *
  * ASLA THROW ETMEZ. İrsaliye ZATEN gönderildi ve `markSent` ile işaretlendi;
  * buradaki bir hata işi `failed` yapmamalı — yapsaydı worker aynı irsaliyeyi
@@ -287,7 +284,7 @@ async function bildirimYaz(db, job, result) {
         cariKodu: job.cariKodu || null,
       },
       readBy: [],
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: store.FieldValue.serverTimestamp(),
     });
   } catch (e) {
     errLog('bildirim', `${job.id}: bildirim yazılamadı (irsaliye GÖNDERİLDİ): ${e.message || e}`);
@@ -297,8 +294,8 @@ async function bildirimYaz(db, job, result) {
 async function markAwaitingReview(db, job, result) {
   await db.collection(COLLECTION).doc(job.id).update({
     status: 'awaiting_review',
-    previewedAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    previewedAt: store.FieldValue.serverTimestamp(),
+    updatedAt: store.FieldValue.serverTimestamp(),
     lastError: null,
     screenshotPath: result.screenshotPath || null,
     driver: DRIVER_NAME,
@@ -323,8 +320,8 @@ async function markFailure(db, job, message, retryable) {
   await db.collection(COLLECTION).doc(job.id).update({
     status: tekrarHakkiVar ? 'pending' : 'failed',
     lastError: String(message).slice(0, 1500),
-    lastErrorAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    lastErrorAt: store.FieldValue.serverTimestamp(),
+    updatedAt: store.FieldValue.serverTimestamp(),
     driver: DRIVER_NAME,
   });
   return tekrarHakkiVar;
@@ -343,7 +340,7 @@ async function processJob(db, driver, jobId) {
       status: 'blocked',
       blockedReason: 'worker_dogrulama',
       blockedDetail: v.errors.join(' '),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
     errLog('blok', `${ozet}: ${v.errors.join(' ')}`);
     return;
@@ -375,8 +372,8 @@ async function processJob(db, driver, jobId) {
           status: 'pending',
           attemptCount: Math.max(0, job.attemptCount - 1),
           lastError: String(mesaj).slice(0, 1500),
-          lastErrorAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          lastErrorAt: store.FieldValue.serverTimestamp(),
+          updatedAt: store.FieldValue.serverTimestamp(),
         });
         formKirliIsaretle(`${ozet}: ${mesaj}`);
         return;
@@ -400,8 +397,8 @@ async function processJob(db, driver, jobId) {
     await db.collection(COLLECTION).doc(job.id).update({
       status: 'pending',
       attemptCount: Math.max(0, job.attemptCount - 1),
-      dryRunPreviewAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      dryRunPreviewAt: store.FieldValue.serverTimestamp(),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
     return;
   }
@@ -430,8 +427,8 @@ async function processJob(db, driver, jobId) {
         status: 'pending',
         attemptCount: Math.max(0, job.attemptCount - 1),
         lastError: String(mesaj).slice(0, 1500),
-        lastErrorAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastErrorAt: store.FieldValue.serverTimestamp(),
+        updatedAt: store.FieldValue.serverTimestamp(),
       });
       formKirliIsaretle(`${ozet}: ${mesaj}`);
       return;
@@ -562,7 +559,7 @@ async function recoverStaleClaims(db) {
     await doc.ref.update({
       status: 'pending',
       lastError: `Takılı kalan iş kurtarıldı (${STALE_CLAIM_MIN} dk boyunca processing kaldı).`,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
     log('kurtar', `${doc.id} takılı kalmıştı, kuyruğa geri alındı.`);
   }
@@ -577,7 +574,7 @@ async function main() {
     throw new Error('APP_BASE_URL env değişkeni zorunlu.');
   }
 
-  const db = initFirestore();
+  const db = connectStore();
   const driver = loadDriver();
 
   log('başlat', `build=${WORKER_BUILD} worker=${WORKER_ID} sürücü=${DRIVER_NAME} mod=${FILL_ONLY ? 'FORM_DOLDUR_TEST' : DRY_RUN ? 'PLAN_KURU' : 'GERÇEK'}`);

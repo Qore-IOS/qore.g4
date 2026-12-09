@@ -76,7 +76,7 @@ function fmtDateKey(d: Date): string {
   return `${y}-${mo}-${da}`;
 }
 
-/** EUR-bazlı kurlar: Firestore exchangeRates/latest → Frankfurter → fallback. */
+/** EUR-bazlı kurlar: exchangeRates/latest belgesi → Frankfurter → fallback. */
 async function getRates(): Promise<Rates> {
   try {
     const d = await db.collection('exchangeRates').doc('latest').get();
@@ -86,7 +86,7 @@ async function getRates(): Promise<Rates> {
       const TRY = Number(r?.TRY ?? r?.try);
       if (USD > 0 && TRY > 0) return { EUR: 1, USD, TRY };
     }
-  } catch (e) { logger.warn('[costSnapshot] rates firestore read failed', e as any); }
+  } catch (e) { logger.warn('[costSnapshot] rates read failed', e as any); }
   try {
     const res = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD,TRY');
     if (res.ok) {

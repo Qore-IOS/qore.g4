@@ -40,7 +40,7 @@ function yiliNormalize(parca: string): number {
  *  - `MM.yyyy`, `MM/yyyy`, `yyyy-MM` → ayın son günü
  *  - `dd.MM.yy` → 2000'li yıl
  *  - Yukarıdakilerin saat ekli halleri (`31.12.2027 00:00:00`, ISO datetime)
- *  - `Date` ve Firestore Timestamp benzeri (`toDate()`) değerler
+ *  - `Date` ve Timestamp benzeri (`toDate()`) değerler
  */
 export function parseMiad(raw: unknown): Date | null {
   if (raw == null) return null;

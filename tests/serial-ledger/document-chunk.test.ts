@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chunkForIn, FIRESTORE_IN_LIMIT } from '../../src/lib/document-chunk';
+import { chunkForIn, IN_QUERY_CHUNK_SIZE } from '../../src/lib/document-chunk';
 
 test('30 üyeye kadar tek parti üretilir', () => {
   const ids = Array.from({ length: 30 }, (_, i) => `lab-${i}`);
@@ -36,6 +36,6 @@ test('geçersiz parti boyu hata verir', () => {
   assert.throws(() => chunkForIn(['a'], 0), RangeError);
 });
 
-test('Firestore in sınırı 30 olarak sabitlenmiştir', () => {
-  assert.equal(FIRESTORE_IN_LIMIT, 30);
+test('in parti boyutu 30 olarak sabitlenmiştir', () => {
+  assert.equal(IN_QUERY_CHUNK_SIZE, 30);
 });

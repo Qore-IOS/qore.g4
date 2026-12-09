@@ -11,10 +11,10 @@ const STORAGE_FOLDER = 'device-images';
  * POST /api/admin/migrate-images
  *
  * One-time migration: uploads every image in public/ to dosya deposu
- * under "device-images/" and updates all Firestore device & deviceGroup
+ * under "device-images/" and updates all device & deviceGroup
  * records with the resulting Storage URLs.
  *
- * Requires admin authentication (checked via Firestore user role).
+ * There is no application login; protect the deployment (docs/vercel-postgresql.md).
  */
 export async function POST(request: NextRequest) {
   try {
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ── 4. Update Firestore device records ──
+    // ── 4. Update device records ──
     let devicesUpdated = 0;
     const devicesSnap = await adminDb.collection('devices').get();
     for (const doc of devicesSnap.docs) {
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ── 5. Update Firestore deviceGroups records ──
+    // ── 5. Update deviceGroups records ──
     let groupsUpdated = 0;
     const groupsSnap = await adminDb.collection('deviceGroups').get();
     for (const doc of groupsSnap.docs) {

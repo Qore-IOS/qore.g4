@@ -1,5 +1,5 @@
 /**
- * Signature images are stored inside Firestore action-form documents.
+ * Signature images are stored inside action-form documents.
  * Keep their backing store independent from high-DPR phones so memory and
  * serialized PNG size do not vary by device model.
  */

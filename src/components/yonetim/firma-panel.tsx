@@ -33,8 +33,8 @@ export default function FirmaPanel() {
   const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      // Firestore Security Rules isSuperAdmin custom claim'ini kontrol eder.
-      // Token'ı zorla yenileyerek claim'lerin güncel olduğundan emin oluyoruz.
+      // Uygulama girişi yoktur; kimlik `src/lib/workspace.ts` içindeki paylaşılan
+      // çalışma alanıdır ve token yenileme bir şey değiştirmez.
       const auth = getAuth(app);
       if (auth.currentUser) {
         await auth.currentUser.getIdToken(true);

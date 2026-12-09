@@ -1391,7 +1391,7 @@ export default function StokYonetimiPanel() {
     }
     const labNames = hospitals.filter(h => h.id && selectedLabsForReport.includes(h.id)).map(h => h.name).filter((n): n is string => !!n);
     try {
-      // Sadece seçili labların stoğunu çek — Firestore `in` query (max 30 lab/seferinde).
+      // Sadece seçili labların stoğunu çek — `in` sorgusu (seferde en fazla 30 lab).
       // Composite index: (companyId, isShipped, hedefKurumId).
       const labIdChunks: string[][] = [];
       for (let i = 0; i < selectedLabsForReport.length; i += 30) {

@@ -30,7 +30,7 @@ const config = {
 
   // PERF (Faz 1): Production'da console.* çağrılarını kaldır (error/warn hariç).
   // Kod tabanında 727 console çağrısı vardı; her biri prod'da ana thread'de
-  // çalışıp argümanları serialize ediyordu (SW/FCM log seli). error/warn,
+  // çalışıp argümanları serialize ediyordu (service worker/push log seli). error/warn,
   // prod teşhisi için korunur. Dev build'i etkilenmez.
   compiler: {
     removeConsole: {
@@ -88,13 +88,6 @@ const config = {
       cfg.externals = Array.from(externals);
     }
 
-    // Exclude service worker files from webpack processing
-    cfg.module = cfg.module || {};
-    cfg.module.rules = cfg.module.rules || [];
-    cfg.module.rules.push({
-      test: /firebase-messaging-sw\.js$/,
-      use: "ignore-loader",
-    });
 
     return cfg;
   },

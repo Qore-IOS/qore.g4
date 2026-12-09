@@ -6,7 +6,7 @@
  * bunlar web panelinde (`/mal-kabul`) kalır. Terminal, deponun %90 durumu olan
  * "kutuyu al, okut, rafa koy" işini tek ekranda bitirir.
  *
- * Firestore'a yazma `@/lib/mal-kabul/write` üzerinden yapılır; web paneliyle
+ * Veritabanına yazma `@/lib/mal-kabul/write` üzerinden yapılır; web paneliyle
  * TAM OLARAK aynı belge şeması üretilir.
  */
 
@@ -232,9 +232,9 @@ export default function TerminalMalKabulPage() {
    * Kaydet — BEKLEMEDEN.
    *
    * Liste anında temizlenir ve kullanıcı bir sonraki irsaliyeye geçebilir.
-   * Firestore yazımı yerel önbelleğe senkron uygulandığı için veri o an
-   * zaten doğrudur; sunucuya gönderim arka planda yürür ve üst şeritteki
-   * göstergeden izlenir.
+   * Sunucuya gönderim arka planda yürür ve üst şeritteki göstergeden izlenir.
+   * Yerel önbellek yoktur: gönderim başarısız olursa işlem bekleyen işlemler
+   * defterinde "başarısız" görünür ve yeniden okutulması gerekir.
    *
    * `async` DEĞİL: içinde beklenen hiçbir şey yok. Bir `await` eklenecekse,
    * önce onun okutma akışını durdurup durdurmayacağı düşünülmelidir.

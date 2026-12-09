@@ -7,20 +7,17 @@
  *
  * Bu bir long-running process'tir — PC'de sürekli açık kalmalı (run-sevkiyat-watcher.bat ile başlat).
  *
- * Gerekli env: CEOMED_*, GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL
+ * Gerekli env: CEOMED_*, APP_BASE_URL
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 const { login } = require('./login');
 const { fetchIrsaliyeMaster } = require('./fetchIrsaliyeMaster');
 const { fetchOkutulanBarkod } = require('./fetchOkutulanBarkod');
 
 const SEVK_EDILDI = 'KURUMA SEVK EDILDI';
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 // year, month(1-12) -> "dd.MM.yyyy" başlangıç/bitiş
@@ -37,7 +34,7 @@ async function processRequest(db, docSnap) {
   const id = docSnap.id;
   const ref = docSnap.ref;
   try {
-    await ref.set({ status: 'processing', processingStartedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    await ref.set({ status: 'processing', processingStartedAt: store.FieldValue.serverTimestamp() }, { merge: true });
 
     // Tarih aralığı: {year, month} veya {baslangic, bitis} (dd.MM.yyyy)
     let bas, bit;
@@ -72,7 +69,8 @@ async function processRequest(db, docSnap) {
 
     const rows = Array.from(agg.values());
 
-    // Firestore doküman boyutu limiti 1MB. Çok büyükse parçalara böl.
+    // Not: veri API'si istek gövdesini 4 MB ile sınırlar. Sonuç tek belgeye yazılır;
+    // çok büyük bir ay bu sınırı aşarsa yazım reddedilir ve istek 'error' olarak işaretlenir.
     const resultRef = db.collection('ceomedSevkiyatResults').doc(id);
     await resultRef.set({
       requestId: id,
@@ -85,18 +83,18 @@ async function processRequest(db, docSnap) {
       rowCount: rows.length,
       rows,
       status: 'done',
-      finishedAt: admin.firestore.FieldValue.serverTimestamp(),
+      finishedAt: store.FieldValue.serverTimestamp(),
     });
-    await ref.set({ status: 'done', finishedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    await ref.set({ status: 'done', finishedAt: store.FieldValue.serverTimestamp() }, { merge: true });
     console.log(`[${id}] DONE ${bas}-${bit}: ${sevkEdilenler.length} irsaliye, ${rows.length} satır`);
   } catch (e) {
     console.error(`[${id}] HATA: ${e.message}`);
-    await ref.set({ status: 'error', error: e.message, finishedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    await ref.set({ status: 'error', error: e.message, finishedAt: store.FieldValue.serverTimestamp() }, { merge: true });
   }
 }
 
 function main() {
-  const db = initFirestore();
+  const db = connectStore();
   console.log('Sevkiyat watcher başladı. ceomedSevkiyatRequests dinleniyor...');
 
   let processing = false;
@@ -137,4 +135,4 @@ if (require.main === module) {
 
 // `watch.js` (tek süreçte üç izleyici) bu işleyiciyi yeniden kullanır; böylece
 // sevkiyat isteği mantığı iki yerde kopyalanmaz.
-module.exports = { processRequest, monthRange, initFirestore };
+module.exports = { processRequest, monthRange, connectStore };

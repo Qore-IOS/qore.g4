@@ -59,7 +59,8 @@ export type AuditEntityType =
 
 /**
  * Immutable audit log entry. Once created, these documents must never be
- * updated or deleted — Firestore rules enforce `allow update, delete: if false`.
+ * updated or deleted. The data API has no per-collection write rules, so this
+ * is an application convention: only create helpers write these documents.
  */
 export interface AuditEvent {
   id: string;
@@ -67,7 +68,7 @@ export interface AuditEvent {
   action: AuditEventAction;
   /** The type of entity affected */
   entityType: AuditEntityType;
-  /** The Firestore document ID of the affected entity */
+  /** The document ID of the affected entity */
   entityId: string;
   /** UID of the user who performed the action */
   userId: string;

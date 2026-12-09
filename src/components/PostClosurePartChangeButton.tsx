@@ -25,7 +25,7 @@ type PostClosurePartChangeButtonProps = {
   labName?: string;
   formType: 'teknik_servis' | 'aplikasyon';
   sourceType: 'gecmis_accordion' | 'islem_formu_detay';
-  /** Firebase collection name where the form is stored */
+  /** Collection name where the form is stored */
   formCollection: 'deviceActionForms';
   createdByUid?: string;
 };

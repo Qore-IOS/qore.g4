@@ -45,8 +45,9 @@ export function redirectUri(req: NextRequest, provider: CalendarProvider): strin
 
 /* ─────────────────── refresh token şifreleme (opsiyonel) ─────────────────── */
 // CALENDAR_TOKEN_SECRET tanımlıysa refresh token'lar AES-256-GCM ile şifrelenir.
-// Tanımlı değilse düz metin saklanır (koleksiyon zaten yalnızca sunucudan
-// erişilebilir – firestore.rules ile tüm client erişimi reddedilir).
+// Tanımlı değilse düz metin saklanır (koleksiyon yalnızca sunucudan
+// erişilebilir – /api/data bu koleksiyonu reddeder, bkz.
+// src/lib/data/server-only-collections.ts).
 
 const ENC_PREFIX = 'enc:v1:';
 

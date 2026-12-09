@@ -2,7 +2,7 @@
  * Centralised value aliases for status/enum fields across Qore collections.
  *
  * The LLM frequently uses friendly English names ("closed", "open", "active",
- * "pending") that don't match the actual Firestore values which are usually
+ * "pending") that don't match the actual stored values which are usually
  * Turkish ("cozuldu", "atama_bekliyor", "beklemede"). Rather than fixing this
  * per handler, every handler routes its enum filters through `expandAlias()`
  * which returns the full set of equivalent values; `robustQuery` will then

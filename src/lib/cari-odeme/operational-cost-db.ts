@@ -11,7 +11,7 @@ import {
 import type { OperationalCostLink } from "./operational-cost-types";
 import { getScopedDocs } from "../document-helpers";
 import { withCompanyScope } from "../company-scope";
-import type { Scope } from "./firestore";
+import type { Scope } from "./db";
 
 const OP_COST_COLLECTION = "cariOperationalCostLinks";
 

@@ -669,7 +669,7 @@ export default function YedekParcaStokGirisPage() {
       const batch = writeBatch(db);
       const now = new Date();
       const stockRefIds: string[] = [];
-      // Sepette bir arada gösterilen seri numaralarını Firestore'a tekil stok
+      // Sepette bir arada gösterilen seri numaralarını veritabanına tekil stok
       // belgeleri olarak yaz; lotsuz/serisiz ürün grubu ise tek adetli satır kalır.
       const rowsToSave = rows.flatMap(row => {
         const serials = row.serialNumbers?.filter(Boolean) || [];

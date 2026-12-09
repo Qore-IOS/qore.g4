@@ -4,7 +4,7 @@ import { decode, FieldValue, Timestamp, type Constraint, type Operation, type Re
 export { FieldValue, Timestamp };
 export type DocumentData=Record<string,any>;
 export type Query<T=any>=AdminRef<'collection'|'group'>;
-export type Firestore=any;
+export type DocumentDatabase=any;
 function snap(row:any,path:string):AdminDocumentSnapshot {const ref=new AdminRef('document',path);const data=row?decode(row.data):undefined;return {id:ref.id,ref,exists:!!row,data:()=>data,get:(name:string)=>name.split('.').reduce((x,k)=>x?.[k],data),_version:row?.version||null};}
 function qs(rows:any[]):AdminQuerySnapshot{const docs=rows.map(r=>snap(r,r.path));return {docs,size:docs.length,empty:!docs.length,forEach:(fn:any)=>docs.forEach(fn)};}
 export interface AdminDocumentSnapshot {id:string;ref:AdminRef<'document'>;exists:boolean;data():DocumentData|undefined;get(name:string):any;_version:string|null;}

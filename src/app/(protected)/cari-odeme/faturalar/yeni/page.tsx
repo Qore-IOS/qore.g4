@@ -19,8 +19,8 @@ import { useToast } from "@/hooks/use-toast";
 import BackButton from "@/components/BackButton";
 import { useAuth } from "@/contexts/auth-context";
 
-import { listCariFirmalar } from "@/lib/cari-odeme/firestore";
-import { createInvoice } from "@/lib/cari-odeme/invoice-firestore";
+import { listCariFirmalar } from "@/lib/cari-odeme/db";
+import { createInvoice } from "@/lib/cari-odeme/invoice-db";
 import type { CariFirma } from "@/lib/cari-odeme/types";
 import type { InvoiceType } from "@/lib/cari-odeme/invoice-types";
 

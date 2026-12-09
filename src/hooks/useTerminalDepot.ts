@@ -48,8 +48,8 @@ export function useTerminalDepot(): [string, (depotId: string) => void] {
 
   /**
    * Başka bir pencere/sekme seçimi değiştirirse buraya da yansısın.
-   * Masaüstünde tek pencere var ama Firestore `persistentMultipleTabManager`
-   * ile çalıştığı için birden çok sekme mümkün.
+   * Masaüstünde tek pencere var ama web'de aynı terminal birden çok
+   * sekmede açılabilir.
    */
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {

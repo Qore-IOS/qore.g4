@@ -687,7 +687,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
   // Presence tracking
   const presenceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // MinMaxRules fetched from Firestore sub-collection
+  // MinMaxRules fetched from the database sub-collection
   const [locationMinMaxRules, setLocationMinMaxRules] = useState<MinMaxRule[]>([]);
   const [isLoadingRules, setIsLoadingRules] = useState(false);
 
@@ -844,7 +844,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
     activeBrandRef.current = activeBrand;
   }, [activeBrand]);
 
-  // Fetch minMaxRules from Firestore when location changes
+  // Fetch minMaxRules from the database when location changes
   useEffect(() => {
     if (!selectedLocationId || !locationType) {
       setLocationMinMaxRules([]);
@@ -1125,7 +1125,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
 
   // ---- Handlers ----
 
-  // Sync a field change to Firestore session (collaborative mode)
+  // Sync a field change to the database session (collaborative mode)
   const syncToSession = useCallback((stokKodu: string, field: string, value: string | number | boolean, entry: ProductCountEntry) => {
     if (sessionMode !== 'collaborative' || !activeSessionId || !currentUserProfile?.uid) return;
     updateSessionCountData(
@@ -1382,7 +1382,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
     router.replace('/maliyet-sayim', { scroll: false });
   }, [router]);
 
-  const saveSessionToFirestore = useCallback(async (): Promise<boolean> => {
+  const saveSessionToDatabase = useCallback(async (): Promise<boolean> => {
     if (!locationType || !selectedLocationId || isSaving) return false;
     setIsSaving(true);
     try {
@@ -1515,7 +1515,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
 
       return true;
     } catch (err) {
-      console.error('saveSessionToFirestore error:', err);
+      console.error('saveSessionToDatabase error:', err);
       setIsSaving(false);
       return false;
     }
@@ -2787,7 +2787,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={saveSessionToFirestore}
+                      onClick={saveSessionToDatabase}
                       disabled={isSaving}
                       className="h-9 text-xs"
                     >
@@ -2921,7 +2921,7 @@ export default function MaliyetSayimPanel({ hospitals: hospitalsProp, depots, pr
             </Button>
             <Button
               onClick={async () => {
-                const saved = await saveSessionToFirestore();
+                const saved = await saveSessionToDatabase();
                 if (saved) setShowFinishModal(false);
               }}
               disabled={isSaving}

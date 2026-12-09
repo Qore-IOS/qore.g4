@@ -154,7 +154,7 @@ export default function ProductOrderModal({
     setHasChanges(true);
   };
 
-  // Save order to Firestore
+  // Save order to the database
   const handleSave = async () => {
     if (!hospital?.id) return;
 

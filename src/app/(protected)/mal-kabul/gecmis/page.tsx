@@ -104,7 +104,7 @@ export default function MalKabulGecmisPage() {
   // Reset to page 1 when filter or page size changes
   useEffect(() => { setPage(1); }, [selectedBrand, pageSize]);
 
-  // Brand list derived from fetched data — no separate Firestore round-trip needed
+  // Brand list derived from fetched data — no separate database round-trip needed
   const brands = useMemo(() => {
     const seen = new Set<string>();
     allRows.forEach(r => (r.brands || []).forEach(b => seen.add(b)));

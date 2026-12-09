@@ -12,7 +12,7 @@ import { adminDb } from '../data/admin';
 import { resolveEntities, extractQueryIntent, type ExtractedQueryIntent } from './entityResolver';
 import { QueryType, type QueryPlan } from './queryPlanner';
 import { aiLogger } from '@/lib/logger';
-import { FIRESTORE_COLLECTIONS, QUERY_COLLECTION_MAP } from './firestoreSchema';
+import { DATA_COLLECTIONS, QUERY_COLLECTION_MAP } from './collectionSchema';
 // Miad çözümünde TEK KAYNAK — `depoStok.miad` metin, Timestamp ve Date olarak
 // gelebiliyor; üçünü de doğru çözen tek yer burasıdır.
 import { parseMiad } from '@/lib/lojistik/miad';
@@ -267,24 +267,24 @@ async function fetchEnhancedData(
       const data = await executeSingleQuery(queryType, params);
       return { type: queryType, data, error: null };
     } catch (error) {
-      // Check for Firestore-specific errors
+      // Check for data-source errors
       const errorCode = (error as { code?: number | string })?.code;
       const errorMessage = error instanceof Error ? error.message : String(error);
 
       // Handle gRPC NOT_FOUND (code 5) - usually missing index or collection
       if (errorCode === 5 || errorCode === 'NOT_FOUND' || errorMessage.includes('NOT_FOUND')) {
-        aiLogger.warn(`Firestore collection/index not found for ${queryType}`, {
+        aiLogger.warn(`Collection not found for ${queryType}`, {
           queryType,
           errorCode,
           message: errorMessage,
-          suggestion: 'Check if Firestore composite index exists or collection is empty'
+          suggestion: 'Check whether the collection is empty'
         });
         return { type: queryType, data: null, error: `${queryType}: Veri kaynagi bulunamadi veya index eksik` };
       }
 
       // Handle permission denied
       if (errorCode === 7 || errorCode === 'PERMISSION_DENIED' || errorMessage.includes('PERMISSION_DENIED')) {
-        aiLogger.error(`Firestore permission denied for ${queryType}`, error);
+        aiLogger.error(`Data access denied for ${queryType}`, error);
         return { type: queryType, data: null, error: `${queryType}: Yetki hatasi` };
       }
 
@@ -480,7 +480,7 @@ async function fetchEfficiencyEnhanced(params: FetchParams) {
     const errorCode = (orderError as { code?: number | string })?.code;
     if (errorCode === 5 || errorCode === 'NOT_FOUND' || (orderError as Error).message?.includes('NOT_FOUND')) {
       aiLogger.warn('Composite index missing for efficiencyHistory, using simple query', {
-        suggestion: 'Create composite index in Firebase Console: efficiencyHistory (hospitalId ASC, year DESC, month DESC)'
+        suggestion: 'Ordered efficiencyHistory query failed; using unordered query'
       });
       // Fall back to simple query without ordering
       snapshot = await query.limit(12).get();
@@ -565,7 +565,7 @@ async function fetchConsumptionEnhanced(params: FetchParams) {
 /**
  * Miad taramasında okunacak azami belge sayısı.
  *
- * `miad` metin olarak saklandığı için Firestore tarafında tarih aralığı
+ * `miad` metin olarak saklandığı için veritabanı tarafında tarih aralığı
  * filtresi KURULAMAZ (aşağıya bakınız); eleme bellekte yapılır. Tavan, tek bir
  * sohbet yanıtının sınırsız okuma tetiklemesini engeller. Tavana ulaşılırsa
  * sonuç `kismi: true` ile işaretlenir — modelin eksik veriyi tam sanıp
@@ -580,7 +580,7 @@ async function fetchExpiringStockEnhanced(params: FetchParams) {
   //
   // Eskiden sorgu `.where('miad', '<=', expiryDate)` idi ve `expiryDate` bir
   // `Date`ti. Ama `depoStok.miad` bu sistemde Timestamp değil, `dd.MM.yyyy`
-  // METNİdir (`mal-kabul/write.ts` → `normalizeMiad`). Firestore değerleri önce
+  // METNİdir (`mal-kabul/write.ts` → `normalizeMiad`). Saklanan değerler önce
   // TÜRE göre sıralar ve zaman damgaları metinlerden önce gelir; bu yüzden bir
   // `Date` ile yapılan `<=` karşılaştırması metin değerli hiçbir belgeyle
   // EŞLEŞMEZ. Sorgu her çalıştığında sıfır belge dönüyordu, yani "miad takibi"

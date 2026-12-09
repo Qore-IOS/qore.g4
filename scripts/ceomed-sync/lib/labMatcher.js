@@ -11,7 +11,7 @@
  * laboratuvara sessizce stok yazmak, elle aktarımdan çok daha pahalı bir
  * hatadır — düzeltmek için lab stoğundan tek tek silmek gerekir.
  *
- * Saf fonksiyon: Firestore/ağ bağımlılığı yoktur, doğrudan test edilebilir.
+ * Saf fonksiyon: veritabanı/ağ bağımlılığı yoktur, doğrudan test edilebilir.
  */
 
 /** Karşılaştırma için metni normalize eder (boşluk, kasa, Türkçe karakter). */

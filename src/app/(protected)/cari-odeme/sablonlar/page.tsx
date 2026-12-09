@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { listPaymentTemplates, createPaymentFromTemplate, deletePaymentTemplate } from "@/lib/cari-odeme/firestore";
+import { listPaymentTemplates, createPaymentFromTemplate, deletePaymentTemplate } from "@/lib/cari-odeme/db";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

@@ -18,8 +18,8 @@ otomatik işlenir.
 
 ## Mimari
 
-Tümü Next.js API route'ları içinde, ek npm paketi olmadan (yalnızca mevcut
-`firebase-admin` ve `fetch`) çalışır.
+Tümü Next.js API route'ları içinde, ek npm paketi olmadan (sunucu tarafı veri
+katmanı `adminDb` ve `fetch`) çalışır.
 
 | Parça | Dosya |
 |-------|-------|
@@ -35,12 +35,15 @@ Tümü Next.js API route'ları içinde, ek npm paketi olmadan (yalnızca mevcut
 
 ### Güvenlik
 
-- **Kimlik doğrulama:** connect akışı Firebase ID token'ı (`?token=`) doğrular;
-  status/sync `Authorization: Bearer` başlığını `adminAuth.verifyIdToken` ile
-  doğrular.
+- **Kimlik:** uygulamada giriş yoktur. connect/status/sync uçları paylaşılan
+  çalışma alanı kimliğini (`src/lib/workspace.ts`, uid `workspace`) kullanır;
+  bu bir kimlik bilgisi değildir. Bağlantı tüm çalışma alanı için tektir ve
+  uçlara erişim dağıtım seviyesinde (Vercel Deployment Protection vb.)
+  korunmalıdır.
 - **Token saklama:** refresh token'lar yalnızca sunucudan erişilebilen
-  `calendarConnections/{uid}` koleksiyonunda tutulur. `firestore.rules` bu
-  koleksiyona ve `calendarOAuthStates`'e **tüm** client erişimini reddeder.
+  `calendarConnections/{uid}` koleksiyonunda tutulur. `/api/data` bu
+  koleksiyona ve `calendarOAuthStates`'e **tüm** istemci erişimini 403 ile
+  reddeder (`src/lib/data/server-only-collections.ts`).
 - **Şifreleme:** `CALENDAR_TOKEN_SECRET` tanımlıysa refresh/access token'lar
   AES-256-GCM ile şifrelenir.
 - **Etkinlik eşlemesi kullanıcıya özel:** görev → etkinlik id eşlemesi paylaşılan

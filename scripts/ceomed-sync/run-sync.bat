@@ -1,5 +1,5 @@
 @echo off
-REM Ceomed -> Firestore sync (Windows Task Scheduler tarafindan calistirilir)
+REM Ceomed -> Qore veritabani sync (Windows Task Scheduler tarafindan calistirilir)
 REM Tarih araligi node tarafinda otomatik hesaplanir: son basarili sync'ten bugune.
 REM Boylece makine gunlerce kapali kalsa bile aradaki irsaliyeler atlanmaz.
 
@@ -55,9 +55,9 @@ if not defined CEOMED_COMPANY_ID (
 
 echo [%date% %time%] Sync basliyor (tarih araligi otomatik) >> sync.log
 
-REM Tarih verilmez -> syncToFirestore.js son basarili sync'ten bugune otomatik aralik kurar.
+REM Tarih verilmez -> syncIrsaliyeler.js son basarili sync'ten bugune otomatik aralik kurar.
 REM 3 durumu da cek (filtre yok = ALLOWED_STATUSES hepsi)
-node syncToFirestore.js >> sync.log 2>&1
+node syncIrsaliyeler.js >> sync.log 2>&1
 set SYNC_EXIT=%ERRORLEVEL%
 
 if not "%SYNC_EXIT%"=="0" (

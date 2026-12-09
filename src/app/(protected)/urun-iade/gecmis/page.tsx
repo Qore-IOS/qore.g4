@@ -35,7 +35,7 @@ interface ReturnRecord {
  * Ürün iade geçmişi — server-side cursor pagination.
  *
  * Önceki sürüm tüm `productReturns` koleksiyonunu indirip client'ta sayfalıyordu.
- * Yeni sürüm: her sayfa için Firestore'dan sadece N kayıt çeker.
+ * Yeni sürüm: her sayfa için veritabanından sadece N kayıt çeker.
  */
 export default function UrunIadeGecmisPage() {
   const { currentCompanyId, isSuperAdmin } = useAuth();

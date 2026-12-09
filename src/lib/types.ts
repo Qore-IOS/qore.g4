@@ -97,7 +97,7 @@ export interface LabCalismaSaatleri {
 }
 
 export interface RackHeader {
-  id: string;          // Firestore doc ID
+  id: string;          // document ID
   prefix: string;      // "A", "B", etc.
   count: number;       // how many sub‑racks, e.g. 4
 }
@@ -215,7 +215,7 @@ export interface SupplierOrder {
   /** Ceomed stok girişiyle otomatik tamamlandıysa true */
   autoCompleted?: boolean;
   companyId?: string;
-  /** Otomatik mail gönderim durumu (Cloud Function tarafından yazılır) */
+  /** Otomatik mail gönderim durumu (arka plan işi tarafından yazılır) */
   mailStatus?: 'pending' | 'sent' | 'failed' | 'skipped';
   [k: string]: any;
 }
@@ -320,8 +320,8 @@ export interface User {
   assignedBrands?: string[]; // Array of brand names
   notificationsEnabled?: boolean; // User notification preferences
   notificationPreferences?: string[]; // Array of notification types
-  themePreference?: 'light' | 'dark' | 'system'; // User's theme preference stored in Firestore
-  lastSelectedLabId?: string; // Last selected laboratory ID for teknisyen users (persisted in Firestore)
+  themePreference?: 'light' | 'dark' | 'system'; // User's theme preference stored in the database
+  lastSelectedLabId?: string; // Last selected laboratory ID for teknisyen users (persisted in the database)
   assignedLabGroups?: string[]; // NEW: Assigned laboratory groups for logistics responsible
 }
 
@@ -341,7 +341,7 @@ export interface ScannedItem {
 }
 
 export interface DepoStokItem {
-  id: string; // Firestore document ID
+  id: string; // document ID
   depotId?: string; // ID of the depot this item belongs to
   depotName?: string; // Name of the depot
   stokKodu: string;
@@ -389,7 +389,7 @@ export interface PeripheralFulfillment {
 export type OrderUrgency = 'normal' | 'acil' | 'cok_acil';
 
 export interface Order {
-  id: string; // Firestore document ID
+  id: string; // document ID
   depotId?: string; // The depot that should fulfill this.
   labId?: string;
   kurumAdi: string;
@@ -432,7 +432,7 @@ export interface ShipmentItem {
 }
 
 export interface Shipment {
-  id: string; // Firestore document ID
+  id: string; // document ID
   orderId: string; // Original order ID or 'DIREKT_TRANSFER'
   depotId: string;
   depotName: string;
@@ -445,7 +445,7 @@ export interface Shipment {
 
 
 export interface VerificationReportItem {
-  id: string; // Firestore document ID
+  id: string; // document ID
   seriNumarasi: string;
   durum: "KABUL EDİLDİ" | "KABUL EDİLMEDİ" | "SİSTEMDE YOK" | "REFERANSTA YOK" | "SEVK EDİLDİ" | "SAYIMDA FAZLA" | "SAYIMDA EKSİK" | "KULLANIM DOĞRULANDI" | "KULLANIM BEKLENİYOR" | "imha_dogrulandi";
   stokKodu?: string;
@@ -619,7 +619,7 @@ export interface EfficiencyData {
 }
 
 export interface UploadedReport {
-  id: string; // Firestore doc ID
+  id: string; // document ID
   name: string;
   url: string; // Application file download URL
   path: string; // File path for deletion
@@ -843,7 +843,7 @@ export interface PeriodicPartChange {
   stokAdi: string;               // Ürün adı
   periodValue: number;           // Periyot değeri (legacy, varsayılan 1)
   periodUnit: MaintenancePeriodUnit; // Periyot birimi (legacy, varsayılan 'ay')
-  nextDueDate?: any;             // İlk beklenen değişim tarihi (açık tarih - Firestore Timestamp)
+  nextDueDate?: any;             // İlk beklenen değişim tarihi (açık tarih - Timestamp)
   periodDays?: number;           // Gün bazlı periyot (örn: 35)
   responsibilityType: PeriodicPartResponsibility; // Sorumluluk tipi
   requiresOutgoingPartInfo: boolean; // Cihazdan çıkan parça bilgisi gerekli mi

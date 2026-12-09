@@ -252,7 +252,7 @@ const CACHE_TTL_MS = 90 * 1000; // 90s — short enough to feel real-time
 /**
  * Common product alias map. We do NOT use this as the primary signal — it just
  * adds a small extra alias bank so abbreviations still resolve when product
- * names in Firestore don't include the abbreviation.
+ * names in the database don't include the abbreviation.
  */
 const PRODUCT_ALIAS_HINTS: Record<string, string[]> = {
   tsh: ['tsh', 'tiroid'],

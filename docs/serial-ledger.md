@@ -1,5 +1,10 @@
 # Seri No Defteri (`serialLedger`) ve stok akışı
 
+> **Not (PostgreSQL/Vercel geçişi):** Bu belgedeki Firestore, kural,
+> Cloud Function ve FCM referansları geçiş öncesi mimariyi anlatır ve analiz
+> kaydı olarak korunur. Güncel veri katmanı `/api/data` → PostgreSQL, arka
+> plan işleri `src/lib/jobs`; sözleşme `docs/vercel-postgresql.md`.
+
 Bu belge, seri numarası takipli ürünlerde yaşanan stok tutarsızlığının kök
 nedenlerini, uygulanan çözümü ve devreye alma adımlarını anlatır.
 
@@ -145,12 +150,9 @@ olarak başarısız olursa panel "yükleniyor"da asılı kalmaz, hata bildirilir
 
 ## 3. Devreye alma
 
-1. **Kuralları ve indeksleri yayınlayın** (bu adım olmadan defter yazılamaz):
-   ```bash
-   firebase deploy --only firestore:rules,firestore:indexes
-   ```
-   Bileşik indeksler oluşana kadar (birkaç dakika) seri arama sorguları hata
-   verebilir.
+1. **Yayın:** kural/indeks yayını gerekmez; `serialLedger` belgeleri
+   `qore_documents` tablosuna yazılır ve `vercel.json` derlemesi şemayı
+   (`pnpm db:migrate`) kurar.
 
 2. **Defteri doldurun**: Yönetim panelinde **"Seri No Defteri Doldurma"**
    kartı → önce **Önizle** (hiçbir şey yazmaz, sayıları gösterir), sonra

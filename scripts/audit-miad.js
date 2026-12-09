@@ -7,7 +7,7 @@
  * `depoStok.miad` sisteme birden çok kaynaktan, birden çok biçimde giriyor:
  * mal kabul `normalizeMiad` ile `dd.MM.yyyy` METNİ yazıyor, Ceomed senkronu
  * API'nin ham `MIYAT` alanını (ISO veya gün/ay/yıl) taşıyor, elle girilen bazı
- * kayıtlarda yalnızca ay/yıl bulunuyor, bir kısmı Firestore Timestamp.
+ * kayıtlarda yalnızca ay/yıl bulunuyor, bir kısmı Timestamp.
  *
  * Kod tabanında bu değeri tarihe çeviren EN AZ ALTI ayrı uygulama var ve her
  * biri farklı bir biçim alt kümesini destekliyor. Sonuç: aynı lot, açtığınız

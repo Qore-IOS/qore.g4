@@ -315,7 +315,7 @@ function PeripheralFaultContactModal({ open, onOpenChange, users }: { open: bool
 
 /**
  * DutyInfo Component - Shows on-duty technician and application personnel
- * Reads from dutyShifts Firestore collection for active shifts
+ * Reads from dutyShifts collection for active shifts
  * Clickable to open 30-day duty schedule modal
  */
 function DutyInfo({ selectedLabId }: { selectedLabId: string | null }) {
@@ -382,7 +382,7 @@ function DutyInfo({ selectedLabId }: { selectedLabId: string | null }) {
 }
 
 /**
- * Logs serial number history to Firestore
+ * Logs serial number history to the database
  * @param seriNo - Serial number to log
  * @param type - Event type (consumption, transfer, etc.)
  * @param details - Event details
@@ -634,7 +634,7 @@ export default function UrunKullanimPanel() {
     }
   }, [assignedLaboratories, selectedLabId, onHospitalSelect, currentUserProfile]);
 
-  // Save last selected lab to Firestore for teknisyen users
+  // Save last selected lab to the database for teknisyen users
   useEffect(() => {
     if (
       currentUserProfile?.role === 'teknisyen' &&
@@ -925,16 +925,16 @@ export default function UrunKullanimPanel() {
   };
 
   /**
-   * Firestore'dan direkt stok kontrolü - cache'e güvenilmez durumlar için
+   * veritabanından direkt stok kontrolü - cache'e güvenilmez durumlar için
    * Cache stale olduğunda real-time verification yapar
    */
-  const verifyStockInFirestore = useCallback(async (
+  const verifyStockInDatabase = useCallback(async (
     stokKodu: string,
     seri?: string,
     lot?: string
   ): Promise<DepoStokItem | null> => {
     try {
-      urunKullanimLogger.debug('Firestore\'dan stok doğrulaması yapılıyor', { stokKodu, seri, lot });
+      urunKullanimLogger.debug('Veritabanından stok doğrulaması yapılıyor', { stokKodu, seri, lot });
 
       if (poolMemberIds.length === 0 && poolMemberNames.length === 0) return null;
 
@@ -999,13 +999,13 @@ export default function UrunKullanimPanel() {
 
       return null;
     } catch (error) {
-      urunKullanimLogger.error('Firestore stok doğrulama hatası', error, { stokKodu, seri, lot });
+      urunKullanimLogger.error('Veritabanı stok doğrulama hatası', error, { stokKodu, seri, lot });
       return null;
     }
   }, [poolMemberIds, poolMemberNames, currentCompanyId, isSuperAdmin, products]);
 
   /**
-   * Firestore'dan direkt duplicate kontrolü - cache'e güvenilmez durumlar için
+   * veritabanından direkt duplicate kontrolü - cache'e güvenilmez durumlar için
    * Son 5 dakikadaki tüketimleri sorgular
    */
   const checkRecentConsumption = useCallback(async (
@@ -1074,12 +1074,12 @@ export default function UrunKullanimPanel() {
         }
         item = findBySerial(stokKodu, seri);
 
-        // DEFENSIVE: If not found in cache, verify in Firestore before rejecting
+        // DEFENSIVE: If not found in cache, verify in the database before rejecting
         if (!item) {
-          urunKullanimLogger.info('Cache\'de bulunamadı, Firestore\'dan doğrulanıyor', { stokKodu, seri });
+          urunKullanimLogger.info('Cache\'de bulunamadı, veritabanından doğrulanıyor', { stokKodu, seri });
           toast({ title: 'Doğrulanıyor...', description: 'Stok durumu kontrol ediliyor.' });
 
-          item = await verifyStockInFirestore(stokKodu, seri);
+          item = await verifyStockInDatabase(stokKodu, seri);
 
           if (!item) {
             toast({ title: 'Stokta Yok', description: `Seri No ${seri} bu laboratuvar stoğunda bulunamadı. Lütfen stok transferini kontrol edin.`, variant: 'destructive' });
@@ -1091,7 +1091,7 @@ export default function UrunKullanimPanel() {
             return;
           }
 
-          urunKullanimLogger.info('Firestore\'dan bulundu, cache güncellenecek', { itemId: item.id });
+          urunKullanimLogger.info('Veritabanında bulundu, cache güncellenecek', { itemId: item.id });
           toast({ title: 'Bulundu', description: 'Stok doğrulandı, işlem devam ediyor.' });
         }
     } else if (mode === 'lot_barcode') {
@@ -1102,10 +1102,10 @@ export default function UrunKullanimPanel() {
         item = findByLot(stokKodu, lot);
 
         if (!item) {
-          urunKullanimLogger.info('Cache\'de bulunamadı, Firestore\'dan doğrulanıyor', { stokKodu, lot });
+          urunKullanimLogger.info('Cache\'de bulunamadı, veritabanından doğrulanıyor', { stokKodu, lot });
           toast({ title: 'Doğrulanıyor...', description: 'Stok durumu kontrol ediliyor.' });
 
-          item = await verifyStockInFirestore(stokKodu, undefined, lot);
+          item = await verifyStockInDatabase(stokKodu, undefined, lot);
 
           if (!item) {
             toast({ title: 'Stokta Yok', description: `${stokKodu} (Lot: ${lot}) bu laboratuvar stoğunda bulunamadı.`, variant: 'destructive' });
@@ -1116,17 +1116,17 @@ export default function UrunKullanimPanel() {
             return;
           }
 
-          urunKullanimLogger.info('Firestore\'dan bulundu', { itemId: item.id });
+          urunKullanimLogger.info('Veritabanında bulundu', { itemId: item.id });
           toast({ title: 'Bulundu', description: 'Stok doğrulandı, işlem devam ediyor.' });
         }
     } else {
         item = findByRefOnly(stokKodu);
 
         if (!item) {
-          urunKullanimLogger.info('Cache\'de bulunamadı, Firestore\'dan doğrulanıyor', { stokKodu });
+          urunKullanimLogger.info('Cache\'de bulunamadı, veritabanından doğrulanıyor', { stokKodu });
           toast({ title: 'Doğrulanıyor...', description: 'Stok durumu kontrol ediliyor.' });
 
-          item = await verifyStockInFirestore(stokKodu);
+          item = await verifyStockInDatabase(stokKodu);
 
           if (!item) {
             toast({ title: 'Stokta Yok', description: `${stokKodu} bu laboratuvar stoğunda bulunamadı.`, variant: 'destructive' });
@@ -1137,7 +1137,7 @@ export default function UrunKullanimPanel() {
             return;
           }
 
-          urunKullanimLogger.info('Firestore\'dan bulundu', { itemId: item.id });
+          urunKullanimLogger.info('Veritabanında bulundu', { itemId: item.id });
           toast({ title: 'Bulundu', description: 'Stok doğrulandı, işlem devam ediyor.' });
         }
     }
@@ -1169,7 +1169,7 @@ export default function UrunKullanimPanel() {
           }
         } else {
           // Defterde kaydı olmayan ESKİ birimler için önceki davranış korunur:
-          // önbellek (hızlı) + son 5 dakika Firestore kontrolü (yarış koşulu).
+          // önbellek (hızlı) + son 5 dakika veritabanı kontrolü (yarış koşulu).
           const matched = tuketimKayitlari.find(c => c.stokKodu === stokKodu && c.seriNumarasi === item!.seriNumarasi);
           if (matched) {
               urunKullanimLogger.warn('Cache mükerrer tüketim tespit edildi (defter kaydı yok)', {
@@ -1197,7 +1197,7 @@ export default function UrunKullanimPanel() {
         const recentlyConsumed = await checkRecentConsumption(stokKodu, item.seriNumarasi);
 
         if (recentlyConsumed) {
-            urunKullanimLogger.warn('Firestore duplicate tespit edildi', { stokKodu, seri: item.seriNumarasi });
+            urunKullanimLogger.warn('Veritabanında duplicate tespit edildi', { stokKodu, seri: item.seriNumarasi });
             toast({ title: 'Zaten Tüketilmiş', description: `${stokKodu} - Seri No ${item.seriNumarasi} daha önce stoktan düşülmüş (son 5 dk).`, variant: 'destructive' });
             playFeedback(true);
             setScanStatus('error');
@@ -1261,7 +1261,7 @@ export default function UrunKullanimPanel() {
     playFeedback(true);
     setTimeout(() => setScanStatus('idle'), 3000);
 
-  }, [selectedLabId, barcodeFormats, products, productTracking, labStock, toast, findBySerial, findByLot, findByRefOnly, recordConsumption, tuketimKayitlari, verifyStockInFirestore, checkRecentConsumption, invalidateDepoStok, invalidateConsumption, currentCompanyId]);
+  }, [selectedLabId, barcodeFormats, products, productTracking, labStock, toast, findBySerial, findByLot, findByRefOnly, recordConsumption, tuketimKayitlari, verifyStockInDatabase, checkRecentConsumption, invalidateDepoStok, invalidateConsumption, currentCompanyId]);
   
   const onProcess = useCallback((barcode: string) => {
     if (isExpiryWarningModalOpen && lotReplaceTarget) {

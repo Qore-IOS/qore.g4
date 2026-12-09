@@ -47,7 +47,7 @@ import {
   addDoc,
   setDoc,
   serverTimestamp,
-  type Firestore,
+  type DocumentDatabase,
   where,
   onSnapshot,
   limit,
@@ -737,7 +737,7 @@ export default function DirektTransferPanel() {
 
   const transferDataProgress = useMemo(() => {
     // Readiness must reflect the actual arrays the scan handler parses against,
-    // not just the isLoading flags. After depotStock became fast (Admin SDK),
+    // not just the isLoading flags. After depotStock became fast (server action),
     // the green light could turn on while productCodes / barcodeFormats were
     // still streaming in via the slower getScopedDocs path — the first scan then
     // hit an empty formats/products array and failed to parse, while a retry a
@@ -904,7 +904,7 @@ export default function DirektTransferPanel() {
 
   const depotName = useMemo(() => depots.find(d => d.id === selectedDepotId)?.name || '', [depots, selectedDepotId]);
 
-  // OPTIMIZED: Synchronous in-memory lookups instead of async Firestore queries
+  // OPTIMIZED: Synchronous in-memory lookups instead of async database queries
   // This reduces barcode scan time from 1.5-2s to <50ms
   const countStockBySerial = useCallback((stokKodu: string, serial: string): DepoStokItem[] => {
       const key = `${stokKodu}__${serial}`;
@@ -1178,7 +1178,7 @@ export default function DirektTransferPanel() {
 
         // Seri No Defteri olayları AYRI, parçalı bir yazımda işlenir.
         // Sebebi: bir transfer yüzlerce kalem içerebilir ve tek `writeBatch`
-        // Firestore'un 500 işlem sınırına takılır. Stok yazımının atomikliği
+        // veritabanının 500 işlem sınırına takılır. Stok yazımının atomikliği
         // (mevcut davranış) korunur; defter, stok yazımı başarılı olduktan
         // hemen sonra 150'lik partiler hâlinde yazılır.
         const ledgerEvents: SerialEventInput[] = [];
@@ -1306,7 +1306,7 @@ export default function DirektTransferPanel() {
     // DİKKAT — bu fonksiyonun gövdesi try/finally İÇİNDE olmak zorunda.
     //
     // Eskiden `setShipmentLoading(false)` yalnızca mutlu yollarda çağrılıyordu.
-    // Aradaki `await`lerden biri fırlarsa (ör. bir Firestore sorgusu
+    // Aradaki `await`lerden biri fırlarsa (ör. bir veritabanı sorgusu
     // permission-denied alırsa) istisna yukarı gidiyor, bayrak `true` kalıyor
     // ve "Transfer Et" butonu SONSUZA KADAR loading'de kalıyordu — kullanıcıya
     // ne bir hata ne de bir çıkış yolu görünüyordu.

@@ -1,6 +1,6 @@
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentCreated } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 import { sendWhatsAppText } from './lib/whatsapp';
 import {
@@ -95,11 +95,7 @@ function buildMessage(
   return lines.join('\n');
 }
 
-export const onPeripheralOrderCreatedSendWhatsApp = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 60, memory: '256MB' })
-  .firestore.document('orders/{orderId}')
-  .onCreate(async (snap, context) => {
+export const onPeripheralOrderCreatedSendWhatsApp = onDocumentCreated('orders/{orderId}', async (snap, context) => {
     const orderId = context.params.orderId as string;
     const order = snap.data() as OrderDoc;
 

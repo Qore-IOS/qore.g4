@@ -106,7 +106,7 @@ export function isScanRowGroup(row: ScanRow): row is ScanRow & { isGroup: true }
 
 /**
  * Mal Kabul transaction line item
- * Stored in Firestore as subcollection documents
+ * Stored in the database as subcollection documents
  */
 export interface MalKabulLine {
   /** Product stock code */
@@ -152,7 +152,7 @@ export interface MalKabulHeader {
  * Complete transaction with header and lines
  */
 export interface MalKabulTransaction extends MalKabulHeader {
-  /** Document ID from Firestore */
+  /** Document ID */
   id: string;
   /** Transaction lines (loaded separately) */
   lines?: MalKabulLine[];
@@ -297,7 +297,7 @@ export interface BatchProgress {
  * Batch queue configuration
  */
 export interface BatchQueueConfig {
-  /** Maximum operations per batch (default: 450 for Firestore limit of 500) */
+  /** Maximum operations per batch (default: 450, below the /api/data 500-operation limit) */
   chunkSize?: number;
   /** Progress callback */
   onProgress?: (info: BatchProgress) => void;
@@ -522,14 +522,14 @@ export interface SerialHistoryEventDetails {
 // =============================================================================
 
 /**
- * Default batch chunk size (Firestore allows max 500, we use 450 for safety)
+ * Default batch chunk size (/api/data allows max 500 operations, we use 450 for safety)
  */
 export const DEFAULT_BATCH_CHUNK_SIZE = 450;
 
 /**
- * Maximum items allowed in a single Firestore 'in' query
+ * Maximum items in a single 'in' query (IN_QUERY_CHUNK_SIZE)
  */
-export const FIRESTORE_IN_QUERY_LIMIT = 30;
+export const IN_QUERY_CHUNK_SIZE = 30;
 
 /**
  * Transaction ID prefix

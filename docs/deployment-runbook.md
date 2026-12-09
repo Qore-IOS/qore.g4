@@ -1,130 +1,75 @@
-# Deploy rehberi — seri no defteri, kural düzeltmesi ve Ceomed watcher
+# Deploy rehberi — Vercel + Neon PostgreSQL, seri no defteri ve Ceomed watcher
 
-Bu belge, #1760 → #1764 arasındaki değişikliklerin canlıya alınması için
-**elle yapılması gereken her adımı** sırasıyla anlatır.
+Bu belge uygulamanın Vercel'e alınması ve ardından **elle yapılması gereken her
+adımı** sırasıyla anlatır. Mimari sözleşme: `docs/vercel-postgresql.md`.
 
-> ## ⚠ Sıralama kritik
+> ## ⚠ Uygulamada giriş yoktur
 >
-> **Firestore kuralları, uygulama kodundan ÖNCE yayınlanmalıdır.**
->
-> Yeni kod her mal kabul / tüketim / transfer işleminde `serialLedger`
-> koleksiyonuna da yazar ve bu yazım stok yazımıyla **aynı batch**'tedir.
-> `serialLedger` kuralı canlıda yoksa Firestore yazımı reddeder, batch komple
-> düşer ve **mal kabul ile tüketim tamamen çalışmaz**.
->
-> Ters sıra (önce kural, sonra kod) güvenlidir: eski kod `serialLedger`'a hiç
-> yazmaz, yeni kural fazladan durur, kimse etkilenmez.
+> Uygulama kasıtlı olarak girişsizdir; `/api/data`, `/api/files` ve AI uçları
+> dağıtıma ulaşabilen herkese açıktır. Canlıya almadan önce erişimi dağıtım
+> seviyesinde kapatın (Adım 3). Eski Firebase dönemindeki kural/claim
+> adımları (preflight, `sync-claims`, kural yayını, kural izleme) artık yoktur.
 
 ---
 
-## Adım 0a — Her komuta `--project invpilot` yazın
+## Adım 0 — Vercel projesi ve depolar
 
-Üretim veri düzlemi (Firestore, Auth, Functions) **`invpilot`** projesindedir:
-`apphosting.yaml` → `NEXT_PUBLIC_FIREBASE_PROJECT_ID: "invpilot"`,
-`public/firebase-config.js` ve `.firebaserc` (`projects.default`) hepsi bunu
-gösterir. `roche-logistics-hub` eski/paralel bir projedir — v2 stok, istatistik
-ve maliyet fonksiyonlarının hiçbiri orada yoktur.
+1. Depoyu Vercel'e bağlayın (framework: Next.js; `vercel.json` kurulum ve
+   derleme komutlarını belirler).
+2. **Storage → Marketplace → Neon** ile PostgreSQL ekleyin. `DATABASE_URL`
+   (havuzlanmış bağlantı) sunucu ortamına otomatik eklenir; tarayıcıya
+   gönderilmez.
+3. **Storage → Blob** ile **private** bir Blob deposu ekleyin;
+   `BLOB_READ_WRITE_TOKEN` sunucu ortamına eklenir.
 
-`firebase deploy` **`.firebaserc`'yi değil, son `firebase use` durumunu**
-kullanır. Bu bir kez yanlış projeye deploy'a yol açtı: `--project` verilmeyen
-`functions:onUserClaimSync` deploy'u `roche-logistics-hub`'a gitti, üretimdeki
-kopya güncellenmedi.
+## Adım 1 — Ortam değişkenleri
 
-Bu yüzden aşağıdaki komutların hepsinde proje **açıkça** yazılıdır. `firebase
-use invpilot` **çalıştırmayın** — hosting deploy'u başka bir projeye gittiği
-için global durumu değiştirmek onu bozar.
+Vercel → Project → Settings → Environment Variables (değerleri Git'e eklemeyin;
+adlar `env.example` içinde):
 
-> **Yayın sonrası teyit:** `firebase deploy` çıktısının ilk satırı
-> `=== Deploying to 'invpilot'...` demiyorsa **durdurun**, komutu `--project`
-> ile tekrarlayın ve yanlış projeye gitmiş olanı geri alın.
+| Değişken | Not |
+|---|---|
+| `DATABASE_URL` | Neon entegrasyonu ekler |
+| `BLOB_READ_WRITE_TOKEN` | Blob entegrasyonu ekler |
+| `APP_BASE_URL` | Uygulamanın HTTPS adresi |
+| `CRON_SECRET` | Rastgele, uzun bir değer; Vercel Cron bunu `Authorization: Bearer` olarak gönderir |
+| `QORE_ALLOWED_ORIGINS` | Paketlenmiş terminaller için tam origin listesi (ör. `capacitor://localhost,http://localhost`) |
+| `SMTP_*`, `WHATSAPP_*`, `OPENAI_API_KEY`, Gemini anahtarı | İsteğe bağlı dış entegrasyonlar |
 
-## Adım 0 — Claim'leri doğrula (yazma yok)
+## Adım 2 — Yayınla ve doğrula
 
-Kuralların çalışması `request.auth.token.companyId` custom claim'ine bağlıdır.
-Claim'i olmayan kullanıcı, kurallar yayınlandığı anda **hiçbir veriyi okuyamaz
-ve yazamaz**.
+`main`'e merge veya `vercel deploy --prod`. Derleme `pnpm db:migrate && pnpm
+build` çalıştırır; şema kurulumu tekrar çalıştırılabilir ve mevcut kayıtları
+silmez.
 
-```bash
-# Firebase Studio / Cloud Shell gibi ortamlarda kimlik bilgisi ZATEN hazırdır —
-# hiçbir şey ayarlamayın (GOOGLE_APPLICATION_CREDENTIALS TANIMSIZ olmalı).
-# Proje kimliği .firebaserc'den otomatik çözülür.
-#
-# Yalnızca kendi makinenizde çalışıyorsanız bir anahtar gerekir:
-#   Firebase Console → Project settings → Service accounts → Generate new private key
-#   export GOOGLE_APPLICATION_CREDENTIALS=/indirdiginiz/gercek/dosya.json
+Doğrulama:
 
-pnpm rules:preflight
-```
+- `GET /api/health/admin` → `ready: true`
+- Bir dosya yükleyip indirin (Blob token'ı yoksa bu özellik çalışmaz).
+- Vercel → Cron Jobs ekranında `/api/jobs` (`0 6 * * *`) görünmeli. Hobby
+  planında günde bir kez çalışır; kuyruk ve hatırlatmalar bu çağrıya kadar
+  bekleyebilir.
 
-> Yukarıdaki yol bir ÖRNEKTİR; olduğu gibi kopyalamayın. Var olmayan bir yol
-> verilirse script `ENOENT` ile durur (artık ne yapılacağını da söyler).
+**Geri alma:** Vercel → Deployments → önceki sürüm → **Promote to Production**
+(Instant Rollback). Şema değişiklikleri geri alınmaz; geri alınan kod mevcut
+şemayla çalışabilmelidir.
 
-Hiçbir şey yazmaz, yalnızca raporlar. Sorun varsa çıkış kodu 1 döner.
+## Adım 3 — Erişimi kapat
 
-Proje kimliği `.firebaserc`'den otomatik çözülür (`FIREBASE_PROJECT_ID` ile
-ezebilirsiniz). Script bağlandığı projeyi başlıkta yazar — **doğru projeyi
-gösterdiğini teyit edin.**
+Vercel → Settings → Deployment Protection. Hobby planındaki Standard Protection
+üretim alan adını korumayabilir; üretimi korumak için uygun plan, kurumun
+erişim katmanı (SSO/VPN/proxy) veya eşdeğer bir koruma kullanın. Ceomed
+işçileri ve otomasyonlar için gerekirse **Protection Bypass for Automation**
+gizli değerini oluşturup işçi makinesinde `VERCEL_AUTOMATION_BYPASS_SECRET`
+olarak ayarlayın.
 
-> **Bu adım atlanırsa ne olur:** bir kez atlandı ve üretimde tüm kullanıcılar
-> stok göremez hâle geldi. `sync-claims.js` proje kimliğini çözemediği için 112
-> kullanıcının hepsinde hata verdi, hiçbir claim yazılmadı, ama kurallar yine de
-> yayınlandı. **Firestore kısmı çalıştığı için hata "script çalışıyor" gibi
-> görünüyordu** — yalnızca `admin.auth()` düşüyordu. Token'ında `companyId`
-> olmayan kullanıcı için `inCompany()` daima false döner.
+## Adım 4 — Veri
 
-## Adım 1 — Claim senkronunu kur ve çalıştır
+Eski Firebase projesinden otomatik veri taşıma yapılmaz (bkz.
+`docs/vercel-postgresql.md`). Mevcut üretim verisi taşınacaksa bu ayrı, onaylı
+bir iş olarak planlanmalı; uygulamaya Firebase SDK'sı geri eklenmez.
 
-Önce fonksiyonu yayınlayın (bundan sonraki her `users/{uid}` yazımında claim
-otomatik güncellensin):
-
-```bash
-firebase deploy --only functions:onUserClaimSync --project invpilot
-```
-
-Sonra mevcut kullanıcılar için tek seferlik doldurma:
-
-```bash
-node scripts/sync-claims.js            # dry-run — ne değişecek gösterir
-node scripts/sync-claims.js --apply    # uygula
-```
-
-`pnpm rules:preflight` **temiz çıkana kadar** tekrarlayın. `users` dokümanında
-`companyId` alanı hiç olmayan kullanıcılar için önce Yönetim → Kullanıcılar
-ekranından firma atayın.
-
-## Adım 2 — İndeksleri ve kuralları yayınla
-
-```bash
-pnpm test:rules:emulated          # 82 kural testi (JDK 21+ gerekir)
-firebase deploy --only firestore:indexes --project invpilot
-firebase deploy --only firestore:rules   --project invpilot
-```
-
-İndeksler önce: bileşik indekslerin oluşması birkaç dakika sürebilir, o süre
-içinde bazı arama sorguları hata verebilir.
-
-**Geri alma:** Firebase Console → Firestore → Rules → **History** sekmesinden
-önceki sürüm tek tıkla yüklenir. Yayın öncesi mevcut sürümü kopyalayıp
-saklamak iyi bir alışkanlıktır.
-
-## Adım 3 — Uygulama kodunu yayınla
-
-Adım 2 tamamlanmadan **yapmayın** (yukarıdaki sıralama uyarısı).
-
-```bash
-firebase deploy --only hosting
-```
-
-> Hosting **kendi projesine** deploy edilir; buraya bilerek `--project invpilot`
-> yazılmadı. Kural/fonksiyon komutlarında kullandığınız projeyi hosting'e
-> taşımayın.
-
-Firebase App Hosting kullanıyorsanız ve `main`'e push otomatik deploy
-tetikliyorsa, PR'lar merge edildiğinde bu adım kendiliğinden olmuş olabilir —
-o durumda **Adım 2'yi geciktirmeyin**, kural yayını kod yayınından geride
-kalmamalı.
-
-## Adım 4 — Seri No Defteri'ni doldur
+## Adım 5 — Seri No Defteri'ni doldur
 
 Yönetim panelinde **"Seri No Defteri Doldurma"** kartı:
 
@@ -141,7 +86,7 @@ engellemez (güvenli tarafa düşer). Doldurdukça kontrol etkinleşir.
 **Doğrulama:** Arama panelinde bir seri numarası aratın — "Seri No Defteri"
 kartı birimin güncel durumunu, konumunu ve son işlemini göstermeli.
 
-## Adım 5 — Ceomed: laboratuvar cari kodları
+## Adım 6 — Ceomed: laboratuvar cari kodları
 
 Otomatik aktarımın ön koşulu. Yönetim → Laboratuvarlar ekranından her
 laboratuvara **`ceomedCariKodu`** girin (Ceomed'deki cari kodu, ör. `M51001`).
@@ -152,7 +97,7 @@ alanını da doldurun — irsaliyenin `ADRES` alanıyla eşleştirilir.
 Girilmeyen kurumların irsaliyeleri "eşleşmedi" gerekçesiyle onay kuyruğunda
 bekler. Stok kaybolmaz, sadece elle aktarım gerekir.
 
-## Adım 6 — Ceomed watcher'ı başlat
+## Adım 7 — Ceomed watcher'ı başlat
 
 ERP ağına erişebilen Windows makinesinde:
 
@@ -165,9 +110,12 @@ npm install
 type watch.log
 ```
 
-`.env` dosyasına yeni ayarları ekleyin (varsayılanlar yeterliyse atlanabilir):
+`.env` dosyasına bağlantı ve izleme ayarlarını ekleyin (izleme varsayılanları yeterliyse
+yalnız ilk iki satır gerekir):
 
 ```env
+APP_BASE_URL=https://<uygulamanin-vercel-adresi>
+# VERCEL_AUTOMATION_BYPASS_SECRET=<yalnız Vercel erişim koruması açıksa>
 CEOMED_WATCH_IRSALIYE_SEC=60
 CEOMED_WATCH_DEPO_SEC=120
 CEOMED_WATCH_LOOKBACK_DAYS=7
@@ -181,7 +129,7 @@ Task Scheduler'a ekleyin:
 - **Koşullar:** "Yalnızca AC güç kaynağında çalıştır" → **kapalı**
 - **Ayarlar:** "Görev zaten çalışıyorsa yeni örnek başlatma" → seçili
 
-## Adım 7 — Eski Ceomed görevlerini DEVRE DIŞI bırak
+## Adım 8 — Eski Ceomed görevlerini DEVRE DIŞI bırak
 
 `watch.js` üçünün de işini yapar:
 
@@ -192,16 +140,19 @@ Task Scheduler'a ekleyin:
 | `Ceomed Sevkiyat Watcher` (`run-sevkiyat-watcher.bat`) | **devre dışı** |
 
 Aynı anda çalışırlarsa mükerrer stok oluşmaz (belge kimlikleri
-deterministiktir) ama ERP ve Firestore gereksiz yük alır.
+deterministiktir) ama ERP ve veritabanı (ve Vercel fonksiyon çağrıları) gereksiz yük alır.
 
 Script'ler silinmedi; watcher'ı durdurup tek seferlik elle sync yapmak
 isterseniz hâlâ çalışıyorlar.
 
-## Adım 8 — İzle (birkaç iş günü)
+## Adım 9 — İzle (birkaç iş günü)
 
-**Firebase Console → Firestore → Rules → Monitor**: reddedilen ("denied")
-istek var mı? Varsa o koleksiyonun `match` bloğu eksik demektir — kuralını
-ekleyip yeniden yayınlayın.
+**Vercel → Logs / Observability**: `/api/data` 4xx/5xx oranı, fonksiyon süreleri
+ve çağrı sayısı. Açık sekmeler `onSnapshot` aboneliklerini 15 sn'de bir
+yokladığı için çağrı sayısı plan limitine göre izlenmelidir.
+
+**Kuyruk:** `qore_outbox` (bekleyen/başarısız olaylar) ve `qore_job_runs`
+(son cron çalıştırmaları) tablolarını Neon konsolundan kontrol edin.
 
 **`watch.log`**: satır biçimi
 `[2026-08-04 09:15:02] [aktarım] IRS-001 → Merkez Lab: 12 birim`.
@@ -210,34 +161,12 @@ ekleyip yeniden yayınlayın.
 **Mal kabul paneli**: eşleşmeyen irsaliyelerde sarı uyarı kutusu ve gerekçesi
 görünmeli.
 
-## Adım 9 — Güvenlik ağını kaldır (PR #1764)
-
-Adım 8'de birkaç iş günü boyunca **hiç "denied" görülmediyse** #1764'ü merge
-edin ve yeniden yayınlayın:
-
-```bash
-firebase deploy --only firestore:rules --project invpilot
-```
-
-Bu noktadan sonra `match` bloğu olmayan koleksiyon yeniden **varsayılan olarak
-reddedilir**.
-
 ---
-
-## PR haritası
-
-| PR | İçerik | Deploy gerektirir |
-|---|---|---|
-| #1760 | Seri No Defteri, stok akışı tek kaynak | Adım 2 (kural+indeks) → Adım 3 (kod) → Adım 4 (doldurma) |
-| #1761 | Eksik 23 kural + geçici güvenlik ağı + preflight | Adım 0-2 |
-| #1762 | Ceomed sürekli watcher + otomatik lab aktarımı | Adım 5-7 |
-| #1763 | Ölü panel silindi, palet jetonları | Adım 3 ile birlikte |
-| #1764 | Güvenlik ağı kaldırılır | Adım 9 (**önce Adım 8**) |
 
 ## Kalıcı kural
 
-Yeni bir Firestore koleksiyonu eklerken `firestore.rules`'a `match` bloğu
-eklemeyi **atlamayın**. Bu hata üretimde ancak kullanıcı şikâyetiyle fark
-edilir — `serialHistory` tam olarak böyle aylarca sessizce reddedildi ve seri
-no stok tutarsızlığının kök nedeni oldu. Ayrıntı:
-`docs/firestore-rules-rollout.md`.
+Yeni bir koleksiyon için kural/indeks dosyası gerekmez; belgeler
+`qore_documents` tablosuna ilk yazımda düşer. Okumalarda `scopedQuery()`,
+yazımlarda `withCompanyScope()` kullanın. Gizli bilgi taşıyan bir koleksiyon
+(ör. OAuth token'ları) `src/lib/data/server-only-collections.ts` listesine
+eklenmeli ve yalnızca sunucu tarafında (`adminDb`) okunmalıdır.

@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Activity, Building2, TrendingUp, TrendingDown, DollarSign } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 
-import { listOperationalCosts } from "@/lib/cari-odeme/operational-cost-firestore";
+import { listOperationalCosts } from "@/lib/cari-odeme/operational-cost-db";
 import type { OperationalCostLink } from "@/lib/cari-odeme/operational-cost-types";
 import { cn } from "@/lib/utils";
 

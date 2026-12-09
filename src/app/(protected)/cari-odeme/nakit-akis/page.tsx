@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { LineChart } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
-import { listInvoices } from "@/lib/cari-odeme/invoice-firestore";
+import { listInvoices } from "@/lib/cari-odeme/invoice-db";
 import type { Invoice } from "@/lib/cari-odeme/invoice-types";
 import { format, isAfter, isBefore, startOfMonth, endOfMonth, addMonths, differenceInDays } from "date-fns";
 import { tr } from "date-fns/locale";

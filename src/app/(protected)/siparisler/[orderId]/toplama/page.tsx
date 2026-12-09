@@ -63,7 +63,7 @@ function LastTransferLine({
   date,
   className,
 }: {
-  date?: any; // Can be Timestamp, Date, string, or number from Firestore
+  date?: any; // Can be Timestamp, Date, string, or number from the database
   className?: string;
 }) {
   const jsDate = toDateFromAny(date);
@@ -200,9 +200,9 @@ export default function ToplamaPage() {
             throw new Error("Order is missing depotId.");
         }
 
-        // 2. Fetch Dependent Data via Admin SDK server action.
-        // Replaces 4× getScopedDocs (≈10 Firestore reads through IndexedDB) with
-        // 4–6 parallel Admin SDK queries — no IndexedDB, ~1–2 s vs 10–15 s.
+        // 2. Fetch Dependent Data via a server action (adminDb).
+        // Replaces 4× getScopedDocs (≈10 database reads through IndexedDB) with
+        // 4–6 parallel server-side queries, ~1–2 s vs 10–15 s.
         // Sadece siparişteki stok kodlarına ait depo stoğunu çek — tüm depo
         // stoğunu taşımak açılışı 20 sn+ yavaşlatıyordu.
         const orderStokKodlari = Array.from(
@@ -842,7 +842,7 @@ export default function ToplamaPage() {
               timestamp: Timestamp.now(),
             });
             // Seri No Defteri olayları ayrı, parçalı bir yazımda işlenir: bir
-            // sipariş yüzlerce kalem içerebilir ve tek `writeBatch` Firestore'un
+            // sipariş yüzlerce kalem içerebilir ve tek `writeBatch` veritabanının
             // 500 işlem sınırına takılır. Hedefte tüketim takibi kapalıysa birim
             // aynı anda tüketilmiş sayılır ve defter bunu da kaydeder.
             ledgerEvents.push({

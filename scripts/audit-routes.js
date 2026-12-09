@@ -89,8 +89,8 @@ const HARIC_DIZIN = new Set(['api']);
 const NEXT_OZEL = /(^|\/)(route|template|loading|error|global-error|not-found|default|middleware|instrumentation|opengraph-image|icon|apple-icon|sitemap|robots|manifest)\.(ts|tsx)$/;
 
 /**
- * `src/` dışından import edilen dosyalar da canlıdır: testler, Cloud Functions
- * ve betikler uygulama modüllerini kullanır. Bu ağaçlar taranıp bağımlılıkları
+ * `src/` dışından import edilen dosyalar da canlıdır: testler, arka plan işleri
+ * (`src/lib/jobs`) ve betikler uygulama modüllerini kullanır. Bu ağaçlar taranıp bağımlılıkları
  * köke eklenir.
  */
 const DIS_TUKETICILER = ['tests', 'functions/src', 'scripts', 'terminal-app', 'desktop'];

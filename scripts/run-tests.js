@@ -68,18 +68,10 @@ if (tipHatalari.length > 0) {
   console.warn('Tip hataları için: npm run typecheck\n');
 }
 
-/**
- * Firestore kural testleri emülatör ister; emülatörsüz her zaman kırmızıdır.
- * Kendi komutları var (`npm run test:rules:emulated`), varsayılan koşudan
- * çıkarılır — aksi halde "20 test başarısız" kalıcı gürültüye dönüşür ve
- * gerçek bir kırılma fark edilmez.
- */
-const EMULATOR_GEREKTIRENLER = ['firestore-rules.test.js'];
-
 const tumu = testDosyalari(path.join(CIKTI, 'tests'));
 const dosyalar = yalnizca
   ? tumu.filter(d => path.basename(d) === yalnizca)
-  : tumu.filter(d => !EMULATOR_GEREKTIRENLER.includes(path.basename(d)));
+  : tumu;
 
 if (dosyalar.length === 0) {
   console.error(

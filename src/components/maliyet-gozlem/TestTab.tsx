@@ -1347,7 +1347,7 @@ export function TestTab({ currency: _currency, search, setSearch, registerExport
           getDocs(scopedQuery('personnel', currentCompanyId, isSuperAdmin)),
           // Sevk edilmiş stok sunucuda özetlenir (lab+stok kodu başına satır
           // sayısı) — on binlerce belgeyi indirmek yerine kompakt özet gelir.
-          // API erişilemezse eski belge-belge Firestore yoluna düşülür.
+          // API erişilemezse eski belge-belge okuma yoluna düşülür.
           fetchDepoStokCounts(currentCompanyId, isSuperAdmin).catch(async () => {
             const snap = await getDocs(
               scopedQuery('depoStok', currentCompanyId, isSuperAdmin, where('isShipped', '==', true)),

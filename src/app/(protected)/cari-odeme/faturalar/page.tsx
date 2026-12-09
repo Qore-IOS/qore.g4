@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Plus, ArrowRight, Receipt, FileText } from "lucide-react";
-import { listInvoices } from "@/lib/cari-odeme/invoice-firestore";
+import { listInvoices } from "@/lib/cari-odeme/invoice-db";
 import type { Invoice, InvoiceStatus, InvoiceType } from "@/lib/cari-odeme/invoice-types";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/auth-context";

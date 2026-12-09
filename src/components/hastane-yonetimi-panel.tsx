@@ -599,7 +599,7 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
         await invalidateDepoStok();
         toast({
           title: 'Kısmi Başarı',
-          description: `${successCount} kayıt silindi, ${failCount} kayıt silinemedi. Firebase Security Rules kontrol edin.`,
+          description: `${successCount} kayıt silindi, ${failCount} kayıt silinemedi. Bağlantıyı kontrol edip tekrar deneyin.`,
           variant: 'default'
         });
       } else {
@@ -615,7 +615,7 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
       console.error(`[LAB-GROUP-DELETE] Error in deletion process:`, error);
       toast({
         title: 'Silme Hatası',
-        description: `İşlem sırasında hata: ${error.message || 'Bilinmeyen hata'}. Firebase Security Rules kontrol edin.`,
+        description: `İşlem sırasında hata: ${error.message || 'Bilinmeyen hata'}. Bağlantıyı kontrol edip tekrar deneyin.`,
         variant: 'destructive'
       });
     } finally {

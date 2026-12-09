@@ -54,7 +54,7 @@ const NOTIFICATION_OPTIONS: { key: NotificationTypeUI; label: string }[] = [
   { key: 'stock_threshold', label: 'Stok Eşik Uyarısı' },
 ];
 
-function cleanFirestoreData<T extends Record<string, any>>(data: T): Partial<T> {
+function cleanDocumentData<T extends Record<string, any>>(data: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(data).filter(([, value]) => value !== undefined)
   ) as Partial<T>;
@@ -200,7 +200,7 @@ export default function KullaniciPanel() {
       notificationPreferences: currentUser.notificationsEnabled ? (currentUser.notificationPreferences || []) : [],
     };
 
-    const payload = cleanFirestoreData(userData);
+    const payload = cleanDocumentData(userData);
 
     setIsLoading(true);
     try {

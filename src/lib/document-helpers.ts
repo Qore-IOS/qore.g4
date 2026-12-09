@@ -1,5 +1,5 @@
 /**
- * Firestore query helpers — multi-tenancy aware.
+ * database query helpers — multi-tenancy aware.
  *
  * `scopedQuery` is the single entry point for building company-scoped
  * collection queries. It injects `where('companyId', '==', X)` automatically
@@ -39,12 +39,12 @@ export function isGlobalDefinitionCollection(collectionPath: string): boolean {
 }
 
 /**
- * Build a Firestore Query for `collectionPath` that's scoped to the caller's
+ * Build a document Query for `collectionPath` that's scoped to the caller's
  * company. Superadmins and shared product-definition collections receive an
  * unscoped query.
  *
- * Composite indexes (firestore.indexes.json) cover the common
- * `(companyId, <orderBy/where>)` shapes — see Faz 5.
+ * Queries run against the `qore_documents` JSONB table through `/api/data`;
+ * the PostgreSQL adapter needs no composite index definitions.
  */
 export function scopedQuery(
   collectionPath: string,
@@ -72,8 +72,8 @@ export function scopedQuery(
  * from `filterByCompanyScope`: non-superadmin users should see both records
  * tagged with their company and records explicitly tagged as `__legacy__`.
  *
- * Firestore cannot express "companyId is missing OR companyId == X" in a
- * single query, so callers that need legacy-aware list screens should use this
+ * The document query model cannot express "companyId is missing OR
+ * companyId == X" in a single query, so callers that need legacy-aware list screens should use this
  * helper instead of reading `scopedQuery(...).docs` directly.
  */
 export async function getScopedDocs(

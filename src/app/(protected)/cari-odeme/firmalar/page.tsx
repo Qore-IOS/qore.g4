@@ -11,7 +11,7 @@ import {
   listCariFirmaIbans,
   createCariFirmaIban,
   deleteCariFirmaIban,
-} from "@/lib/cari-odeme/firestore";
+} from "@/lib/cari-odeme/db";
 import type { CariFirma, Iban } from "@/lib/cari-odeme/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

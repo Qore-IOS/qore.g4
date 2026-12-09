@@ -126,7 +126,7 @@ export interface BirlestirmeSonucu {
   }>;
 }
 
-/** Firestore doküman kimliği — (şirket, lab, dönem) üçlüsü tekildir. */
+/** belge kimliği — (şirket, lab, dönem) üçlüsü tekildir. */
 export function snapshotDocId(companyId: string, labId: string, donem: string): string {
   const temiz = (v: string) => String(v || '').trim().replace(/\//g, '_');
   return `${temiz(companyId) || '__legacy__'}__${temiz(labId)}__${temiz(donem)}`;

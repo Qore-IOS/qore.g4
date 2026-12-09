@@ -1,7 +1,7 @@
 /**
- * Firestore Collection Schema Guide
+ * Document Collection Schema Guide
  *
- * Bu dosya, qore uygulamasındaki tüm Firestore koleksiyonlarını,
+ * Bu dosya, qore uygulamasındaki tüm veritabanı koleksiyonlarını,
  * alanlarını ve kullanım amaçlarını tanımlar.
  *
  * AI chatbot bu kılavuzu kullanarak doğru koleksiyonlara erişir.
@@ -11,7 +11,7 @@
 // COLLECTION DEFINITIONS
 // ============================================
 
-export const FIRESTORE_COLLECTIONS = {
+export const DATA_COLLECTIONS = {
   // ==========================================
   // 1. ANA KOLEKSİYONLAR (Master Data)
   // ==========================================
@@ -135,7 +135,7 @@ export const FIRESTORE_COLLECTIONS = {
   depoStok: {
     description: 'Merkez depo ve laboratuvar stoku (her seri numarası için bir kayıt)',
     fields: {
-      id: 'Firestore doküman kimliği',
+      id: 'Kayıt kimliği',
       depotId: 'Depo kimliği',
       depotName: 'Depo adı',
       stokKodu: 'Ürün stok kodu',
@@ -605,7 +605,7 @@ export const EXAMPLE_QUERIES = {
 // ============================================
 
 export const COLLECTION_GUIDE_PROMPT = `
-## Firestore Koleksiyon Kılavuzu
+## Veritabanı Koleksiyon Kılavuzu
 
 Aşağıdaki koleksiyonlar sistemde mevcut ve sorgulanabilir:
 
@@ -652,4 +652,4 @@ Aşağıdaki koleksiyonlar sistemde mevcut ve sorgulanabilir:
 5. Miad kontrolü için depoStok.miad alanını kullan (Timestamp formatında)
 `;
 
-export default FIRESTORE_COLLECTIONS;
+export default DATA_COLLECTIONS;

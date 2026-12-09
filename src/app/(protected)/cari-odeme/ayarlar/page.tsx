@@ -23,7 +23,7 @@ import {
   deleteDepartment,
   updateDepartment,
   listBudgetHistory,
-} from "@/lib/cari-odeme/firestore";
+} from "@/lib/cari-odeme/db";
 import type { BankAccount, Department, BudgetHistory } from "@/lib/cari-odeme/types";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

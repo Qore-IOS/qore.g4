@@ -207,10 +207,10 @@ function HospitalSettingsModal({ open, onOpenChange }: { open: boolean, onOpenCh
 export default function IsAnaliziPage() {
     const {
         isLoading, error, aggregatedData, filteredData, filters,
-        setFilters, loadHospitalDefinitions, resetFilters, loadDataFromFirestore, resetAnalysisData,
-        showAllData, loadAllDataFromFirestore, processingProgress, viewMode, setViewMode,
+        setFilters, loadHospitalDefinitions, resetFilters, loadDataFromDatabase, resetAnalysisData,
+        showAllData, loadAllDataFromDatabase, processingProgress, viewMode, setViewMode,
         // Yeni summary-based state
-        useSummaryMode, dashboardData, filterOptions: storeFilterOptions, loadFilterOptionsFromFirestore,
+        useSummaryMode, dashboardData, filterOptions: storeFilterOptions, loadFilterOptionsFromDatabase,
         setCompanyScope
     } = useLbysDataStore();
     const { toast } = useToast();
@@ -233,20 +233,20 @@ export default function IsAnaliziPage() {
 
     useEffect(() => {
         loadHospitalDefinitions();
-        loadFilterOptionsFromFirestore();
+        loadFilterOptionsFromDatabase();
         // Load initial data based on default date range
         if (filters.dateRange.from && filters.dateRange.to) {
-            loadDataFromFirestore({ from: filters.dateRange.from, to: filters.dateRange.to });
+            loadDataFromDatabase({ from: filters.dateRange.from, to: filters.dateRange.to });
         }
-    }, [loadHospitalDefinitions, loadFilterOptionsFromFirestore, loadDataFromFirestore, currentCompanyId, isSuperAdmin]);
+    }, [loadHospitalDefinitions, loadFilterOptionsFromDatabase, loadDataFromDatabase, currentCompanyId, isSuperAdmin]);
 
     // This effect triggers a re-fetch whenever the date range filter changes.
     useEffect(() => {
-        // showAll true ise loadAllDataFromFirestore zaten çağrılmış olacak
+        // showAll true ise loadAllDataFromDatabase zaten çağrılmış olacak
         if (!filters.showAll && filters.dateRange.from && filters.dateRange.to) {
-            loadDataFromFirestore({ from: filters.dateRange.from, to: filters.dateRange.to });
+            loadDataFromDatabase({ from: filters.dateRange.from, to: filters.dateRange.to });
         }
-    }, [filters.dateRange, filters.showAll, loadDataFromFirestore]);
+    }, [filters.dateRange, filters.showAll, loadDataFromDatabase]);
 
     const handleDateChange = (dateRange: DateRange | undefined) => {
         // Tarih seçildiğinde showAll'ı kapat

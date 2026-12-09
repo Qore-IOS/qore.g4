@@ -1,7 +1,7 @@
 /**
  * @fileoverview Mal kabul yazma katmanı — TEK KAYNAK.
  *
- * Bu modül, bir mal kabul satırının Firestore'a nasıl yazılacağını tanımlar:
+ * Bu modül, bir mal kabul satırının veritabanına nasıl yazılacağını tanımlar:
  * `depoStok` belgesi, `serialHistory` olayı ve Seri No Defteri kaydı.
  *
  * NEDEN AYRI BİR MODÜL:
@@ -41,7 +41,7 @@ import type { MalKabulHeader, MalKabulLine, VerificationMode } from './types';
  * genişletilmiş satır tipini kullanıyor (Oto Kabul senkron alanları, bulk QR
  * bayrağı vb.) ve `isProcessed` orada opsiyonel. İki tarafı da kabul eden
  * yapısal bir tip olmadan, ortak yazma katmanı çağıranlardan birini tip
- * hatasına düşürürdü. Buradaki alanlar Firestore belgesine gerçekten yazılan
+ * hatasına düşürürdü. Buradaki alanlar veritabanı belgesine gerçekten yazılan
  * alanlardır; fazlası istenmez.
  */
 export interface MalKabulWriteRow {
@@ -59,7 +59,7 @@ export interface MalKabulWriteRow {
   rafAdresi?: string;
   irsaliyeNumarasi?: string;
   /**
-   * `unknown`, çünkü çağıranlar bu alana `Date`, ISO metin ya da Firestore
+   * `unknown`, çünkü çağıranlar bu alana `Date`, ISO metin ya da
    * `Timestamp` koyabiliyor. `toFsTimestamp()` Date olmayan her değeri "şimdi"
    * kabul eder — çıkarılmadan önceki davranışın aynısı.
    */
@@ -73,7 +73,7 @@ export interface MalKabulWriteRow {
 }
 
 /**
- * Firestore tek bir `writeBatch` içinde en fazla 500 işlem kabul eder.
+ * Veri API'si tek bir `writeBatch` içinde en fazla 500 işlem kabul eder.
  * Seri numaralı bir satır 4 işlem üretir (depoStok + serialHistory + defter
  * satırı + defter olayı), bu yüzden parti boyu 100 satırda tutulur: en kötü
  * durumda 400 işlem + işlem başlığı/satırları hâlâ limitin altında kalır.
@@ -89,7 +89,7 @@ export type DepoStokDocContext = {
 };
 
 /**
- * Firestore `undefined` kabul etmez; iç içe nesnelerden bu değerleri ayıklar.
+ * Belgeler JSON olarak saklanır ve `undefined` korunmaz; iç içe nesnelerden bu değerleri ayıklar.
  */
 export function stripUndefined(val: unknown): unknown {
   if (Array.isArray(val)) return val.map(stripUndefined).filter(v => v !== undefined);
@@ -310,8 +310,8 @@ export async function commitMalKabul(params: {
    * Sunucu onayı beklensin mi?
    *
    * `'queue'` (terminal): yazımlar kuyruğa alınır ve fonksiyon ANINDA döner.
-   * Firestore veriyi yerel önbelleğe senkron uyguladığı için sonuç zaten
-   * doğrudur; arayüzün beklemesi için bir sebep yoktur.
+   * Gönderim arka planda sürer ve bekleyen işlemler defterinden izlenir;
+   * başarısız olursa otomatik yeniden denenmez.
    *
    * `'wait'` (varsayılan, web paneli): mevcut davranış korunur.
    */

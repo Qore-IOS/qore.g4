@@ -9,8 +9,8 @@ import { useAuth } from "@/contexts/auth-context";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 
-import { listBankAccounts } from "@/lib/cari-odeme/firestore";
-import { listBankTransactions, createBankTransaction } from "@/lib/cari-odeme/bank-firestore";
+import { listBankAccounts } from "@/lib/cari-odeme/db";
+import { listBankTransactions, createBankTransaction } from "@/lib/cari-odeme/bank-db";
 import type { BankAccount } from "@/lib/cari-odeme/types";
 import type { BankTransaction } from "@/lib/cari-odeme/bank-types";
 

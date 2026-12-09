@@ -32,25 +32,25 @@ import { scopedQuery } from '@/lib/document-helpers';
 import fs from 'fs/promises';
 import path from 'path';
 
-// ─── Admin SDK scoping helper ────────────────────────────────────────────────
+// ─── Server-side (adminDb) scoping helper ────────────────────────────────────────────────
 // Mirrors getScopedDocs queries 1+2 (company + legacy) but skips the unscoped
 // fallback which reads entire collections through IndexedDB on the client.
 type AdminDocSnap = DocumentStore.QueryDocumentSnapshot<DocumentStore.DocumentData>;
 
 /**
- * Deep-convert Admin SDK Firestore values (Timestamp, GeoPoint, DocumentRef)
+ * Deep-convert server data-layer values (Timestamp, nested refs)
  * into plain JSON-serializable values so they can cross the Next.js server
  * action boundary. Admin `Timestamp` is a class instance — returning it raw
  * throws "Only plain objects … can be passed to Client Components".
  */
-function serializeFirestoreValue(value: any): any {
+function serializeDocumentValue(value: any): any {
   if (value === null || value === undefined) return value;
-  // Firestore Timestamp (admin or web): has toDate()
+  // Timestamp (admin or web): has toDate()
   if (typeof value === 'object' && typeof value.toDate === 'function') {
     return value.toDate();
   }
   if (value instanceof Date) return value;
-  if (Array.isArray(value)) return value.map(serializeFirestoreValue);
+  if (Array.isArray(value)) return value.map(serializeDocumentValue);
   if (typeof value === 'object') {
     // Skip non-plain objects we don't expect (e.g. DocumentReference) by
     // converting them to a path string when possible, otherwise dropping.
@@ -59,7 +59,7 @@ function serializeFirestoreValue(value: any): any {
     }
     const out: Record<string, any> = {};
     for (const key of Object.keys(value)) {
-      out[key] = serializeFirestoreValue(value[key]);
+      out[key] = serializeDocumentValue(value[key]);
     }
     return out;
   }
@@ -68,7 +68,7 @@ function serializeFirestoreValue(value: any): any {
 
 /** Map an Admin doc snapshot to a plain serializable object. */
 function serializeDoc(d: AdminDocSnap): Record<string, any> {
-  return serializeFirestoreValue({ id: d.id, ...d.data() });
+  return serializeDocumentValue({ id: d.id, ...d.data() });
 }
 
 async function adminScopedDocs(
@@ -86,9 +86,8 @@ async function adminScopedDocs(
   // kodları) is untagged, and dropping it silently breaks barcode parsing for
   // every panel. So we read the full collection and keep anything visible to
   // this company via matchesCompanyScope — untagged/legacy records included.
-  // This mirrors the web‑SDK getScopedDocs backward‑compat path. Safe here
-  // because these are small master‑data collections and the Admin SDK read
-  // bypasses security rules.
+  // This mirrors the client getScopedDocs backward‑compat path. Safe here
+  // because these are small master‑data collections read server-side.
   const all = await coll.get();
   return (all.docs as AdminDocSnap[]).filter(d =>
     matchesCompanyScope(d.data(), companyId, isSuperAdmin),
@@ -96,10 +95,10 @@ async function adminScopedDocs(
 }
 
 
-// Helper: convert Firestore Timestamps → JS Dates
+// Helper: convert Timestamps → JS Dates
 function processDoc(doc: QueryDocumentSnapshot<DocumentData>): DepoStokItem {
   const data = doc.data();
-  // Firestore'dan gelen Timestamp'ları Date objesine çevir
+  // veritabanından gelen Timestamp'ları Date objesine çevir
   Object.keys(data).forEach(key => {
     if (data[key] instanceof Timestamp) {
       data[key] = data[key].toDate();
@@ -137,14 +136,14 @@ export async function getFullDepotStock(
  * reject duplicate scans; it does not need the full DepoStokItem documents.
  * Previously the panel downloaded the entire `depoStok` collection for the
  * selected depot (via the `useDepoStokByDepot` client hook) just to build this
- * set. Running thousands of docs through the Firestore web SDK + IndexedDB
+ * set. Running thousands of docs through the browser data client
  * persistence layer was the main cause of the panel's slow open and per-scan
  * main-thread contention.
  *
  * This server action instead:
- *   1. Reads `depoStok` with the Admin SDK (no client persistence layer), and
+ *   1. Reads `depoStok` server-side via adminDb (no client round trips), and
  *   2. Projects ONLY `stokKodu` / `seriNumarasi` / `companyId` via `.select()`,
- *      so Firestore returns a fraction of each document, and
+ *      so the server returns a fraction of each document, and
  *   3. Returns a de-duplicated `Record<stokKodu, string[]>` map — a tiny
  *      payload compared to the full dataset.
  *
@@ -199,8 +198,8 @@ export async function getDepotSerialIndex(
 }
 
 /**
- * Fetch depot stock for the Direkt Transfer panel using a single Admin SDK query
- * with field projection. Replaces the 3-query `getScopedDocs` web SDK approach
+ * Fetch depot stock for the Direkt Transfer panel using a single server-side query
+ * with field projection. Replaces the 3-query client `getScopedDocs` approach
  * that was downloading full documents through IndexedDB, causing 10–15s load times.
  *
  * Only the 9 fields needed for scan lookup + transfer creation are fetched.
@@ -253,7 +252,7 @@ export async function getDepotStockForTransfer(
  * by a depot count can remain in the browser cache and be offered as a transfer.
  *
  * The `in` batches run in PARALLEL. They used to be awaited one after another,
- * so a transfer touching 90 distinct stock codes paid three full Firestore
+ * so a transfer touching 90 distinct stock codes paid three full database
  * round trips back to back before the FEFO dialog could open. The batches are
  * independent reads; only the merge needs to wait for all of them. Results are
  * de-duplicated by document id because `chunkForIn` batches are disjoint but the
@@ -288,7 +287,7 @@ export async function getCurrentTransferStock(
       if (!matchesScopedQueryCompany(data, companyId, isSuperAdmin)) return;
       if (!isAvailableDepotStock(data)) return;
       seen.add(docSnap.id);
-      items.push(serializeFirestoreValue({ id: docSnap.id, ...data }) as DepoStokItem);
+      items.push(serializeDocumentValue({ id: docSnap.id, ...data }) as DepoStokItem);
     });
   }
   return items;
@@ -296,8 +295,8 @@ export async function getCurrentTransferStock(
 
 /**
  * All depot stock with field projection for the Siparişler panel min/max qty maps.
- * Uses two parallel Admin SDK queries (company + legacy) instead of the full-doc
- * web SDK fetch through IndexedDB. Fetches only the 7 fields needed for quantity
+ * Uses two parallel server-side queries (company + legacy) instead of the
+ * full-doc client fetch. Fetches only the 7 fields needed for quantity
  * aggregation — no miad/stokAdi/seriNumarasi etc.
  */
 export async function getDepoStokForOrders(
@@ -447,7 +446,7 @@ export async function getLabCountStockForPeriod(
  *
  * Aynı dönem için hâlihazırda bekleyen/işlenen bir istek varsa yenisi açılmaz.
  * Bu koleksiyonlar client güvenlik kurallarında tanımlı olmadığından yazma
- * Admin SDK üzerinden yapılır.
+ * sunucu tarafında (adminDb) yapılır.
  */
 export async function requestCeomedSevkiyat(
   periods: Array<{ year: number; month: number }>,
@@ -647,7 +646,7 @@ export async function getDepotLotsByCode(
         .get();
       for (const d of snap.docs as AdminDocSnap[]) {
         const data = d.data() as any;
-        // Admin SDK miad'ı Timestamp olarak döndürebilir — panelin beklediği
+        // Veri katmanı miad'ı Timestamp olarak döndürebilir — panelin beklediği
         // dd.MM.yyyy biçimine normalize et.
         const rawMiad = data?.miad;
         let miad = '';
@@ -677,7 +676,7 @@ export async function getDepotLotsByCode(
  *
  * Ceomed depolarında stok yerel `depoStok` yerine harici senkronla yazılan
  * `ceomedDepoStok/{depotId}` dokümanında `items[]` olarak tutulur ve bu koleksiyon
- * client güvenlik kurallarında kapalıdır — bu yüzden Admin SDK üzerinden okunur.
+ * sunucu tarafında (adminDb) okunur.
  * Çapraz-tenant erişimi önlemek için depo dokümanının companyId'si doğrulanır.
  */
 export async function getCeomedDepoStockByCode(
@@ -722,7 +721,7 @@ export async function getCeomedDepoStockByCode(
 /**
  * Standart (Ceomed dışı) bir deponun sevk edilmemiş stoğunu `stokKodu -> adet`
  * haritası olarak döndürür (her doc = 1 adet). Tüm depoStok'u indiren `useDepoStok`
- * yerine yalnızca ilgili depoyu, projeksiyonla (Admin SDK) çeker. Çapraz-tenant
+ * yerine yalnızca ilgili depoyu, projeksiyonla (sunucu tarafı) çeker. Çapraz-tenant
  * erişimi önlemek için depo dokümanının companyId'si doğrulanır.
  */
 export async function getDepotStockByCode(
@@ -897,8 +896,8 @@ export async function getTotalEfficiencyKumulatifForPeriods(
 /**
  * Bootstrap data for the Sipariş Toplama page.
  *
- * Replaces 4× getScopedDocs calls (≈10 Firestore reads through IndexedDB) with
- * 4–6 parallel Admin SDK queries — no IndexedDB, ~1–2 s instead of 10–15 s.
+ * Replaces 4× getScopedDocs calls (≈10 database reads through IndexedDB) with
+ * 4–6 parallel server-side queries, ~1–2 s instead of 10–15 s.
  * depoStok uses field projection (10 fields); other collections are full-doc but
  * fetched server-side so IndexedDB is never involved.
  */
@@ -1055,7 +1054,7 @@ export async function getExpiringProductsCountServer(
     const seenKeys = new Set<string>();
     let count = 0;
 
-    // miad string ('dd.MM.yyyy') veya Firestore Timestamp/Date olabilir.
+    // miad string ('dd.MM.yyyy') veya Timestamp/Date olabilir.
     const toMiadDate = (raw: unknown): Date | null => {
       if (typeof raw === 'string') {
         const trimmed = raw.trim();
@@ -1662,7 +1661,7 @@ export async function getPaginatedDepotStock(params: {
   for (const item of allItems) {
     const lot = item.lotNumarasi || '';
     const rawMiad = item.miad;
-    // Admin SDK may return miad as a Firestore Timestamp or a string — normalize.
+    // The data layer may return miad as a Timestamp or a string — normalize.
     let miad = '';
     if (typeof rawMiad === 'string') {
       miad = rawMiad;
@@ -1887,7 +1886,7 @@ export async function getExpiringProductsCount(
   isSuperAdmin?: boolean,
 ): Promise<number> {
   try {
-    // Composite query: isShipped (requires Firestore index)
+    // Composite query: isShipped
     const stockQuery = query(
       scopedQuery('depoStok', companyId, isSuperAdmin),
       where('isShipped', '==', false)
@@ -1930,11 +1929,11 @@ export async function getExpiringProductsCount(
   }
 }
 
-// ─── Static master-data fetchers (Admin SDK — bypasses IndexedDB) ────────────
+// ─── Static master-data fetchers (server-side adminDb) ────────────
 
 /**
  * Returns all active productCodes visible to the given user.
- * Uses Admin SDK to bypass the Firestore web SDK's IndexedDB persistence layer,
+ * Runs on the server so the browser does not download and parse the dataset,
  * cutting first-load time from 5–15 s to ~1 s.
  */
 export async function getProductCodesAction(
@@ -1949,7 +1948,7 @@ export async function getProductCodesAction(
 
 /**
  * Returns all active barcodeFormats visible to the given user.
- * Uses Admin SDK to bypass IndexedDB, same as getProductCodesAction.
+ * Reads server-side via adminDb, same as getProductCodesAction.
  */
 export async function getBarcodeFormatsAction(
   companyId: string | null | undefined,
@@ -2002,7 +2001,7 @@ function summarizeArchivedDoc(d: DocumentStore.QueryDocumentSnapshot): Record<st
     0,
   );
   const { items: _omitItems, ...rest } = data;
-  return serializeFirestoreValue({ id: d.id, ...rest, kalemCount, adetCount });
+  return serializeDocumentValue({ id: d.id, ...rest, kalemCount, adetCount });
 }
 
 /**
@@ -2094,14 +2093,14 @@ export async function getArchivedOrders(
   try {
     let archiveColl: DocumentStore.Query = adminDb.collection('ordersArchive').where('depotId', '==', depotId);
 
-    // Apply Firestore-side date range to the archive query when filters are set.
+    // Apply database-side date range to the archive query when filters are set.
     // This keeps the scanned set small before the in-memory text filter runs.
     if (fromDate) archiveColl = archiveColl.where('archivedAt', '>=', fromDate);
     if (toDate) archiveColl = archiveColl.where('archivedAt', '<=', toDate);
 
     // When any filter is active (text, lab, or date), scan a capped window of
     // BOTH sources, filter in memory, then page by cursor. This is the same
-    // approach as the text-search path — avoids the Firestore offset restriction
+    // approach as the text-search path — avoids offset pagination
     // while keeping the fetch bounded (SCAN_CAP docs max).
     if (hasFilters) {
       const SCAN_CAP = 1000;
@@ -2136,7 +2135,7 @@ export async function getArchivedOrders(
     let archivePage: DocumentStore.QueryDocumentSnapshot[];
     try {
       let q = archiveColl.orderBy('archivedAt', 'desc');
-      // Admin SDK, Timestamp alani icin JS Date'i kabul eder.
+      // Veri katmani, Timestamp alani icin JS Date'i kabul eder.
       if (Number.isFinite(boundaryMs)) q = q.startAfter(new Date(boundaryMs));
       archivePage = (await q.limit(pageSize + 1).get()).docs as any;
     } catch {
@@ -2206,7 +2205,7 @@ function summarizeShipmentDoc(d: DocumentStore.QueryDocumentSnapshot): Record<st
   );
   const ts = data.timestamp;
   const tsDate = ts && typeof ts.toDate === 'function' ? ts.toDate() : (ts instanceof Date ? ts : null);
-  return serializeFirestoreValue({
+  return serializeDocumentValue({
     id: d.id,
     kurumAdi: data.recipientHospital ?? '',
     createdBy: data.userName ?? '',
@@ -2268,7 +2267,7 @@ export async function getCompletedShipments(
     return hay.includes(term);
   };
 
-  // Serbest-metin arama Firestore'da substring desteklemediği için TEK tarama
+  // Serbest-metin arama veritabanında substring desteklemediği için TEK tarama
   // gerektiren filtredir. Lab (eşitlik) ve tarih (aralık) filtreleri gerçek
   // cursor sayfalamayla yapılabilir → her sayfada yalnızca pageSize kayıt çekilir
   // ve "tüm geçmiş" 1500'lük bir cap'e takılmaz.

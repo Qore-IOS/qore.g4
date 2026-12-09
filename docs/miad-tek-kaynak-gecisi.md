@@ -1,5 +1,10 @@
 # Miad tek kaynağa geçiş — yayılım haritası
 
+> **Not (PostgreSQL/Vercel geçişi):** Bu belgedeki Firestore, kural,
+> Cloud Function ve FCM referansları geçiş öncesi mimariyi anlatır ve analiz
+> kaydı olarak korunur. Güncel veri katmanı `/api/data` → PostgreSQL, arka
+> plan işleri `src/lib/jobs`; sözleşme `docs/vercel-postgresql.md`.
+
 > Yeniden yazım programı, Faz 0 · madde 1.
 > Ölçüm aracı: `npm run audit:miad` · Mandal: `npm run check:miad`
 

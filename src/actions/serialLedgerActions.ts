@@ -80,7 +80,7 @@ const toMillis = (value: any): number => {
 
 const str = (value: any): string => (value === null || value === undefined ? '' : String(value));
 
-/** Firestore belge kimliği için güvenli, kısa bir özet. */
+/** belge kimliği için güvenli, kısa bir özet. */
 function safeEventId(parts: Array<string | number>): string {
   return parts
     .map(p => String(p).replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 60))

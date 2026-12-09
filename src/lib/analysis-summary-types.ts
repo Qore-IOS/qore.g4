@@ -4,7 +4,7 @@
  * Bu modül, is-analizi paneli için optimize edilmiş summary veri yapılarını tanımlar.
  *
  * MİMARİ YAKLAŞIM:
- * - Firestore: Sadece günlük/aylık/yıllık summary veriler
+ * - PostgreSQL (qore_documents): Sadece günlük/aylık/yıllık summary veriler
  * - BigQuery: Ham detay veriler (gelecekte)
  * - Dashboard: Sadece summary koleksiyonlarından okur
  * - Filtre listeleri: analysis_filter_options koleksiyonundan gelir

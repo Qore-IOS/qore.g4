@@ -1363,7 +1363,7 @@ export default function YedekParcaTransferPage() {
         }));
       });
 
-      // Read fresh depot stock from Firestore to avoid stale state issues
+      // Read fresh depot stock from the database to avoid stale state issues
       const freshStokSnap = await getDocs(scopedQuery('yedekParcaDepoStok', currentCompanyId, isSuperAdmin));
       const freshDepoStok = filterByCompanyScope(freshStokSnap.docs.map(d => {
         const data = d.data();
@@ -1390,7 +1390,7 @@ export default function YedekParcaTransferPage() {
         }
       }
 
-      // Collect all batch operations, then split into chunks of max 400 to stay under Firestore 500-op limit
+      // Collect all batch operations, then split into chunks of max 400 to stay under the data API's 500-op limit
       type BatchOp = { type: 'set'; ref: ReturnType<typeof doc>; data: any } | { type: 'delete'; ref: ReturnType<typeof doc> } | { type: 'update'; ref: ReturnType<typeof doc>; data: any };
       const ops: BatchOp[] = [];
 
@@ -1659,7 +1659,7 @@ export default function YedekParcaTransferPage() {
         }
       }
 
-      // Execute in chunked batches (max 400 ops per batch to stay under Firestore 500 limit)
+      // Execute in chunked batches (max 400 ops per batch to stay under the data API's 500-op limit)
       const BATCH_LIMIT = 400;
       for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
         const chunk = ops.slice(i, i + BATCH_LIMIT);

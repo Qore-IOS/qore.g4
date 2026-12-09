@@ -32,5 +32,7 @@ class Ref{
  onSnapshot(next,error){let active=true,timer,previous=new Map();const poll=async()=>{try{const snap=await this.get();const current=new Map(snap.docs.map(d=>[d.id,JSON.stringify(d.data())]));snap.docChanges=()=>snap.docs.filter(d=>current.get(d.id)!==previous.get(d.id)).map(d=>({doc:d,type:previous.has(d.id)?'modified':'added'}));if(active)next(snap);previous=current;}catch(e){if(active)error?.(e);}if(active)timer=setTimeout(poll,15000);};void poll();return ()=>{active=false;clearTimeout(timer);};}
 }
 const db={collection:name=>new Ref('collection',name),collectionGroup:name=>new Ref('group',name),doc:path=>new Ref('document',path),batch(){const operations=[];const b={set(ref,data,options){operations.push({kind:'set',path:ref.path,data,merge:options?.merge});return b;},update(ref,data){operations.push({kind:'update',path:ref.path,data});return b;},delete(ref){operations.push({kind:'delete',path:ref.path});return b;},commit(){return request({action:'write',operations});}};return b;}};
-const firestore=()=>db;Object.assign(firestore,{Timestamp,FieldValue,FieldPath:{documentId:()=>'__name__'}});
-module.exports={firestore,apps:[],initializeApp(){if(!process.env.APP_BASE_URL)throw new Error('APP_BASE_URL is required');},db};
+const FieldPath={documentId:()=>'__name__'};
+/** Returns the document client after checking that the API address is configured. */
+function connect(){if(!process.env.APP_BASE_URL)throw new Error('APP_BASE_URL is required');return db;}
+module.exports={connect,db,Timestamp,FieldValue,FieldPath};

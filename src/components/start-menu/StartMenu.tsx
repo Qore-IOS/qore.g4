@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/auth-context';
 import { useAI } from '@/contexts/ai-context';
 import { useStartMenu } from '@/contexts/start-menu-context';
-import { addDoc, collection, limit, onSnapshot, orderBy, query as firestoreQuery, serverTimestamp, updateDoc, doc, where, getDocs } from '../../lib/data/client';
+import { addDoc, collection, limit, onSnapshot, orderBy, query as documentQuery, serverTimestamp, updateDoc, doc, where, getDocs } from '../../lib/data/client';
 import { toast } from 'sonner';
 import { db } from '../../lib/data/client';
 
@@ -204,7 +204,7 @@ export function StartMenu() {
       setSavedShortcuts([]);
       return;
     }
-    const shortcutsQuery = firestoreQuery(
+    const shortcutsQuery = documentQuery(
       collection(db, 'shortcuts'),
       where('createdByUid', '==', currentUser.uid),
       orderBy('createdAt', 'desc'),
@@ -288,7 +288,7 @@ export function StartMenu() {
   };
 
   const showLastRunLog = async (shortcut: SavedShortcut) => {
-    const runsQuery = firestoreQuery(collection(db, 'shortcutRuns'), where('shortcutId', '==', shortcut.id), orderBy('createdAt', 'desc'), limit(1));
+    const runsQuery = documentQuery(collection(db, 'shortcutRuns'), where('shortcutId', '==', shortcut.id), orderBy('createdAt', 'desc'), limit(1));
     const runs = await getDocs(runsQuery);
     if (runs.empty) {
       toast.info('Bu kestirme için çalışma logu yok.');

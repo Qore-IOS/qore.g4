@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-// Side-effect import to ensure admin SDK is initialized
+// Side-effect import: initializes the server-side data layer
 import '../../../../lib/data/admin';
 import { resolveStorageBucket } from '@/lib/server/storage-bucket';
 

@@ -14,7 +14,7 @@
  *   node backfillCompanyId.js
  *
  * Gerekli env:
- *   GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL
+ *   APP_BASE_URL
  *   CEOMED_COMPANY_ID  (pendingCeomedIrsaliye için bu env kullanılır)
  *
  * ceomedDepoStok: her doküman bir depot.id ile eşleştiği için companyId
@@ -22,13 +22,10 @@
  *
  * Idempotent: companyId zaten yazılmış kayıtlar atlanır.
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 async function backfillPendingIrsaliye(db, companyId) {
@@ -137,7 +134,7 @@ async function run() {
     );
   }
 
-  const db = initFirestore();
+  const db = connectStore();
   console.log(`Backfill başlıyor (companyId=${companyId})...`);
   await backfillPendingIrsaliye(db, companyId);
   await backfillCeomedDepoStok(db, companyId);

@@ -156,7 +156,7 @@ export default function PlanlamaPanel() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* Firestore subscription, company-scoped.
+  /* Data subscription (polled), company-scoped.
      No orderBy → no composite index needed, and pending local writes
      (latency compensation) surface immediately; we sort client-side. */
   React.useEffect(() => {
@@ -166,7 +166,7 @@ export default function PlanlamaPanel() {
     const unsub = onSnapshot(q, (snap) => {
       setTasks(sortTasks(snap.docs.map((d) => toTask(d.id, d.data()))));
       setLoading(false);
-    }, (err) => { console.error('PlanlamaPanel Firestore error:', err); setLoading(false); });
+    }, (err) => { console.error('PlanlamaPanel data error:', err); setLoading(false); });
     return unsub;
   }, [currentUser, currentCompanyId]);
 
@@ -180,7 +180,7 @@ export default function PlanlamaPanel() {
     return () => { labs(); users(); };
   }, [currentUser, currentCompanyId]);
 
-  /* task operations → optimistic local update + Firestore write.
+  /* task operations → optimistic local update + database write.
      Optimistic keeps the UI instant even if the snapshot round-trips. */
   const patchLocal = (id: string, fn: (t: Task) => Task) =>
     setTasks((cur) => cur.map((t) => (t.id === id ? fn(t) : t)));

@@ -43,7 +43,7 @@ export function matchesCompanyScope(
  *
  * Unlike the legacy-compatible `matchesCompanyScope`, this does not expose
  * `__legacy__` or untagged records to a user who has an explicit company. Use
- * it when an Admin SDK/unscoped query must return the same rows as a panel that
+ * it when a server-side/unscoped query must return the same rows as a panel that
  * reads through `scopedQuery()`.
  */
 export function matchesScopedQueryCompany(

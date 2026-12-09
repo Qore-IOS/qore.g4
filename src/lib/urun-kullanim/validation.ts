@@ -61,7 +61,7 @@ export const LOT_NUMBER_PATTERN = /^[A-Za-z0-9\-_.\/]*$/;
 export const SERIAL_NUMBER_PATTERN = /^[A-Za-z0-9\-_]*$/;
 
 /**
- * Firestore document ID pattern
+ * document ID pattern
  */
 export const DOCUMENT_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 
@@ -281,7 +281,7 @@ export function sanitizeDisposalBarcode(
 // ============================================================================
 
 /**
- * Firestore document ID schema
+ * document ID schema
  */
 export const DocumentIdSchema = z
   .string()

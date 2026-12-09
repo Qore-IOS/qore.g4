@@ -5,10 +5,9 @@
  * edilmiş/edilmemiş fark etmeksizin) birim maliyet × adet ile bulunan ve TL'ye
  * çevrilen toplam değeri. Kırılım Depo ve Lab bazında verilir.
  *
- * Bu dosya SAF (Firestore/date-fns bağımsız) tutulur; hem istemci (web SDK ile
- * veri çekip çağırır) hem de Cloud Function (admin SDK ile çekip aynı mantığı
- * uygular) tarafından kullanılabilsin diye. Function port'u bunu birebir
- * kopyalayabilir.
+ * Bu dosya SAF (veri katmanı/date-fns bağımsız) tutulur; hem istemci (istemci
+ * veri katmanıyla çekip çağırır) hem de arka plan işi (`src/lib/jobs/costSnapshot.ts`,
+ * adminDb ile çekip aynı mantığı uygular) tarafından kullanılabilsin diye.
  */
 
 export type CostCurrency = 'EUR' | 'USD' | 'TRY';

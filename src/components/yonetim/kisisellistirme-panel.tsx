@@ -39,7 +39,7 @@ export default function KisisellistirmePanel() {
   const [iconTab, setIconTab] = useState<IconTab>('dock');
   const [selectedItemKey, setSelectedItemKey] = useState<string | null>(null);
 
-  // Envanter categories from Firestore
+  // Envanter categories from the database
   const [envanterCategories, setEnvanterCategories] = useState<{ id: string; name: string }[]>([]);
 
   // Fetch icon files from API

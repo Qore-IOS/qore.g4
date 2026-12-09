@@ -35,7 +35,7 @@ export async function getTodaysRackCount(
 }
 
 /**
- * Creates and saves a new rack record to Firestore under the caller's tenant.
+ * Creates and saves a new rack record to the database under the caller's tenant.
  */
 export async function sealRack(
   rackData: Partial<Rack>,

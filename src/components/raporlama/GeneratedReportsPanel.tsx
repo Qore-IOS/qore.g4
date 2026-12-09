@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, limit, onSnapshot, orderBy, query as firestoreQuery, where } from '../../lib/data/client';
+import { collection, limit, onSnapshot, orderBy, query as documentQuery, where } from '../../lib/data/client';
 import {
   Download, ExternalLink, FileText, Inbox, Mail, MessageCircle,
   Monitor, RefreshCw,
@@ -272,7 +272,7 @@ export function GeneratedReportsPanel({ focusRunId }: { focusRunId?: string }) {
   useEffect(() => {
     if (!currentUser?.uid) { setRuns([]); setLoading(false); return; }
     setLoading(true);
-    const q = firestoreQuery(
+    const q = documentQuery(
       collection(db, 'shortcutRuns'),
       where('createdByUid', '==', currentUser.uid),
       orderBy('createdAt', 'desc'),

@@ -1,6 +1,6 @@
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentUpdated } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 import * as nodemailer from 'nodemailer';
 import { jsPDF } from 'jspdf';
@@ -629,11 +629,7 @@ async function handleFaultResolved(reportId: string, after: any): Promise<void> 
   }
 }
 
-export const onDeviceFaultReportResolved = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 120, memory: '512MB' })
-  .firestore.document('deviceFaultReports/{reportId}')
-  .onUpdate(async (change, context) => {
+export const onDeviceFaultReportResolved = onDocumentUpdated('deviceFaultReports/{reportId}', async (change, context) => {
     const before = change.before.data();
     const after = change.after.data();
     if (!before || !after) return;

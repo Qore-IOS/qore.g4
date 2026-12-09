@@ -1,9 +1,9 @@
 /**
- * Ceomed ERP'den irsaliye + barkod çekip Firestore'a "pendingCeomedIrsaliye" koleksiyonuna yazar.
+ * Ceomed ERP'den irsaliye + barkod çekip veritabanına "pendingCeomedIrsaliye" koleksiyonuna yazar.
  *
  * Kullanım:
- *   node syncToFirestore.js                                            (otomatik tarih aralığı)
- *   node syncToFirestore.js <BASLANGIC dd.MM.yyyy> <BITIS dd.MM.yyyy> [--status="KURUMA SEVK EDILDI"]
+ *   node syncIrsaliyeler.js                                            (otomatik tarih aralığı)
+ *   node syncIrsaliyeler.js <BASLANGIC dd.MM.yyyy> <BITIS dd.MM.yyyy> [--status="KURUMA SEVK EDILDI"]
  *
  * Otomatik mod: tarih verilmezse aralık, son başarılı sync'ten (".sync-state.json")
  * bugüne kadar geriye bakarak hesaplanır. Böylece makine günlerce kapalı kalsa bile
@@ -14,15 +14,14 @@
  *
  * Gerekli env:
  *   CEOMED_BASE_URL, CEOMED_EPOSTA, CEOMED_PAROLA
- *   GOOGLE_APPLICATION_CREDENTIALS  -> service account JSON path
- *   APP_BASE_URL             -> Firebase project id
+ *   APP_BASE_URL                    -> uygulamanın adresi (veri `/api/data` üzerinden yazılır)
  *   CEOMED_COMPANY_ID               -> bu Ceomed kurulumunun ait olduğu firma id'si
  *                                      (multi-tenancy: yazılan tüm dokümanlar bu firmaya tag'lenir;
  *                                      yoksa scopedQuery panellerden veriyi göstermez)
  */
 const fs = require('fs');
 const path = require('path');
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 const { login } = require('./login');
 const { fetchIrsaliyeMaster } = require('./fetchIrsaliyeMaster');
 const { fetchOkutulanBarkod } = require('./fetchOkutulanBarkod');
@@ -35,11 +34,8 @@ const ALLOWED_STATUSES = [
   'IRSALIYE YAZDIRILDI',
 ];
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 const STATE_FILE = path.join(__dirname, '.sync-state.json');
@@ -106,7 +102,7 @@ function parseArgs(argv) {
   const [baslangic, bitis] = positional;
   if (!baslangic || !bitis) {
     console.error(
-      'Kullanım: node syncToFirestore.js [<BASLANGIC dd.MM.yyyy> <BITIS dd.MM.yyyy>] [--status="KURUMA SEVK EDILDI"]\n' +
+      'Kullanım: node syncIrsaliyeler.js [<BASLANGIC dd.MM.yyyy> <BITIS dd.MM.yyyy>] [--status="KURUMA SEVK EDILDI"]\n' +
         'Tarih verilmezse aralık son başarılı sync\'e göre otomatik hesaplanır.'
     );
     process.exit(1);
@@ -123,7 +119,7 @@ async function syncOnce({ baslangic, bitis, statusFilter, auto = false, lastSucc
     );
   }
 
-  const db = initFirestore();
+  const db = connectStore();
   const { token, user } = await login(process.env.CEOMED_EPOSTA, process.env.CEOMED_PAROLA);
   console.log(`Login OK (ID_USER=${user.ID_USER}, companyId=${companyId})`);
   if (auto) {
@@ -164,7 +160,7 @@ async function syncOnce({ baslangic, bitis, statusFilter, auto = false, lastSucc
             durumAciklama: irs.DURUM_ACIKLAMA,
             durumTipi: irs.DURUM_TIPI,
             sevkAdresi: irs.ADRES || '',
-            syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+            syncedAt: store.FieldValue.serverTimestamp(),
           },
           { merge: true }
         );
@@ -197,7 +193,7 @@ async function syncOnce({ baslangic, bitis, statusFilter, auto = false, lastSucc
           items,
           status: 'pending',
           companyId, // multi-tenancy: panel scopedQuery'leri bu tag'e göre filtreliyor
-          syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+          syncedAt: store.FieldValue.serverTimestamp(),
         },
         { merge: true }
       );

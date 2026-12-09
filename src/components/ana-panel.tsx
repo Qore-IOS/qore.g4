@@ -47,7 +47,7 @@ import { VirtualizedList } from '@/components/ui/virtualized-list';
 // Icons
 import { Trash2, CheckSquare, PlusCircle, Plus, Minus, Loader2, Search, History, Camera, ScanLine, Package, MapPin, FileText, X, Undo2, AlertTriangle, QrCode, Download, Sparkles, CheckCircle2, Clock, RefreshCw, Zap } from 'lucide-react';
 
-// Firebase
+// Veri katmanı
 import { db } from '../lib/data/client';
 import { collection, writeBatch, doc, getDocs, query, where, Timestamp, onSnapshot, orderBy, limit, increment, arrayUnion } from '../lib/data/client';
 import { flushSync } from 'react-dom';
@@ -107,7 +107,7 @@ const ExcelStokGirisModal = dynamic(() => import('@/components/mal-kabul/ExcelSt
 // Geçmişte işlem görmüş seri numaralarının yeniden kabulünü engelleyen kontrol.
 //
 // Bu kontrol daha önce KAPATILMAK ZORUNDA kalmıştı: eski `serialHistory`
-// koleksiyonunun Firestore güvenlik kuralı hiç tanımlanmamıştı, dolayısıyla
+// koleksiyonuna eski erişim kurallarında yazma izni tanımlanmamıştı, dolayısıyla
 // depo sayımının yazmaya çalıştığı "sayımdan düşüldü" olayı hiçbir zaman
 // kaydedilemiyordu. Sonuç olarak sayımla depodan silinen bir seri, sistemde
 // kalıcı olarak "işlem görmüş" sayılıyor ve bir daha ASLA mal kabul
@@ -115,7 +115,7 @@ const ExcelStokGirisModal = dynamic(() => import('@/components/mal-kabul/ExcelSt
 //
 // Kontrol artık `serialLedger` üzerinden çalışır: sayımdan düşülen birim
 // `serbest` durumuna geçer ve tüm işlemleri (mal kabul → transfer → tüketim)
-// yeniden görebilir. Kuralı `firestore.rules` içinde tanımlıdır.
+// yeniden görebilir.
 const BLOCK_PREVIOUSLY_PROCESSED_SERIALS = true;
 
 function AnaPanelSkeleton() {
@@ -167,7 +167,7 @@ const DynamicCameraBarcodeScanner = dynamic(
 /**
  * Oto Kabul (arka plan artımlı yazma) için satır senkron durumu.
  * - `pending`    : kuyrukta, henüz yazılmadı
- * - `processing` : worker tarafından kilitlendi, Firestore yazımı sürüyor
+ * - `processing` : worker tarafından kilitlendi, veritabanı yazımı sürüyor
  * - `confirmed`  : stoğa yazıldı (sunucu onayı / yerel kalıcı kuyruğa alındı)
  * - `failed`     : yazılamadı veya geçmişte işlem görmüş seri (atlandı)
  */
@@ -301,7 +301,7 @@ const PENDING_CEOMED_DURUM_SET = new Set([
 const safeStr = (v: unknown): string => (v === undefined || v === null ? '' : String(v));
 
 /**
- * Convert undefined to null for Firestore compatibility
+ * Convert undefined to null so the field survives JSON storage
  * @param v - Value that might be undefined
  * @returns Value or null
  */
@@ -579,7 +579,7 @@ const enqueueSerialHistory = (
 /**
  * Seri No Defteri yazımlarını mal kabul kuyruğuna ekler.
  *
- * `BatchQueue` 500 işlemlik Firestore sınırını kendi yönettiği için doğrudan
+ * `BatchQueue` veri API'sinin 500 işlemlik sınırını kendi yönettiği için doğrudan
  * `WriteBatch` alan yardımcı kullanılamaz; yazımlar burada kuyruğa devredilir.
  */
 const enqueueSerialLedger = async (
@@ -1016,9 +1016,9 @@ export default function AnaPanel(props: AnaPanelProps) {
             if (source === 'barcode') setLastScannedProduct(newItem);
 
             // PERFORMANS: Geçmişte tüketilmiş/işlem görmüş seri kontrolü artık her
-            // okutmada Firestore'a sorgu atmıyor. Eskiden burada her seri için
+            // okutmada veritabanına sorgu atmıyor. Eskiden burada her seri için
             // `getDocs(serialHistory/{seri}/events)` çağrısı yapılıyordu; "fire and
-            // forget" olsa bile her okutmada Firestore IndexedDB persistence katmanını
+            // forget" olsa bile her okutmada tarayıcının yerel veri katmanını
             // ve ağı tetikliyordu. Hızlı okutmalarda bu sorgular birikip ana iş
             // parçacığını boğuyor, her tuşa basıştan sonra boyamayı (paint) geciktiriyordu
             // (INP "keyboard" ~1.2sn). Aynı kontrol zaten "Mal Kabul" anında
@@ -1067,7 +1067,7 @@ export default function AnaPanel(props: AnaPanelProps) {
   // giriş açıkken devre dışı. Eskiden buradaki `!isProcessingScan` koşulu HER
   // okutmada window keydown dinleyicisini söküp yeniden ekliyordu (re-subscribe
   // churn) ve okutma işlenirken tarayıcıyı kapatıyordu. Okutma yolu artık tamamen
-  // bellek-içi olduğundan (per-scan Firestore sorgusu kaldırıldı) bu kapıya gerek
+  // bellek-içi olduğundan (per-scan veritabanı sorgusu kaldırıldı) bu kapıya gerek
   // yok; kaldırılması anlık, kesintisiz okutma sağlar.
   useHidScanner({
     enabled: !isPreCheckModalOpen && !isCameraScannerOpen && !showManualInline,
@@ -1573,7 +1573,7 @@ export default function AnaPanel(props: AnaPanelProps) {
         // üzerinden yapılıyor — `Map<stokKodu, Set<seriNumarasi>>` formatında,
         // dolayısıyla farklı ürünler aynı seri numarasını paylaşabiliyor.
         // Eski versiyonda burada `where('seriNumarasi', 'in', ...)` ile stokKodu
-        // filtresiz bir Firestore sorgusu vardı; sonucu hiçbir yerde
+        // filtresiz bir veritabanı sorgusu vardı; sonucu hiçbir yerde
         // okunmuyordu (ölü kod) ve çağrı başına gereksiz okuma üretiyordu.
 
         // Geçmişte işlem görmüş seri kontrolü — Seri No Defteri üzerinden.
@@ -1602,7 +1602,7 @@ export default function AnaPanel(props: AnaPanelProps) {
         }
 
         const docsToCreate: Array<{ ref: ReturnType<typeof doc>; data: any; serial?: string; item: ScanRow }> = [];
-        // Okutma anındaki Firestore sorgusu kaldırıldığı için, geçmişte işlem
+        // Okutma anındaki veritabanı sorgusu kaldırıldığı için, geçmişte işlem
         // görmüş serileri burada (commit) eleyip kullanıcıya kaç tanesinin
         // atlandığını bildiriyoruz.
         let skippedConsumed = 0;

@@ -249,7 +249,7 @@ export function aggregateRecordsToDailySummary(
 }
 
 /**
- * Günlük summary'yi Firestore'a yazar
+ * Günlük summary'yi veritabanına yazar
  */
 export async function saveDailySummary(summary: DailySummary): Promise<void> {
   const docRef = doc(db, COLLECTIONS.DAILY_SUMMARY, summary.id);
@@ -257,7 +257,7 @@ export async function saveDailySummary(summary: DailySummary): Promise<void> {
 }
 
 /**
- * Günlük summary'yi Firestore'dan okur
+ * Günlük summary'yi veritabanından okur
  */
 export async function loadDailySummary(date: string): Promise<DailySummary | null> {
   const docRef = doc(db, COLLECTIONS.DAILY_SUMMARY, date);
@@ -403,7 +403,7 @@ export function aggregateDailyToMonthlySummary(
 }
 
 /**
- * Aylık summary'yi Firestore'a yazar
+ * Aylık summary'yi veritabanına yazar
  */
 export async function saveMonthlySummary(summary: MonthlySummary): Promise<void> {
   const docRef = doc(db, COLLECTIONS.MONTHLY_SUMMARY, summary.id);
@@ -411,7 +411,7 @@ export async function saveMonthlySummary(summary: MonthlySummary): Promise<void>
 }
 
 /**
- * Aylık summary'yi Firestore'dan okur
+ * Aylık summary'yi veritabanından okur
  */
 export async function loadMonthlySummary(monthId: string): Promise<MonthlySummary | null> {
   const docRef = doc(db, COLLECTIONS.MONTHLY_SUMMARY, monthId);
@@ -512,7 +512,7 @@ export function updateFilterOptionsFromSummary(
 }
 
 /**
- * Filter options'ı Firestore'a yazar
+ * Filter options'ı veritabanına yazar
  */
 export async function saveFilterOptions(options: FilterOptions): Promise<void> {
   const docRef = doc(db, COLLECTIONS.FILTER_OPTIONS, 'master');
@@ -520,7 +520,7 @@ export async function saveFilterOptions(options: FilterOptions): Promise<void> {
 }
 
 /**
- * Filter options'ı Firestore'dan okur
+ * Filter options'ı veritabanından okur
  */
 export async function loadFilterOptions(): Promise<FilterOptions> {
   const docRef = doc(db, COLLECTIONS.FILTER_OPTIONS, 'master');
@@ -813,7 +813,7 @@ export function generateMonthlySummariesFromDaily(
 }
 
 /**
- * Tüm summary'leri tek batch'te Firestore'a yazar
+ * Tüm summary'leri tek batch'te veritabanına yazar
  */
 export async function saveSummariesBatch(
   dailySummaries: Map<string, DailySummary>,
@@ -918,9 +918,9 @@ export async function migrateExistingDataToSummaries(
       filterOptions = updateFilterOptionsFromSummary(summary, filterOptions);
     }
 
-    onProgress?.(70, 100, 'Summary veriler Firestore\'a yazılıyor...');
+    onProgress?.(70, 100, 'Özet veriler veritabanına yazılıyor...');
 
-    // Firestore'a yaz
+    // veritabanına yaz
     await saveSummariesBatch(dailySummaries, monthlySummaries, filterOptions, (current, total, status) => {
       const progress = 70 + Math.round((current / total) * 30);
       onProgress?.(progress, 100, status);

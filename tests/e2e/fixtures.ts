@@ -1,17 +1,17 @@
 /**
- * Testlerin emülatör verisini kurup doğrulamak için kullandığı Admin SDK
- * yardımcıları.
+ * Testlerin yerel (izole) veriyi kurup doğrulamak için kullandığı doğrudan
+ * veri yardımcıları (`scripts/db/script-store.cjs` → loopback `/api/data`).
  *
- * NEDEN UI YERİNE ADMIN SDK
+ * NEDEN UI YERİNE DOĞRUDAN VERİ
  *
  * Test ARANJMANI (bir lotu depoya koymak) UI'dan yapılırsa, bir akışı test
  * ederken başka bir akışa bağımlı hâle gelinir: mal kabul ekranı kırılınca
  * transfer testi de kırmızıya döner ve hata nereden geliyor belli olmaz.
- * Aranjman Admin SDK ile kurulur, DOĞRULAMA da Admin SDK ile yapılır; arada
+ * Aranjman doğrudan veriyle kurulur, DOĞRULAMA da doğrudan veriyle yapılır; arada
  * kalan tek şey test edilen akışın kendisidir.
  */
 
-const admin = require('../../scripts/db/script-store.cjs');
+const store = require('../../scripts/db/script-store.cjs');
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { PROJECT_ID, COMPANY_ID, DEPOT } = require('./seed.js') as {
@@ -22,7 +22,7 @@ const { PROJECT_ID, COMPANY_ID, DEPOT } = require('./seed.js') as {
 
 function db(): any {
  if (!['127.0.0.1','localhost'].includes(new URL(process.env.APP_BASE_URL || '').hostname)) throw new Error('E2E requires loopback API');
- return admin.firestore();
+ return store.connect();
 }
 
 export interface StokGirdisi {
