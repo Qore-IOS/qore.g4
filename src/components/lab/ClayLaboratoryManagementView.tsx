@@ -466,7 +466,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                 ...clayButtonStyle,
                 flex: (mobile || tablet) ? '1 1 160px' : undefined,
                 color: '#fff',
-                background: 'linear-gradient(180deg, var(--accent-2), var(--accent))',
+                background: 'var(--qc-accent-glass)',
                 boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 22px -11px var(--accent-glow)',
               }}
             >

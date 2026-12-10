@@ -74,7 +74,7 @@ export default function AdminBackfillHedefKurumId() {
   return (
     <Card className="border-2 border-dashed border-amber-500/50">
       <CardHeader>
-        <CardTitle className="text-base text-amber-600">Yönetim: Eski Stokları Taşı</CardTitle>
+        <CardTitle className="text-base text-[color:var(--qc-warn-ink)]">Yönetim: Eski Stokları Taşı</CardTitle>
         <CardDescription>
           `hedefKurumId` alanı boş olan eski sevk edilmiş stok kayıtlarını günceller.
         </CardDescription>

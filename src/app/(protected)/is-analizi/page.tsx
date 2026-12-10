@@ -594,7 +594,7 @@ export default function IsAnaliziPage() {
                 <CardContent className="p-4 flex flex-wrap gap-2 md:gap-4 items-end">
                     <div className="flex flex-col gap-1.5 flex-grow min-w-[200px]">
                         <Label className="text-xs font-semibold text-slate-500 uppercase">Tarih Aralığı</Label>
-                        <DatePickerWithRange date={filters.dateRange} setDate={handleDateChange} className="[&_button]:!bg-white [&_button]:!border-gray-200 [&_button]:!shadow-sm" />
+                        <DatePickerWithRange date={filters.dateRange} setDate={handleDateChange} />
                     </div>
                     <FilterGroup title="Hastaneler" options={filterOptions.hospitals} selected={filters.selectedHospitals} onChange={(val) => setFilters({ selectedHospitals: val })} />
                     <FilterGroup title="ASM'ler" options={filterOptions.asms} selected={filters.selectedAsms} onChange={(val) => setFilters({ selectedAsms: val })} />

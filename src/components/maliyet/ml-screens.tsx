@@ -303,7 +303,7 @@ export const MlToplu = ({ ac = AC, mode, go, onStartCount, fire, hospitals }: an
         })}
         {shown.length === 0 && <EmptyBox ico="flask" text="Laboratuvar bulunamadı" />}
       </div>
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
+      <div style={{ position: 'fixed', left: 'var(--qc-nav-w, 0px)', right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderRadius: 'var(--radius-lg)', background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: '0 -8px 24px -12px rgba(150,128,96,0.4), var(--clay)' }}>
           <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>{sel.size} laboratuvar seçildi</span>
           <MlBtn ico="download" ac={ac} onClick={() => fire({ title: 'Excel şablonu indiriliyor' })}>Şablon</MlBtn>

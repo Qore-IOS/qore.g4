@@ -26,6 +26,8 @@ type Props = {
   unreadCount: number;
   loading: boolean;
   customIcon?: string;
+  /** Which side of the trigger the list opens on (the sidebar opens it to the right). */
+  side?: 'top' | 'right';
 };
 
 export default function NotificationsBell({
@@ -35,6 +37,7 @@ export default function NotificationsBell({
   unreadCount,
   loading,
   customIcon,
+  side = 'top',
 }: Props) {
   const { currentUserProfile } = useAuth();
   const { markAllAsRead } = useDock();
@@ -128,8 +131,9 @@ export default function NotificationsBell({
         {trigger}
       </PopoverTrigger>
       <PopoverContent
-        side="top"
-        align="center"
+        side={side}
+        align={side === 'right' ? 'end' : 'center'}
+        sideOffset={side === 'right' ? 14 : 4}
         className="w-96 p-0"
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}

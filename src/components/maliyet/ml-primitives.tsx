@@ -6,6 +6,7 @@ import {
   ChevronLeft, X, Check, Calendar, User, Tag, Package, Trash2, Filter, Search,
   FlaskConical, Building2, ScanBarcode, Mic, Download, FileSpreadsheet, RotateCcw,
 } from 'lucide-react';
+import { accentFill } from '@/lib/accent-fill';
 
 /* ─────────────── accent + types ─────────────── */
 export interface Accent { primary: string; accent: string; glow: string; }
@@ -85,7 +86,7 @@ export const MlBtn = ({ children, onClick, ico, variant, ac = AC, style, disable
       onPointerDown={() => !disabled && setP(true)} onPointerUp={() => setP(false)} onPointerLeave={() => setP(false)}
       style={{
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, height: h, padding: size === 'lg' ? '0 26px' : '0 18px', borderRadius: 'var(--radius-sm)',
-        background: disabled ? 'var(--surface-2)' : prim ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : grn ? 'linear-gradient(180deg, #8FD3A6, var(--water-solid))' : ghost ? 'transparent' : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
+        background: disabled ? 'var(--surface-2)' : prim ? accentFill(ac) : grn ? 'linear-gradient(180deg, #8FD3A6, var(--water-solid))' : ghost ? 'transparent' : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
         boxShadow: disabled ? 'var(--clay-inset)' : ghost ? 'none' : (p ? (prim || grn ? 'inset 0 2px 6px rgba(0,0,0,0.2)' : 'var(--clay-press)') : (prim ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 18px -8px ${ac.glow}` : grn ? 'inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 18px -8px rgba(111,181,133,0.6)' : 'var(--clay)')),
         color: disabled ? 'var(--ink-3)' : (prim || grn) ? '#fff' : ghost ? 'var(--ink-2)' : 'var(--ink-1)', fontSize: size === 'lg' ? 15.5 : 14, fontWeight: 800, whiteSpace: 'nowrap',
         transition: 'transform 180ms var(--ease-fluid), box-shadow 180ms', transform: p ? 'translateY(1px) scale(0.98)' : 'none', ...style,

@@ -14,9 +14,9 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      // Segmented control (reference #seg): tinted track, raised selected segment.
-      "inline-flex h-9 items-center justify-center gap-0.5 rounded-[11px] bg-[color:var(--qc-fill)] p-[3px] text-[color:var(--qc-ink2)]",
-      "[@media(pointer:coarse)]:h-11",
+      // visionOS segmented control: capsule track, white selection pill.
+      "inline-flex h-10 items-center justify-center gap-0.5 rounded-full bg-[color:var(--qc-fill)] p-1 text-[color:var(--qc-ink1)]",
+      "[@media(pointer:coarse)]:h-12",
       className
     )}
     {...props}
@@ -32,13 +32,13 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex h-full items-center justify-center whitespace-nowrap rounded-[8px] px-3 text-[13px] font-medium tracking-[-0.005em]",
+      "inline-flex h-full items-center justify-center whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium tracking-[-0.005em]",
       "transition-[background-color,color] duration-150",
       "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--qc-focus)]",
       "disabled:pointer-events-none disabled:opacity-50",
-      "[@media(hover:hover)]:hover:text-[color:var(--qc-ink1)]",
-      // Selected segment is a glass lozenge on the recessed track.
-      "data-[state=active]:bg-[color:var(--qc-surface-hi)] data-[state=active]:bg-[image:var(--qc-glass-sheen)] data-[state=active]:text-[color:var(--qc-ink1)] data-[state=active]:shadow-[var(--qc-clay-flat)]",
+      "[@media(hover:hover)]:hover:bg-[color:var(--qc-fill)] data-[state=active]:hover:bg-[color:var(--qc-select-bg)]",
+      // Selected segment: the tvOS white pill with dark text, in both themes.
+      "data-[state=active]:bg-[color:var(--qc-select-bg)] data-[state=active]:font-semibold data-[state=active]:text-[color:var(--qc-select-ink)] data-[state=active]:shadow-[var(--qc-select-shadow)]",
       className
     )}
     {...props}

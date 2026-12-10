@@ -43,7 +43,8 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
           aria-hidden
           className={cn(
             "pointer-events-none absolute inset-0 rounded-full bg-[color:var(--qc-fill)] transition-colors duration-200",
-            "peer-checked:bg-[color:var(--qc-accent-fill)]",
+            // visionOS/iOS: açık anahtar sistem yeşili.
+            "peer-checked:bg-[color:var(--qc-toggle-on)]",
             "peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--qc-focus)]"
           )}
         />

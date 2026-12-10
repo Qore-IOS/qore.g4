@@ -10,33 +10,33 @@
     /* --- LIGHT MODE: Apple malzemesi, Qore bronzu ---
        Tailwind renk sınıfları (bg-card, text-foreground, border-border …) bu
        tokenlardan beslenir; --qc-* paletiyle aynı değerleri taşır. */
-    --background: 40 19% 94%;      /* --qc-bg0  #F2F0EC */
-    --foreground: 240 3% 12%;      /* --qc-ink1 #1D1D1F */
+    --background: 34 39% 83%;      /* --qc-bg0  #E4D5C1 (meşe ortamı ortalaması) */
+    --foreground: 30 7% 11%;       /* --qc-ink1 #1D1B19 */
 
     --card: 0 0% 100%;             /* --qc-surface-solid #FFFFFF (cam: --qc-surface) */
-    --card-foreground: 240 3% 12%;
+    --card-foreground: 30 7% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 3% 12%;
+    --popover-foreground: 30 7% 11%;
 
-    --primary: 26 59% 42%;         /* --qc-accent-fill #A9622B — beyaz metinle 4.70:1 */
+    --primary: 25 62% 37%;         /* --qc-accent-fill #9A5524 — beyaz metinle 5.7:1 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 45 11% 93%;       /* #EEEDEA — dolgu */
-    --secondary-foreground: 240 3% 12%;
+    --secondary: 35 37% 90%;       /* #EFE7DC — sıcak dolgu */
+    --secondary-foreground: 30 7% 11%;
 
-    --muted: 45 11% 93%;
-    --muted-foreground: 240 3% 37%; /* --qc-ink2 #5C5C61 — en sıcak cam üzerinde 5.84:1 */
+    --muted: 35 37% 90%;
+    --muted-foreground: 30 7% 28%;  /* --qc-ink2 #4D4843 */
 
     --accent: 30 45% 91%;          /* #F3E9DF — bronz vurgu zemini */
-    --accent-foreground: 240 3% 12%;
+    --accent-foreground: 30 7% 11%;
 
     --destructive: 4 74% 49%;      /* #D92D20 — beyaz metinle 4.83:1 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 5% 88%;           /* saç çizgisi #E3E2E0 */
-    --input: 40 5% 88%;
-    --ring: 26 48% 49%;            /* --qc-accent #B87440 */
+    --border: 34 30% 80%;          /* saç çizgisi #DCCFBE */
+    --input: 34 30% 80%;
+    --ring: 26 58% 39%;            /* --qc-accent #9C5C29 */
 
     --radius: 0.875rem;
 
@@ -87,33 +87,33 @@
 
   .dark {
     /* --- DARK MODE: Apple koyu malzeme (siyah/grafit) + bronz --- */
-    --background: 240 5% 4%;       /* --qc-bg0 #0A0A0B */
-    --foreground: 240 11% 96%;     /* --qc-ink1 #F5F5F7 */
+    --background: 26 37% 7%;       /* --qc-bg0 #1A120C (ceviz ortamı) */
+    --foreground: 0 0% 100%;       /* --qc-ink1 #FFFFFF (visionOS etiket) */
 
-    --card: 240 3% 11%;            /* --qc-surface-solid #1C1C1E (cam: --qc-surface) */
-    --card-foreground: 240 11% 96%;
+    --card: 18 13% 15%;            /* --qc-surface-solid #2B2421 (cam: --qc-surface) */
+    --card-foreground: 0 0% 100%;
 
-    --popover: 240 3% 11%;
-    --popover-foreground: 240 11% 96%;
+    --popover: 18 13% 15%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 26 59% 42%;         /* --qc-accent-fill #A9622B */
+    --primary: 25 62% 37%;         /* --qc-accent-fill #9A5524 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 2% 18%;       /* #2C2C2E */
-    --secondary-foreground: 240 11% 96%;
+    --secondary: 20 12% 20%;       /* #3A322E */
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 240 2% 18%;
-    --muted-foreground: 240 4% 73%; /* --qc-ink2 #B8B8BD — en açık koyu cam üzerinde 5.0:1+ */
+    --muted: 20 12% 20%;
+    --muted-foreground: 28 16% 84%; /* --qc-ink2 #DDD6D0 */
 
     --accent: 26 18% 15%;          /* #2E2620 — bronz vurgu zemini */
-    --accent-foreground: 240 11% 96%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 4 74% 49%;      /* #D92D20 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 1% 17%;          /* saç çizgisi #2A2A2B */
-    --input: 240 1% 17%;
-    --ring: 30 51% 54%;            /* --qc-accent #C68A4E */
+    --border: 22 13% 20%;          /* saç çizgisi #3A322D */
+    --input: 22 13% 20%;
+    --ring: 30 70% 64%;            /* --qc-accent #E3A464 */
 
     /* Dashboard neumorphic tokens (dark mode) */
     --dashboard-bg: var(--qc-bg0);
@@ -4212,7 +4212,10 @@ html.qt-active { color: var(--qt-text); }
   font-family: var(--qc-font);
 }
 
-.yonetim-clay-scope .mg-root {
+/* `html:not(.dark) .mg-root` (0,2,1) eski açık paleti yeniden yazıyordu; bu
+   eşleme her iki temada da kazanmalı. */
+.yonetim-clay-scope .mg-root,
+html:not(.dark) .yonetim-clay-scope .mg-root {
   --mg-bg: var(--qc-bg0);
   --mg-surface: var(--qc-surface);
   --mg-surface-2: var(--qc-surface2);
@@ -6329,17 +6332,21 @@ body:has(.clay-shell, .mk-shell, .dt-shell, .sp-shell) .page-shell {
 /* Maliyet GÃ¶zlem Merkezi â€” variables + animations                            */
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
+/* Nötr mg değerleri ortak visionOS paletine (--qc-*) bağlı: ortam görüntüsü
+   üzerinde metin kontrastı her iki temada qc token'larıyla aynı kalır. Vurgu ve
+   anlamsal renkler (accent/success/danger…) koyu metinli dolgu olarak da
+   kullanıldığı için olduğu gibi bırakıldı. */
 .mg-root {
-  --mg-bg: #000000;
-  --mg-bg-2: #050505;
-  --mg-surface: rgba(255,255,255,0.025);
-  --mg-surface-2: rgba(255,255,255,0.045);
-  --mg-surface-3: rgba(255,255,255,0.08);
-  --mg-border: rgba(255,255,255,0.06);
-  --mg-border-strong: rgba(255,255,255,0.12);
-  --mg-text: #ffffff;
-  --mg-text-2: #d4d4d8;
-  --mg-muted: #71717a;
+  --mg-bg: var(--qc-bg0);
+  --mg-bg-2: var(--qc-bg0);
+  --mg-surface: var(--qc-surface);
+  --mg-surface-2: var(--qc-surface2);
+  --mg-surface-3: var(--qc-fill);
+  --mg-border: var(--qc-line);
+  --mg-border-strong: color-mix(in srgb, var(--qc-ink3) 24%, transparent);
+  --mg-text: var(--qc-ink1);
+  --mg-text-2: var(--qc-ink2);
+  --mg-muted: var(--qc-ink3);
   --mg-accent: #fb923c;
   --mg-accent-2: #f97316;
   --mg-accent-soft: rgba(251,146,60,0.15);
@@ -6349,22 +6356,22 @@ body:has(.clay-shell, .mk-shell, .dt-shell, .sp-shell) .page-shell {
   --mg-danger-soft: rgba(252,114,114,0.15);
   --mg-info: #6ea8ff;
   --mg-purple: #a78bfa;
-  --mg-chip-bg: rgba(255,255,255,0.04);
-  --mg-header-bg: rgba(0,0,0,0.7);
+  --mg-chip-bg: var(--qc-fill);
+  --mg-header-bg: var(--qc-chrome);
   font-feature-settings: "cv11", "ss01";
 }
 
 html:not(.dark) .mg-root {
-  --mg-bg: #f5f4f0;
-  --mg-bg-2: #ffffff;
-  --mg-surface: rgba(255,255,255,0.85);
-  --mg-surface-2: rgba(255,255,255,1);
-  --mg-surface-3: rgba(0,0,0,0.04);
-  --mg-border: rgba(0,0,0,0.08);
-  --mg-border-strong: rgba(0,0,0,0.15);
-  --mg-text: #0c0a09;
-  --mg-text-2: #44403c;
-  --mg-muted: #8b8580;
+  --mg-bg: var(--qc-bg0);
+  --mg-bg-2: var(--qc-bg0);
+  --mg-surface: var(--qc-surface);
+  --mg-surface-2: var(--qc-surface2);
+  --mg-surface-3: var(--qc-fill);
+  --mg-border: var(--qc-line);
+  --mg-border-strong: color-mix(in srgb, var(--qc-ink3) 24%, transparent);
+  --mg-text: var(--qc-ink1);
+  --mg-text-2: var(--qc-ink2);
+  --mg-muted: var(--qc-ink3);
   --mg-accent: #ea580c;
   --mg-accent-2: #c2410c;
   --mg-accent-soft: rgba(234,88,12,0.12);
@@ -6374,8 +6381,8 @@ html:not(.dark) .mg-root {
   --mg-danger-soft: rgba(220,38,38,0.12);
   --mg-info: #2563eb;
   --mg-purple: #7c3aed;
-  --mg-chip-bg: rgba(0,0,0,0.04);
-  --mg-header-bg: rgba(245,244,240,0.8);
+  --mg-chip-bg: var(--qc-fill);
+  --mg-header-bg: var(--qc-chrome);
 }
 
 @keyframes mg-drawLine {
@@ -6560,7 +6567,7 @@ html.dark body.mg-edge-body {
     --secondary-foreground: 147 80% 20%;
     
     --muted: 144 20% 90%;
-    --muted-foreground: 144 10% 40%;
+    --muted-foreground: 144 14% 27%; /* cam + ortam üstünde ≥4.5:1 */
     
     --accent: 147 30% 90%;
     --accent-foreground: 147 80% 20%;
@@ -6679,70 +6686,89 @@ html.dark body.mg-edge-body {
    [data-theme="dark"] de desteklenir.
    ========================================================================== */
 :root {
-  /* Apple sistem grileri; kimlik bronz vurguda yaşar. */
-  --qc-bg0: #F2F0EC;
+  /* visionOS / Apple TV dili: cam pencereler bir ortamın (environment) içinde
+     yüzer. Açık tema: güneş alan meşe; koyu tema: akşam ışığında ceviz.
+     Arayüz nötr camdır; seçim beyaz haptır; vurgu (bronz) yalnızca belirgin
+     eylemde ve ince işaretlerde yaşar. */
+  --qc-bg0: #E4D5C1;
   /* Liquid Glass: kart ve kontrol yüzeyleri yarı saydam. Arkadaki yumuşak
      ışık lekeleri (--qc-app-bg) zaten bulanık olduğu için cam, backdrop-filter
      olmadan da buzlu görünür; böylece onlarca kartta GPU maliyeti oluşmaz. */
-  --qc-surface: rgba(255, 255, 255, 0.50);
-  --qc-surface2: rgba(255, 255, 255, 0.34);
-  --qc-surface-hi: rgba(255, 255, 255, 0.74);
+  --qc-surface: rgba(255, 255, 255, 0.64);
+  --qc-surface2: rgba(255, 255, 255, 0.46);
+  --qc-surface-hi: rgba(255, 255, 255, 0.84);
   /* Okunaklılığın pazarlık dışı olduğu yerler (modal, ipucu, sheet) opak kalır. */
   --qc-surface-solid: #FFFFFF;
   /* Camın zemin üzerindeki ortalama görünümü — yapışkan tablo hücreleri gibi
      altından içerik kayan ama blur verilemeyen yerlerde kullanılır. */
-  --qc-surface-opaque: #FAF8F5;
-  --qc-ink1: #1D1D1F;
+  --qc-surface-opaque: #F3ECE3;
+  --qc-ink1: #1D1B19;
   /* İkincil/üçüncül metin cam üzerinde ölçülür (zemin ışığı camdan geçer):
-     en sıcak kart noktasında ink2 5.84:1, ink3 4.59:1 — ikisi de ≥4.5:1. */
-  --qc-ink2: #5C5C61;
-  --qc-ink3: #6C6C71;
-  --qc-line: rgba(0, 0, 0, 0.08);
+     meşenin koyu bandı camdan geçtiği en kötü noktada bile ≥4.5:1
+     (piksel ölçümü: scratch contrast.js, ortam + cam + tül birlikte). */
+  --qc-ink2: #46413C;
+  --qc-ink3: #524C47;
+  --qc-line: rgba(70, 44, 20, 0.10);
   /* Grafik vurgu (ikon, halka, ton): beyazda 3.74:1 — grafik eşiği 3:1. */
-  --qc-accent: #B87440;
+  --qc-accent: #8A4E20;
   --qc-accent2: #D4A373;
   --qc-accent-glow: rgba(184, 116, 64, 0.22);
   /* Beyaz etiketli birincil dolgu: 4.70:1. */
-  --qc-accent-fill: #A9622B;
+  --qc-accent-fill: #9A5524;
   --qc-on-accent: #FFFFFF;
   --qc-water-solid: #6FB585;
-  --qc-water-deep: #4E9E6B;
+  --qc-water-deep: #1F6139;
   --qc-amber: #E0A33E;
   --qc-amber-soft: rgba(224, 163, 62, 0.16);
-  --qc-danger: #C9372C;
+  --qc-danger: #B42A20;
+  /* Küçük kırmızı METİN (kırmızı tonlu çipin içinde bile ≥4.5:1). */
+  --qc-danger-ink: #9B1C14;
+  --qc-warn-ink: #7A4A00;   /* amber uyarı metni: cam üstünde ≥4.5:1 */
   --qc-sky: #7CA8DE;
   --qc-sky-deep: #5582C0;
   --qc-violet: #9B86D6;
   --qc-violet-deep: #7A66C0;
   /* Kontrol dolguları (Apple tertiary/quaternary fill). */
-  --qc-fill: rgba(118, 118, 128, 0.12);
-  --qc-fill-2: rgba(118, 118, 128, 0.07);
+  --qc-fill: rgba(90, 64, 40, 0.10);
+  --qc-fill-2: rgba(90, 64, 40, 0.06);
   /* Yüzen krom camı (dock, açılır menü, yapışkan başlık) — backdrop blur alır. */
-  --qc-mat: rgba(255, 255, 255, 0.62);
+  --qc-mat: rgba(255, 252, 247, 0.56);
   --qc-mat-edge: rgba(255, 255, 255, 0.85);
   --qc-focus: rgba(184, 116, 64, 0.45);
   /* Cam kenarı: ışığı yakalayan 1px beyaz çerçeve. */
-  --qc-glass-edge: rgba(255, 255, 255, 0.78);
+  --qc-glass-edge: rgba(255, 255, 255, 0.82);
   /* Cam gövdesindeki parlama: ışık sol üstten gelir (135°), orta bölge
      berrak kalır, alt kenarda hafif geri yansıma. */
-  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 70%, rgba(255,255,255,0.26) 100%);
+  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.70) 0%, rgba(255,255,255,0.08) 38%, rgba(255,255,255,0) 66%, rgba(255,255,255,0.30) 100%);
   /* Basma/hover anında parmağın/imlecin altında yanan ışık. */
   --qc-glass-glow: rgba(255, 255, 255, 0.75);
   /* Yükselti = cam: üst iç parlama çizgisi, ışık halkası, alt geri yansıma,
      sıcak tonlu yumuşak gölge. Token adları korunur; clay panelleri
      dokunulmadan cama geçer. Gölgeler animasyonsuzdur (§11). */
-  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.30), 0 0 0 0.5px rgba(90,60,30,0.10), 0 2px 6px rgba(90,60,30,0.05), 0 18px 40px -16px rgba(90,60,30,0.22);
+  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.30), 0 0 0 0.5px rgba(80,50,20,0.10), 0 2px 8px rgba(80,50,20,0.06), 0 24px 48px -20px rgba(80,50,20,0.30);
   --qc-clay-press: inset 0 1px 3px rgba(90,60,30,0.14), inset 0 0 0 1px rgba(255,255,255,0.32), 0 0 0 0.5px rgba(90,60,30,0.12);
   --qc-clay-inset: inset 0 1px 2px rgba(90,60,30,0.09), inset 0 0 0 0.5px rgba(90,60,30,0.08), 0 1px 0 rgba(255,255,255,0.7);
   --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.92), inset 0 0 0 1px rgba(255,255,255,0.40), 0 0 0 0.5px rgba(90,60,30,0.12), 0 1px 3px rgba(90,60,30,0.08), 0 6px 14px -8px rgba(90,60,30,0.22);
-  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px rgba(90,60,30,0.12), 0 22px 50px -14px rgba(90,60,30,0.30), 0 2px 6px rgba(90,60,30,0.08);
+  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px rgba(80,50,20,0.12), 0 28px 60px -18px rgba(80,50,20,0.38), 0 2px 8px rgba(80,50,20,0.10);
   /* Belirgin (prominent) cam: bronz tonlu, beyaz etiket. Üst durak tam
-     --qc-accent-fill (4.70:1), alt durak daha koyu; kontrast her noktada ≥4.5. */
-  --qc-accent-glass: linear-gradient(180deg, #A9622B 0%, #93511D 100%);
+     --qc-accent-fill (5.7:1), alt durak daha koyu; parlama dahil her noktada ≥4.5. */
+  --qc-accent-glass: linear-gradient(180deg, #9A5524 0%, #83461A 100%);
   --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.14), 0 1px 2px rgba(90,50,20,0.20), 0 8px 20px -8px rgba(169,98,43,0.60);
   /* Cam kontrol (ikincil buton, segment, rozet). */
-  --qc-glass-control: rgba(255, 255, 255, 0.55);
+  --qc-glass-control: rgba(255, 255, 255, 0.60);
   --qc-shell-bg: var(--qc-bg0);
+  /* tvOS odak/seçim hapı: beyaz yüzey, koyu etiket (Apple TV kenar çubuğu). */
+  --qc-select-bg: #FFFFFF;
+  --qc-select-ink: #1D1B19;
+  --qc-select-shadow: 0 0 0 0.5px rgba(80,50,20,0.10), 0 6px 16px -6px rgba(80,50,20,0.35), 0 1px 2px rgba(80,50,20,0.10);
+  /* visionOS platter: cam pencere içindeki gömme satır/alan (liste, giriş). */
+  --qc-platter: rgba(255, 255, 255, 0.46);
+  --qc-platter-edge: rgba(255, 255, 255, 0.70);
+  /* Krom (kenar çubuğu, sekme çubuğu): gerçek bulanıklık alan ağır cam. */
+  --qc-chrome: rgba(255, 251, 245, 0.50);
+  --qc-chrome-edge: rgba(255, 255, 255, 0.80);
+  /* Ortam (environment) — visionOS'taki oda karşılığı. */
+  --qc-env-image: url('/environments/oak.webp');
 
   /* Malzemenin ışığı yakaladığı iç parlaklık. Açık temada beyaz, koyu temada
      bronz bir kırıntı — panellerde `rgba(255,255,255,.7)` sabitlemek yerine
@@ -6769,48 +6795,60 @@ html.dark body.mg-edge-body {
 
 .dark,
 [data-theme="dark"] {
-  --qc-bg0: #0A0A0B;
-  --qc-surface: rgba(46, 46, 52, 0.52);
-  --qc-surface2: rgba(255, 255, 255, 0.045);
-  --qc-surface-hi: rgba(78, 78, 86, 0.50);
-  --qc-surface-solid: #1C1C1E;
-  --qc-surface-opaque: #1A1A1D;
-  --qc-ink1: #F5F5F7;
-  /* Koyu camda en açık yüzey (KPI karosu) üzerinde ink2 ≥5.2:1, ink3 ≥4.5:1. */
-  --qc-ink2: #B8B8BD;
-  --qc-ink3: #A4A4A9;
-  --qc-line: rgba(255, 255, 255, 0.10);
-  --qc-accent: #C68A4E;
-  --qc-accent2: #E0A860;
+  --qc-bg0: #1A120C;
+  --qc-surface: rgba(50, 42, 37, 0.62);
+  --qc-surface2: rgba(50, 42, 37, 0.40);
+  --qc-surface-hi: rgba(96, 86, 79, 0.52);
+  --qc-surface-solid: #2B2421;
+  --qc-surface-opaque: #2A221D;
+  --qc-ink1: #FFFFFF;
+  /* Ceviz ortamın en parlak bandı (p95) + cam üzerinde ink2 ≥6:1, ink3 ≥4.5:1.
+     Kart camı bulanıklaştırmaz (maliyet), bu yüzden koyu camın örtücülüğü
+     ortamın açık şeritlerini metnin altından silecek kadar yüksektir. */
+  --qc-ink2: #DDD6D0;
+  --qc-ink3: #CCC4BD;
+  --qc-line: rgba(255, 255, 255, 0.11);
+  --qc-accent: #E3A464;
+  --qc-accent2: #F0BE85;
   --qc-accent-glow: rgba(198, 138, 78, 0.30);
-  --qc-accent-fill: #A9622B;
+  --qc-accent-fill: #9A5524;
   --qc-on-accent: #FFFFFF;
   --qc-water-solid: #78A684;
   --qc-water-deep: #8FBF9C;
   --qc-amber: #E0A860;
   --qc-amber-soft: rgba(224, 168, 96, 0.20);
-  --qc-danger: #FF6961;
+  --qc-danger: #FF8178;
+  --qc-danger-ink: #FFA39B;
+  --qc-warn-ink: #F2C27A;
   --qc-sky: #7FA3CC;
   --qc-sky-deep: #9CBBE0;
   --qc-violet: #9E8FD0;
   --qc-violet-deep: #B3A6E0;
-  --qc-fill: rgba(118, 118, 128, 0.24);
-  --qc-fill-2: rgba(118, 118, 128, 0.14);
-  --qc-mat: rgba(34, 34, 38, 0.62);
-  --qc-mat-edge: rgba(255, 255, 255, 0.16);
+  --qc-fill: rgba(255, 255, 255, 0.12);
+  --qc-fill-2: rgba(255, 255, 255, 0.07);
+  --qc-mat: rgba(44, 37, 33, 0.64);
+  --qc-mat-edge: rgba(255, 255, 255, 0.18);
   --qc-focus: rgba(198, 138, 78, 0.55);
-  --qc-glass-edge: rgba(255, 255, 255, 0.13);
-  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.04) 100%);
-  --qc-glass-glow: rgba(255, 255, 255, 0.16);
-  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.25), 0 0 0 0.5px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.30), 0 18px 44px -16px rgba(0,0,0,0.70);
+  --qc-glass-edge: rgba(255, 255, 255, 0.17);
+  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 38%, rgba(255,255,255,0) 68%, rgba(255,255,255,0.04) 100%);
+  --qc-glass-glow: rgba(255, 236, 214, 0.20);
+  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.20), inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.20), 0 0 0 0.5px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.25), 0 26px 54px -22px rgba(0,0,0,0.70);
   --qc-clay-press: inset 0 1px 3px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.06), 0 0 0 0.5px rgba(0,0,0,0.5);
   --qc-clay-inset: inset 0 1px 2px rgba(0,0,0,0.40), inset 0 0 0 0.5px rgba(255,255,255,0.06), 0 1px 0 rgba(255,255,255,0.05);
-  --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 0.5px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.35), 0 6px 14px -8px rgba(0,0,0,0.55);
-  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 0.5px rgba(0,0,0,0.6), 0 24px 54px -14px rgba(0,0,0,0.80), 0 2px 6px rgba(0,0,0,0.35);
-  --qc-accent-glass: linear-gradient(180deg, #A9622B 0%, #8E4E1C 100%);
+  --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 0.5px rgba(0,0,0,0.45), 0 1px 3px rgba(0,0,0,0.30), 0 8px 18px -10px rgba(0,0,0,0.55);
+  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 0.5px rgba(0,0,0,0.55), 0 30px 64px -18px rgba(0,0,0,0.80), 0 2px 8px rgba(0,0,0,0.35);
+  --qc-accent-glass: linear-gradient(180deg, #9A5524 0%, #7E4318 100%);
   --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.4), 0 8px 22px -8px rgba(198,138,78,0.45);
-  --qc-glass-control: rgba(255, 255, 255, 0.08);
+  --qc-glass-control: rgba(255, 255, 255, 0.13);
   --qc-shell-bg: var(--qc-app-bg);
+  --qc-select-bg: #FFFFFF;
+  --qc-select-ink: #1D1B19;
+  --qc-select-shadow: 0 0 0 0.5px rgba(0,0,0,0.35), 0 8px 20px -8px rgba(0,0,0,0.60);
+  --qc-platter: rgba(0, 0, 0, 0.20);
+  --qc-platter-edge: rgba(255, 255, 255, 0.07);
+  --qc-chrome: rgba(40, 33, 29, 0.56);
+  --qc-chrome-edge: rgba(255, 255, 255, 0.16);
+  --qc-env-image: url('/environments/walnut.webp');
 
   --qc-hi: rgba(212,170,110,0.10);
   --qc-hi-strong: rgba(212,170,110,0.16);
@@ -6818,7 +6856,7 @@ html.dark body.mg-edge-body {
   --qc-brown-top: #8A5C33;
   --qc-brown-mid: #6E4726;
   --qc-brown-deep: #55371C;
-  --qc-on-brown: #F7EADA;
+  --qc-on-brown: #FFFFFF;
   --qc-tile-glyph: var(--qc-accent);
   --qc-float-shadow: var(--qc-shadow-pop);
   --qc-water-hi: #A8D9B8;
@@ -6878,7 +6916,7 @@ html.dark body.mg-edge-body {
 
 /* Ölçü tokenları: iç içe yüzeylerde yarıçap içe doğru küçülür. */
 :root {
-  --qc-radius: 18px; --qc-radius-sm: 12px; --qc-radius-lg: 22px;
+  --qc-radius: 24px; --qc-radius-sm: 14px; --qc-radius-lg: 30px;
   /* Tek yazı ailesi: platformun sistem fontu (SF Pro / Segoe UI / Roboto). */
   --qc-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
 }
@@ -7089,36 +7127,41 @@ h3 { letter-spacing: -0.012em; }
    ========================================================================== */
 :root {
   --qc-surface-alt: #F0EFEC; --qc-glow-1: transparent; --qc-glow-2: transparent;
-  /* Liquid Glass zemini: camın ardında görünecek yumuşak, durağan ışık
-     lekeleri (bronz, çelik mavisi, adaçayı). Hareket etmez (§14: tam ekran
-     hareketli zemin yok). Lekeler zaten bulanık olduğu için kartlar blur
-     almadan buzlu cam gibi görünür. */
-  --qc-app-bg:
-    radial-gradient(58% 52% at 4% 0%, rgba(214, 156, 100, 0.42) 0%, transparent 62%),
-    radial-gradient(52% 46% at 100% 6%, rgba(140, 166, 206, 0.38) 0%, transparent 64%),
-    radial-gradient(64% 56% at 86% 100%, rgba(200, 130, 74, 0.26) 0%, transparent 62%),
-    radial-gradient(56% 50% at 0% 96%, rgba(160, 188, 166, 0.32) 0%, transparent 62%),
-    var(--qc-bg0);
+  /* Ortam: visionOS'ta pencerelerin içinde durduğu oda. Statik, önceden
+     işlenmiş bir görsel (scripts/render-environments.js); hareket etmez (§14).
+     Görsel yumuşak odaklı olduğundan kartlar blur almadan buzlu cam okunur.
+     Üstündeki tül (veil) ahşabın parlak bant / gölge aralığını daraltır:
+     ortam sakinleşir, doğrudan zemin üstündeki metin okunur kalır
+     (visionOS'un pencere açıkken çevreyi karartması gibi). */
+  --qc-env-veil: rgba(250, 244, 236, 0.40);
+  --qc-app-bg: linear-gradient(var(--qc-env-veil), var(--qc-env-veil)), var(--qc-env-image) center / cover no-repeat, var(--qc-bg0);
 }
 .dark, [data-theme="dark"] {
+  --qc-env-veil: rgba(16, 10, 6, 0.30);
   --qc-surface-alt: #242426;
   --qc-glow-1: rgba(198, 138, 78, 0.10);
   --qc-glow-2: transparent;
-  /* Koyu zemin: siyah taban; camın içinden seçilen bronz ve gece mavisi ışıma. */
-  --qc-app-bg:
-    radial-gradient(56% 50% at 2% 0%, rgba(198, 138, 78, 0.22) 0%, transparent 62%),
-    radial-gradient(50% 44% at 100% 8%, rgba(84, 108, 156, 0.20) 0%, transparent 64%),
-    radial-gradient(62% 54% at 84% 100%, rgba(169, 98, 43, 0.16) 0%, transparent 62%),
-    radial-gradient(50% 44% at 0% 100%, rgba(80, 112, 96, 0.12) 0%, transparent 62%),
-    var(--qc-bg0);
+}
+
+/* Dikey telefon ekranı için ayrı kadraj (sanat yönetimi). */
+@media (orientation: portrait) and (max-width: 900px) {
+  :root:not(.dark) { --qc-env-image: url('/environments/oak-portrait.webp'); }
+  .dark, [data-theme="dark"] { --qc-env-image: url('/environments/walnut-portrait.webp'); }
 }
 
 html {
   min-height: 100%;
+  background: var(--qc-bg0);
+}
+/* Ortam katmanı: sabit, kendi compositor katmanında — kaydırmada yeniden
+   boyanmaz (background-attachment: fixed ana iş parçacığında boyatırdı). */
+.qc-environment {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: var(--qc-app-bg);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
+  transform: translateZ(0);
 }
 body {
   background: transparent !important;
@@ -7158,8 +7201,10 @@ body > main,
 [data-theme="dark"] :is(.bg-zinc-200,.bg-gray-200,.bg-slate-200,.bg-neutral-200):not([class*="dark:bg-"]) {
   background-color: var(--qc-surface-alt) !important;
 }
-.dark :is(.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-neutral-900,.text-black):not([class*="dark:text-"]),
-[data-theme="dark"] :is(.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-neutral-900,.text-black):not([class*="dark:text-"]) {
+/* Sabit renkli dolgu (`bg-[#…]`) üstündeki koyu metin korunur: örn. açık lime
+   CTA'da siyah metin; beyaza çevirmek kontrastı 1.4:1'e düşürüyordu. */
+.dark :is(.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-neutral-900,.text-black):not([class*="dark:text-"]):not([class*="bg-[#"]),
+[data-theme="dark"] :is(.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-neutral-900,.text-black):not([class*="dark:text-"]):not([class*="bg-[#"]) {
   color: var(--qc-ink1) !important;
 }
 .dark :is(.text-zinc-600,.text-zinc-500,.text-gray-600,.text-gray-500,.text-slate-600,.text-slate-500):not([class*="dark:text-"]),
@@ -7335,6 +7380,10 @@ body > main,
   .dark .lg-sheen::before {
     background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 52%);
   }
+  /* Renkli camda parlama kısık: beyaz etiketin altındaki ton açılmasın. */
+  .lg-tinted.lg-sheen::before {
+    background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 46%);
+  }
   .lg-press::after {
     content: "";
     position: absolute;
@@ -7414,3 +7463,499 @@ body > main,
   .lqg-tint { background: var(--qc-surface-solid) !important; }
   .lqg-sheen { display: none; }
 }
+
+/* ==========================================================================
+   KENAR ÇUBUĞU — Apple TV / visionOS gezinmesi (masaüstü)
+   --------------------------------------------------------------------------
+   Ortamın üstünde yüzen cam bir kenar çubuğu (src/components/shell/
+   GlassSidebar.tsx). Açık panel beyaz hap üzerindedir (tvOS seçimi). Krom
+   olduğu için backdrop-filter alır; altından içerik kaymaz, yalnızca sabit
+   ortam görüntüsünü örnekler. Bileşen <html>'e data-qc-nav yazar; içerik ve
+   sabit alt çubuklar --qc-nav-w kadar sağa itilir. Telefonda gizlidir: orada
+   alt sekme çubuğu (MobileDock) çalışır.
+   ========================================================================== */
+:root {
+  --qc-sb-w: 256px;
+  --qc-sb-rail: 76px;
+  --qc-sb-gap: 12px;
+  --qc-sb-material: rgba(252, 248, 242, 0.76);
+  --z-nav: 45; /* sayfa üstü, açılır menü/diyalog (z-50+) altı */
+}
+@media (min-width: 768px) {
+  /* html özniteliği hidrasyondan sonra gelir; .qc-shell:has() sunucu
+     işaretlemesini ilk boyamada da doğru konumlar (içerik zıplamaz). */
+  html[data-qc-nav="sidebar"],
+  .qc-shell:has(.qc-sidebar) {
+    --qc-nav-w: calc(var(--qc-sb-w) + var(--qc-sb-gap) * 2);
+    /* Alt dock yok: alt boşluk ve dock'a göre konumlanan paneller sıfırlanır. */
+    --dock-h: 0px;
+    --dock-gap: 0px;
+  }
+  html[data-qc-nav="sidebar"][data-qc-nav-collapsed],
+  html[data-qc-nav-collapsed] .qc-shell:has(.qc-sidebar) {
+    --qc-nav-w: calc(var(--qc-sb-rail) + var(--qc-sb-gap) * 2);
+  }
+}
+.qc-shell { padding-left: var(--qc-nav-w, 0px); }
+
+.qc-sidebar {
+  position: fixed;
+  z-index: var(--z-nav);
+  top: var(--qc-sb-gap);
+  bottom: var(--qc-sb-gap);
+  left: var(--qc-sb-gap);
+  width: var(--qc-sb-w);
+  display: none;
+  flex-direction: column;
+  padding: 12px 10px 10px;
+  border-radius: var(--qc-radius-lg);
+  color: var(--qc-ink1);
+  /* Kenar çubuğu, sayfanın kendi koyu/açık fotoğraf zemini olan modüllerin
+     (örn. Ürün Kullanım) üstünde de durur: genel chrome'dan daha kalın bir
+     malzeme, metin kontrastını arka plandan bağımsız tutar. */
+  background: var(--qc-sb-material);
+  border: 0.5px solid var(--qc-chrome-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 30px 60px -30px rgba(60, 36, 14, 0.38),
+    0 2px 10px -4px rgba(60, 36, 14, 0.16);
+  -webkit-backdrop-filter: blur(44px) saturate(1.5);
+  backdrop-filter: blur(44px) saturate(1.5);
+}
+.dark .qc-sidebar {
+  --qc-sb-material: rgba(40, 33, 29, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 30px 60px -30px rgba(0, 0, 0, 0.6),
+    0 2px 10px -4px rgba(0, 0, 0, 0.3);
+}
+@media (min-width: 768px) {
+  .qc-sidebar { display: flex; }
+}
+html[data-qc-nav-collapsed] .qc-sidebar {
+  width: var(--qc-sb-rail);
+  padding-inline: 8px;
+}
+
+/* — Başlık: kullanıcı + saat (tvOS profil satırı) — */
+.qc-sb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 12px;
+}
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-head { justify-content: center; padding-inline: 0; }
+.qc-sb-profile {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  text-align: left;
+  transition: background-color 140ms ease, transform 120ms ease-out;
+}
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-profile { flex: 0 0 auto; padding: 4px; }
+.qc-sb-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(160deg, #9A5B28, #5E3413);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+}
+.qc-sb-who { display: flex; min-width: 0; flex-direction: column; line-height: 1.2; }
+.qc-sb-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qc-sb-sub { font-size: 12px; font-weight: 500; color: var(--qc-ink2); }
+.qc-sb-clock {
+  flex: none;
+  padding-right: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* — Kaydırılan liste: kenarlarda yumuşak geçiş (sert çizgi yok) — */
+.qc-sb-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -4px;
+  padding: 6px 4px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 18px), transparent 100%);
+}
+.qc-sb-scroll::-webkit-scrollbar { display: none; }
+.qc-sb-group + .qc-sb-group { margin-top: 14px; }
+.qc-sb-heading {
+  padding: 0 12px 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--qc-ink2);
+}
+.qc-sb-rule { height: 1px; margin: 0 16px 10px; border: 0; background: var(--qc-line); }
+.qc-sb-list,
+.qc-sb-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qc-sb-item { position: relative; }
+
+/* — Satır: hap biçimli; seçili satır beyaz hap (tvOS) — */
+.qc-sb-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  color: var(--qc-ink1);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease-out;
+}
+.qc-sb-row.has-disclosure { padding-right: 40px; }
+.qc-sb-row.is-selected { color: var(--qc-select-ink); font-weight: 600; }
+.qc-sb-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--qc-select-bg);
+  box-shadow: var(--qc-select-shadow);
+}
+.qc-sb-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qc-sb-label.is-within { font-weight: 650; }
+.qc-sb-glyph { display: grid; flex: none; place-items: center; width: 28px; height: 28px; }
+.qc-sb-glyph svg { width: 20px; height: 20px; }
+.qc-sb-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.qc-sb-tile svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.16)); }
+.qc-sb-subglyph { display: grid; flex: none; place-items: center; width: 20px; height: 20px; }
+.qc-sb-subglyph svg { width: 16px; height: 16px; }
+
+/* — Alt sayfalar (açılır grup) — */
+.qc-sb-sublist {
+  margin: 2px 0 6px 20px;
+  padding-left: 8px;
+  border-left: 1px solid var(--qc-line);
+}
+.qc-sb-sublist[data-depth="1"] { margin-left: 10px; }
+.qc-sb-row--sub { min-height: 34px; gap: 10px; padding-left: 10px; font-size: 13.5px; }
+.qc-sb-disclosure {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--qc-ink2);
+  transition: background-color 140ms ease;
+}
+.qc-sb-disclosure.on-pill { color: var(--qc-select-ink); }
+.qc-sb-disclosure svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qc-sb-disclosure.is-open svg { transform: rotate(0deg); }
+
+/* — Ray (daraltılmış): yalnızca ikonlar, etiket ipucunda. Tamamen CSS:
+   sunucunun açık işaretlemesi de hidrasyondan önce ray olarak boyanır. — */
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-row {
+  width: 52px;
+  min-height: 52px;
+  justify-content: center;
+  gap: 0;
+  margin-inline: auto;
+  padding: 0;
+}
+html[data-qc-nav-collapsed] .qc-sidebar :is(.qc-sb-label, .qc-sb-who, .qc-sb-clock, .qc-sb-heading, .qc-sb-disclosure, .qc-sb-sublist) {
+  display: none;
+}
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-tile { width: 32px; height: 32px; border-radius: 9px; }
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-tile svg { width: 18px; height: 18px; }
+
+/* — Alt kısım: takvim, bildirimler, daralt — */
+.qc-sb-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 10px 2px 0;
+  border-top: 0.5px solid var(--qc-line);
+}
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-foot { flex-direction: column; padding-inline: 0; }
+.qc-sb-foot-spacer { flex: 1; }
+html[data-qc-nav-collapsed] .qc-sidebar .qc-sb-foot-spacer { display: none; }
+.qc-sb-iconbtn {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--qc-ink1);
+  background: var(--qc-glass-control);
+  border: 0.5px solid var(--qc-glass-edge);
+  transition: background-color 140ms ease, transform 120ms ease-out;
+}
+.qc-sb-iconbtn svg { width: 19px; height: 19px; }
+.qc-sb-iconbtn[aria-pressed="true"] { background: var(--qc-select-bg); color: var(--qc-select-ink); }
+
+/* Geri bildirim basma anında (§1); fare üstü yalnızca gerçek imleçte. */
+.qc-sb-row:active,
+.qc-sb-profile:active { transform: scale(0.98); transition-duration: 0ms; }
+.qc-sb-iconbtn:active,
+.qc-sb-disclosure:active { transform: scale(0.92); transition-duration: 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .qc-sb-row:not(.is-selected):hover,
+  .qc-sb-profile:hover,
+  .qc-sb-disclosure:not(.on-pill):hover { background: var(--qc-fill); }
+  .qc-sb-iconbtn:not([aria-pressed="true"]):hover { background: var(--qc-surface-hi); }
+}
+.qc-sb-row:focus-visible,
+.qc-sb-profile:focus-visible,
+.qc-sb-disclosure:focus-visible,
+.qc-sb-iconbtn:focus-visible {
+  outline: 3px solid var(--qc-focus);
+  outline-offset: 2px;
+}
+/* Dokunmatik ekranlı masaüstü/tablet: 44pt hedef. */
+@media (pointer: coarse) {
+  .qc-sb-row,
+  .qc-sb-row--sub { min-height: 44px; }
+  .qc-sb-iconbtn { width: 44px; height: 44px; }
+  .qc-sb-disclosure { top: 4px; width: 36px; height: 36px; }
+}
+
+/* — Ray'daki alt sayfa açılır kartı — */
+.qc-sb-flyout {
+  width: max-content;
+  min-width: 232px;
+  max-width: 300px;
+  padding: 8px;
+  border-radius: 22px;
+  color: var(--qc-ink1);
+  background: var(--qc-chrome);
+  border: 0.5px solid var(--qc-chrome-edge);
+  box-shadow: var(--qc-shadow-pop);
+  -webkit-backdrop-filter: blur(44px) saturate(1.5);
+  backdrop-filter: blur(44px) saturate(1.5);
+}
+.qc-sb-flyout .qc-sb-sublist { margin: 0; padding: 0; border: 0; }
+.qc-sb-flyout .qc-sb-sublist[data-depth="1"] { margin-left: 16px; }
+.qc-sb-flyout-title { padding: 4px 10px 6px; font-size: 12.5px; font-weight: 650; color: var(--qc-ink2); }
+
+/* — Başlat menüsü kenar çubuğunun başlığından açılır — */
+@media (min-width: 768px) {
+  html[data-qc-nav="sidebar"] .qc-startmenu-anchor {
+    top: var(--qc-sb-gap);
+    right: auto;
+    bottom: auto !important;
+    left: var(--qc-nav-w);
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+  html[data-qc-nav="sidebar"] .qc-startmenu-anchor > [role="dialog"] {
+    max-width: calc(100vw - var(--qc-nav-w) - var(--qc-sb-gap));
+    max-height: calc(100vh - var(--qc-sb-gap) * 2) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qc-sb-row,
+  .qc-sb-profile,
+  .qc-sb-iconbtn,
+  .qc-sb-disclosure svg { transition: none; }
+  .qc-sb-row:active,
+  .qc-sb-profile:active,
+  .qc-sb-iconbtn:active,
+  .qc-sb-disclosure:active { transform: none; background: var(--qc-fill-2); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .qc-sidebar,
+  .qc-sb-flyout {
+    background: var(--qc-surface-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .qc-sidebar,
+  .qc-sb-flyout {
+    background: var(--qc-surface-opaque);
+    border: 1px solid var(--qc-glass-edge);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .qc-sb-pill { outline: 1.5px solid var(--qc-glass-edge); }
+}
+
+/* `all: unset` ile çizilen satır içi kontroller tarayıcının odak halkasını da
+   siler; klavye yolu görünür kalsın (inline stil !important'ı ezemez). */
+.qc-focusable:focus-visible {
+  outline: 3px solid var(--qc-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Açık anahtar: sistem yeşili (visionOS / iOS). */
+:root { --qc-toggle-on: #34C759; }
+.dark, [data-theme="dark"] { --qc-toggle-on: #30D158; }
+
+/* ==========================================================================
+   ANA SAYFA RAFI — Apple TV "Apps" satırı
+   Renkli karo + beyaz glif, başlık kartın altında (ortam üstünde, ink1).
+   Üzerine gelme/odak tvOS gibi kartı büyütür; yalnız transform (§11).
+   ========================================================================== */
+.qc-appshelf {
+  display: grid;
+  gap: 18px 16px;
+  align-items: start;
+}
+@media (max-width: 767px) { .qc-appshelf { gap: 14px 12px; } }
+.qc-appcard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--qc-ink1);
+  text-decoration: none;
+  border-radius: 22px;
+  -webkit-tap-highlight-color: transparent;
+}
+.qc-appcard-tile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 22px;
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 16px 30px -18px rgba(0, 0, 0, 0.55),
+    0 2px 6px -2px rgba(0, 0, 0, 0.18);
+  transform: translateZ(0);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Üstten düşen ışık: camın parlaması. */
+.qc-appcard-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.10));
+}
+.qc-appcard-tile svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22)); }
+.qc-appcard-title {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (max-width: 767px) {
+  .qc-appcard-tile { border-radius: 18px; }
+  .qc-appcard-title { font-size: 12.5px; text-align: center; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .qc-appcard:hover .qc-appcard-tile { transform: scale(1.04); }
+}
+.qc-appcard:focus-visible { outline: none; }
+.qc-appcard:focus-visible .qc-appcard-tile {
+  transform: scale(1.04);
+  outline: 3px solid var(--qc-focus);
+  outline-offset: 3px;
+}
+.qc-appcard[data-pressed] .qc-appcard-tile {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qc-appcard-tile { transition: none; }
+  .qc-appcard:hover .qc-appcard-tile,
+  .qc-appcard:focus-visible .qc-appcard-tile,
+  .qc-appcard[data-pressed] .qc-appcard-tile { transform: none; }
+}
+
+/* Kapsül düğme (visionOS ikincil düğmesi): cam dolgu, ink1 metin. */
+.qc-capsule {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--qc-ink1);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--qc-glass-control);
+  border: 0.5px solid var(--qc-glass-edge);
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease-out;
+}
+.qc-capsule:active { transform: scale(0.96); transition-duration: 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .qc-capsule:hover { background: var(--qc-surface-hi); }
+}
+@media (pointer: coarse) { .qc-capsule { min-height: 44px; } }

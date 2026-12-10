@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { MK_C } from '@/components/mal-kabul/clay-kit';
 import { useCountUpFlash, prefersReducedMotion } from '@/components/dashboard-v2/clay-home';
+import { accentFill } from '@/lib/accent-fill';
 
 // ── tokens ────────────────────────────────────────────────────────────────────
 export const C = MK_C;
@@ -386,7 +387,7 @@ export function Segmented<T extends string>({
             key={o.v} type="button" onClick={() => onChange(o.v)}
             style={{
               all: 'unset', cursor: 'pointer', minWidth: 30, height: 32, padding: '0 14px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center',
-              background: on ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : 'transparent',
+              background: on ? accentFill(ac) : 'transparent',
               boxShadow: on ? `0 5px 11px -4px ${ac.glow}` : 'none', color: on ? '#fff' : C.ink2,
               fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', transition: `all 200ms ${EASE}`,
             }}

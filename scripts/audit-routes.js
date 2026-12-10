@@ -56,7 +56,7 @@ const APP = path.join(SRC, 'app');
  */
 const KOK_DOSYALAR = [
   'src/hooks/use-dock.ts',
-  'src/components/dock.tsx',
+  'src/components/shell/GlassSidebar.tsx',
   'src/lib/shortcuts/catalog.ts',
   'src/components/start-menu/data.ts',
   'src/components/start-menu/StartMenu.tsx',
@@ -69,7 +69,7 @@ const KOK_DOSYALAR = [
 /** Menü kaydı sayılanlar — sınıflandırmada "MENÜ" etiketi için. */
 const MENU_KAYNAKLARI = new Set([
   'src/hooks/use-dock.ts',
-  'src/components/dock.tsx',
+  'src/components/shell/GlassSidebar.tsx',
   'src/lib/shortcuts/catalog.ts',
   'src/components/start-menu/data.ts',
   'src/components/start-menu/StartMenu.tsx',

@@ -4,6 +4,7 @@ import React from 'react';
 import { CalendarClock, Check, X, Loader2, Plug, Unplug, ChevronDown } from 'lucide-react';
 import { getAuth } from '../../../lib/workspace';
 import type { Accent } from './pl-primitives';
+import { accentFill } from '@/lib/accent-fill';
 
 type Provider = 'google' | 'microsoft';
 
@@ -169,7 +170,7 @@ const CalendarConnect: React.FC<Props> = ({ ac, compact, refreshSignal, onConnec
                   <button
                     onClick={() => configured && connect(p)} disabled={!configured}
                     aria-label={`${LABELS[p]} bağlan`}
-                    style={{ all: 'unset', cursor: configured ? 'pointer' : 'not-allowed', opacity: configured ? 1 : 0.45, height: 36, padding: '0 12px', borderRadius: 10, display: 'inline-flex', alignItems: 'center', gap: 6, color: '#fff', background: `linear-gradient(180deg, ${ac.accent}, ${ac.primary})`, boxShadow: `0 8px 16px -8px ${ac.glow}`, fontSize: 12.5, fontWeight: 800, flexShrink: 0 }}
+                    style={{ all: 'unset', cursor: configured ? 'pointer' : 'not-allowed', opacity: configured ? 1 : 0.45, height: 36, padding: '0 12px', borderRadius: 10, display: 'inline-flex', alignItems: 'center', gap: 6, color: '#fff', background: accentFill(ac), boxShadow: `0 8px 16px -8px ${ac.glow}`, fontSize: 12.5, fontWeight: 800, flexShrink: 0 }}
                   >
                     <Plug size={14} /> Bağlan
                   </button>

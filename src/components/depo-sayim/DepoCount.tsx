@@ -346,7 +346,7 @@ export default function DepoCount({ ac = AC, mode, depot, groups, productCodes, 
       </div>
 
       {/* bottom save bar */}
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
+      <div style={{ position: 'fixed', left: 'var(--qc-nav-w, 0px)', right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
         <div style={{ maxWidth: 1480, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 12, padding: mobile ? '10px 12px' : '12px 18px', borderRadius: 'var(--radius-lg)', background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: '0 -8px 24px -12px rgba(150,128,96,0.4), var(--clay)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: mobile ? 12 : 20, flex: 1, minWidth: 0, overflowX: 'auto' }}>
             <BigStat label="Mevcut" value={grandCurrent} />

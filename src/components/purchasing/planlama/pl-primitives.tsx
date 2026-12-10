@@ -5,6 +5,7 @@ import {
   Search, X, Plus, ChevronLeft, ChevronRight, Check, Calendar, List,
   Clock, Zap, CornerDownRight, Pencil, Trash2, BarChart2, Inbox, Info,
 } from 'lucide-react';
+import { accentFill } from '@/lib/accent-fill';
 
 /* ─────────────────────────── types ─────────────────────────── */
 export type Priority = 'high' | 'mid' | 'low';
@@ -154,7 +155,7 @@ export const PlBtn = ({ variant = 'ghost', ico, ac, onClick, children, style }: 
     transition: 'all 200ms var(--ease-fluid)',
   };
   if (variant === 'primary')
-    return <button onClick={onClick} style={{ ...base, color: '#fff', background: `linear-gradient(180deg, ${ac.accent}, ${ac.primary})`, boxShadow: `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`, ...style }}>{I && <I s={17} />}{children}</button>;
+    return <button onClick={onClick} style={{ ...base, color: '#fff', background: accentFill(ac), boxShadow: `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`, ...style }}>{I && <I s={17} />}{children}</button>;
   return <button onClick={onClick} style={{ ...base, color: 'var(--ink-2)', background: 'var(--surface-hi)', boxShadow: 'var(--clay-flat)', ...style }}>{I && <I s={17} />}{children}</button>;
 };
 
@@ -164,7 +165,7 @@ export const PlIconBtn = ({ onClick, hot, ac, size = 46, children, ariaLabel }: 
     style={{
       all: 'unset', cursor: 'pointer', width: size, height: size, minWidth: size, minHeight: size, aspectRatio: '1 / 1', borderRadius: hot ? '50%' : 'var(--radius-sm)', display: 'grid', placeItems: 'center', flexShrink: 0, boxSizing: 'border-box',
       color: hot ? '#fff' : 'var(--ink-2)',
-      background: hot ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : 'var(--surface-hi)',
+      background: hot ? accentFill(ac) : 'var(--surface-hi)',
       boxShadow: hot ? `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)` : 'var(--clay)',
       transition: 'all 200ms var(--ease-fluid)',
     }}

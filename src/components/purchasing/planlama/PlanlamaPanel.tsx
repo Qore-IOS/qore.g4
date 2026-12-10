@@ -17,6 +17,7 @@ import PlList from './PlList';
 import PlTaskModal from './PlTaskModal';
 import PlAnalytics from './PlAnalytics';
 import CalendarConnect from './CalendarConnect';
+import { accentFill } from '@/lib/accent-fill';
 
 const COLLECTION = 'planlamaGorevler';
 
@@ -379,7 +380,7 @@ const PlDesktopAside = ({ ac, tasks, selectedDate, setSelectedDate, onToggle, on
             const isToday = iso === plToday();
             const allDone = items.length > 0 && items.every((t) => t.done);
             return (
-              <button key={iso} onClick={() => setSelectedDate(iso)} style={{ all: 'unset', cursor: 'pointer', aspectRatio: '1', minHeight: 45, borderRadius: 'var(--radius-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: isSel ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : isToday ? `${ac.primary}14` : (items.length ? 'var(--surface-hi)' : 'transparent'), boxShadow: isSel ? `0 8px 16px -7px ${ac.glow}` : (items.length ? 'var(--clay-flat)' : 'none'), color: isSel ? '#fff' : 'var(--ink-2)', transition: 'all 180ms var(--ease-fluid)' }}>
+              <button key={iso} onClick={() => setSelectedDate(iso)} style={{ all: 'unset', cursor: 'pointer', aspectRatio: '1', minHeight: 45, borderRadius: 'var(--radius-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: isSel ? accentFill(ac) : isToday ? `${ac.primary}14` : (items.length ? 'var(--surface-hi)' : 'transparent'), boxShadow: isSel ? `0 8px 16px -7px ${ac.glow}` : (items.length ? 'var(--clay-flat)' : 'none'), color: isSel ? '#fff' : 'var(--ink-2)', transition: 'all 180ms var(--ease-fluid)' }}>
                 <span style={{ fontSize: 14.5, fontWeight: 800 }}>{day}</span>
                 {items.length > 0 && (allDone ? <span style={{ color: isSel ? '#fff' : 'var(--water-deep)', fontSize: 13, fontWeight: 900 }}>✓</span> : <span style={{ width: 6, height: 6, borderRadius: '50%', background: isSel ? '#fff' : ac.primary }} />)}
               </button>

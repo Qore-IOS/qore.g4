@@ -17,7 +17,7 @@ export default function TotalVerimlilikPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-10">
+    <div className="fixed inset-y-0 right-0 left-[var(--qc-nav-w,0px)] z-10">
       <TotalVerimlilikPanel
         hospitals={hospitals}
         productCodes={productCodes}

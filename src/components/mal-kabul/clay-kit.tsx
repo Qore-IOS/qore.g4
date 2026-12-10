@@ -30,6 +30,12 @@ export const MK_C = {
   amber: 'var(--qc-amber)',
   amberSoft: 'var(--qc-amber-soft)',
   danger: 'var(--qc-danger)',
+  /** Small red text (inside a red-tinted chip too). */
+  dangerInk: 'var(--qc-danger-ink)',
+  // tvOS seçimi: segment/sekme/liste seçiminde beyaz hap, koyu metin.
+  selectBg: 'var(--qc-select-bg)',
+  selectInk: 'var(--qc-select-ink)',
+  selectShadow: 'var(--qc-select-shadow)',
   // accent'in şeffaf tonları — daha önce `${C.accentA09}` gibi hex+alfa
   // birleştirmesiyle üretiliyordu, var() ile bu mümkün olmadığı için token'landı.
   accentA08: 'color-mix(in srgb, var(--qc-accent) 8%, transparent)',

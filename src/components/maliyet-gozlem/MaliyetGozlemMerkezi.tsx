@@ -361,7 +361,7 @@ function TabSwitcher({ value, onChange, counts }: TabSwitcherProps) {
                 {isMobile ? t.labelShort : t.label}
               </div>
               {!isMobile && (
-                <div style={{ fontSize: 11, color: 'var(--mg-muted)', fontWeight: 500, marginTop: 1 }}>{t.desc}</div>
+                <div style={{ fontSize: 11, color: 'var(--mg-text-2)', fontWeight: 500, marginTop: 1 }}>{t.desc}</div>
               )}
             </div>
             <span

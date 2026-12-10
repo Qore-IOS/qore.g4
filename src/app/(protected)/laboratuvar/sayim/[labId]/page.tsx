@@ -49,6 +49,7 @@ import {
   productTotalTests,
   type CostByCurrency,
 } from '@/components/maliyet/ml-logic';
+import { accentFill } from '@/lib/accent-fill';
 
 // ============================================================================
 // TYPES
@@ -249,7 +250,7 @@ function ClayGroupRail({
                 padding: '8px 6px',
                 borderRadius: 'var(--radius-pill)',
                 color: selected ? '#fff' : 'var(--ink-2)',
-                background: selected ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : 'var(--surface-2)',
+                background: selected ? accentFill(ac) : 'var(--surface-2)',
                 boxShadow: selected ? `0 8px 16px -9px ${ac.glow}` : 'var(--clay-inset)',
                 fontSize: 11.5,
                 fontWeight: 800,

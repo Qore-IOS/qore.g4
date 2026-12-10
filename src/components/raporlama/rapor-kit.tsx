@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 import { C, AC, type Accent } from '@/components/cihaz-yonetimi/clay-kit';
+import { accentFill } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -132,7 +133,7 @@ export function PrimaryBtn({
     <SoftBtn
       onClick={onClick} tone="#fff" disabled={disabled} type={type}
       style={{
-        background: disabled ? C.surface2 : `linear-gradient(180deg, ${ac.accent}, ${ac.primary})`,
+        background: disabled ? C.surface2 : accentFill(ac),
         boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${ac.glow}`,
         ...style,
       }}
@@ -264,20 +265,23 @@ export function Dropdown({
 /* ────────────────────────────────────────────────────────────────────────────
    Clay toggle switch  (matches demo Toggle)
    ──────────────────────────────────────────────────────────────────────────── */
-export function Toggle({ on, onChange, ac = AC }: { on: boolean; onChange: (v: boolean) => void; ac?: Accent }) {
+export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void; ac?: Accent }) {
+  // visionOS/iOS anahtarı: açıkken sistem yeşili; düğme yalnızca transform ile kayar.
   return (
     <button
       type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
+      className="qc-focusable"
       style={{
         all: 'unset', cursor: 'pointer', flexShrink: 0, width: 48, height: 28, borderRadius: 999, position: 'relative',
-        background: on ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : C.surface2,
-        boxShadow: on ? `inset 0 1px 2px rgba(120,80,30,0.3), 0 4px 10px -4px ${ac.glow}` : C.clayInset,
-        transition: `background 240ms ${EASE}, box-shadow 240ms ${EASE}`,
+        background: on ? 'var(--qc-toggle-on)' : C.surface2,
+        boxShadow: on ? 'inset 0 0 0 0.5px rgba(0,0,0,0.06)' : C.clayInset,
+        transition: `background-color 240ms ${EASE}`,
       }}
     >
       <span style={{
-        position: 'absolute', top: 3, left: on ? 23 : 3, width: 22, height: 22, borderRadius: '50%',
-        background: '#fff', boxShadow: '0 2px 5px rgba(90,72,40,0.35)', transition: `left 240ms ${EASE}`,
+        position: 'absolute', top: 3, left: 3, width: 22, height: 22, borderRadius: '50%',
+        background: '#fff', boxShadow: '0 2px 5px rgba(0,0,0,0.25)',
+        transform: on ? 'translateX(20px)' : 'translateX(0)', transition: `transform 240ms ${EASE}`,
       }} />
     </button>
   );

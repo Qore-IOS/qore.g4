@@ -181,14 +181,18 @@ function ActionPill({
   variant?: 'danger' | 'warn';
 }) {
   const styles = {
-    danger: { bg: 'var(--mg-danger-soft)', border: 'var(--mg-danger-soft)', color: 'var(--mg-danger)' },
-    warn: { bg: 'rgba(251,146,60,0.12)', border: 'rgba(251,146,60,0.3)', color: 'var(--mg-accent)' },
-    default: { bg: 'var(--mg-surface-2)', border: 'var(--mg-border)', color: 'var(--mg-text-2)' },
+    // Etiket her zaman ana mürekkepte (cam + renkli dolgu üstünde ≥4.5:1);
+    // anlamı ikon rengi, dolgu ve kenar taşır.
+    danger: { bg: 'var(--mg-danger-soft)', border: 'color-mix(in srgb, var(--qc-danger) 34%, transparent)', color: 'var(--qc-ink1)', icon: 'var(--qc-danger-ink)' },
+    warn: { bg: 'var(--qc-amber-soft)', border: 'color-mix(in srgb, var(--qc-amber) 34%, transparent)', color: 'var(--qc-ink1)', icon: 'var(--qc-warn-ink)' },
+    default: { bg: 'var(--mg-surface-2)', border: 'var(--mg-border)', color: 'var(--mg-text-2)', icon: 'currentColor' },
   };
   const s = styles[variant || 'default'];
   return (
     <button
+      type="button"
       onClick={onClick}
+      className="qc-focusable"
       style={{
         padding: '7px 13px',
         borderRadius: 9,
@@ -202,10 +206,10 @@ function ActionPill({
         alignItems: 'center',
         gap: 6,
         fontFamily: 'inherit',
-        transition: 'all 0.15s',
+        transition: 'background-color 0.15s, color 0.15s',
       }}
     >
-      <Icon size={13} />
+      <Icon size={13} style={{ color: s.icon }} aria-hidden />
       {label}
     </button>
   );

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import { spring } from '@/lib/motion';
 import { useAuth } from '@/contexts/auth-context';
 import { useAI } from '@/contexts/ai-context';
 import { useStartMenu } from '@/contexts/start-menu-context';
@@ -398,6 +399,11 @@ export function StartMenu() {
   const role = currentUserProfile?.role?.replace(/_/g, ' ');
 
   const summary = PLACEHOLDER_DAILY_SUMMARY;
+  // Masaüstü kenar çubuğu varken menü onun başlığına bağlıdır (globals.css).
+  const fromSidebar =
+    typeof document !== 'undefined' &&
+    document.documentElement.dataset.qcNav === 'sidebar' &&
+    window.innerWidth >= 768;
 
   return (
     <AnimatePresence>
@@ -418,7 +424,7 @@ export function StartMenu() {
               horizontal centering can't be clobbered by framer-motion's own
               transform (which is why it drifted right before). */}
           <div
-            className="fixed inset-x-0 flex justify-center px-3 pointer-events-none"
+            className="qc-startmenu-anchor fixed inset-x-0 flex justify-center px-3 pointer-events-none"
             style={{
               bottom: 'calc(var(--dock-gap) + var(--dock-h) + 12px)',
               zIndex: 510,
@@ -428,10 +434,11 @@ export function StartMenu() {
               role="dialog"
               aria-modal="true"
               aria-label="Başlat menüsü"
-              initial={{ opacity: 0, y: 18, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 18, scale: 0.985 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              // Kenar çubuğunda başlıktan (sol üst), dock'ta alttan doğar (§7).
+              initial={fromSidebar ? { opacity: 0, x: -14, scale: 0.985 } : { opacity: 0, y: 18, scale: 0.985 }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              exit={fromSidebar ? { opacity: 0, x: -14, scale: 0.985 } : { opacity: 0, y: 18, scale: 0.985 }}
+              transition={spring.snappy}
               className={cn(
                 'pointer-events-auto w-[min(96vw,900px)] rounded-[24px] p-3.5 flex flex-col gap-2.5 overflow-y-auto',
                 SURFACE,

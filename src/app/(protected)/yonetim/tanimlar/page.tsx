@@ -13,7 +13,7 @@ import {
 } from '@/components/yonetim-ui/YonetimHub';
 
 export default function TanimlarPage() {
-  const { isOrbAnimationEnabled, toggleOrbAnimation, navMode, toggleNavMode, isSuperAdmin } = useAuth();
+  const { isOrbAnimationEnabled, toggleOrbAnimation, isSuperAdmin } = useAuth();
 
   const modules = [
     { icon: Warehouse, label: 'Depo Yönetimi', description: 'Merkez ve uydu depolar', href: '/yonetim/depolar', color: '#fb923c' },
@@ -45,12 +45,6 @@ export default function TanimlarPage() {
             <Switch id="animation-toggle" checked={isOrbAnimationEnabled} onCheckedChange={toggleOrbAnimation} />
             <Label htmlFor="animation-toggle" className="text-sm font-medium">
               Arka Plan Animasyonu
-            </Label>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Switch id="nav-mode-toggle" checked={navMode === 'sidebar'} onCheckedChange={toggleNavMode} />
-            <Label htmlFor="nav-mode-toggle" className="text-sm font-medium">
-              Kenar Çubuğu Navigasyon
             </Label>
           </div>
         </div>

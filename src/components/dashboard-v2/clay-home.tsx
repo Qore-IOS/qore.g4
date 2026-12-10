@@ -458,14 +458,15 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   // Tek harfli sekmeler dokunmatikte 44px'lik hedefe büyür.
   const h = coarse ? 40 : 32;
   return (
-    <div role="tablist" aria-label={label} style={{ display: 'inline-flex', gap: 3, padding: 4, borderRadius: C.radiusPill, background: C.surface2, boxShadow: C.clayInset }}>
+    <div role="tablist" aria-label={label} style={{ display: 'inline-flex', gap: 3, padding: 4, borderRadius: C.radiusPill, background: 'var(--qc-fill)' }}>
       {options.map(o => {
         const on = value === o.v;
         return (
           <button key={o.v} type="button" role="tab" aria-selected={on} aria-label={o.title} title={o.title}
             className="clay-focusable clay-touch-target"
             onClick={(e) => { e.stopPropagation(); if (coarse) haptic(); onChange(o.v); }}
-            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', background: on ? 'var(--qc-accent-glass)' : 'transparent', boxShadow: on ? 'var(--qc-accent-glass-shadow)' : 'none', color: on ? C.onBrown : C.ink2, fontSize: 13, fontWeight: 800, transition: `color 200ms ${HOME_C.ease}` }}>
+            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', // tvOS seçimi: beyaz hap, koyu metin (iki temada da).
+              background: on ? C.selectBg : 'transparent', boxShadow: on ? C.selectShadow : 'none', color: on ? C.selectInk : C.ink1, fontSize: 13, fontWeight: on ? 800 : 650, transition: `color 200ms ${HOME_C.ease}, background-color 200ms ${HOME_C.ease}` }}>
             {o.l}
           </button>
         );

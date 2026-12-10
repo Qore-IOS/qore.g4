@@ -48,6 +48,7 @@ import { useCompanyStats } from '@/hooks/useCompanyStats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
 import { selectDockKeys } from '@/lib/dock-usage';
+import { navIconColors } from '@/lib/nav-catalogue';
 import { useStartMenu } from '@/contexts/start-menu-context';
 
 // ── clay dashboard sub-components (count-up animated) ─────────────────────────
@@ -129,23 +130,35 @@ function MiniCalendar({ month, selected, taskDays, onSelectDay, onPrevMonth, onN
   );
 }
 
-function ShortcutTile({ panel, i, dense, compact }: { panel: any; i: number; dense?: boolean; compact?: boolean }) {
+/**
+ * Apple TV "Apps" rafındaki kart: panelin renginde bir karo, beyaz glif ve
+ * altında başlık. Odak/üzerine gelme tvOS gibi kartı hafifçe büyütür (yalnız
+ * transform); basma anında küçülür (§1). Başlık doğrudan ortam üstünde durur,
+ * bu yüzden ink1 ve yarı kalın.
+ */
+function AppCard({ panel, i, compact }: { panel: { key: string; label: string; href?: string; icon: React.ElementType }; i: number; compact?: boolean }) {
   const [p, setP] = useState(false);
   const Icon = panel.icon;
-  // compact: tüm kısayollar tek sıraya sığsın diye daha küçük ikon/yazı
-  const iconSz = compact ? 34 : dense ? 40 : 46;
-  const iconGlyph = compact ? 18 : dense ? 20 : 22;
+  const [from, to] = navIconColors(panel.key);
   return (
-    <Link href={panel.href} title={panel.label} aria-label={`${panel.label} panelini aç`} className="clay-focusable"
+    <Link href={panel.href ?? '#'} aria-label={`${panel.label} panelini aç`} className="qc-appcard clay-focusable"
       onPointerDown={() => setP(true)} onPointerUp={() => setP(false)} onPointerCancel={() => setP(false)} onPointerLeave={() => setP(false)}
-      // Basılı görünüm 110ms'de gelir (anında hissedilir), bırakışta 220ms'de
-      // yerine oturur — geri bildirim basmada doğar (skill §1).
-      style={{ textDecoration: 'none', boxSizing: 'border-box', position: 'relative', minWidth: 0, height: '100%', minHeight: compact ? 82 : dense ? 78 : 96, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: compact ? 7 : dense ? 7 : 10, padding: compact ? '10px 5px' : dense ? '10px 6px' : '16px 8px', borderRadius: compact ? 16 : HOME_C.radius, background: `linear-gradient(180deg, ${HOME_C.surfaceHi}, ${HOME_C.surface2})`, boxShadow: p ? HOME_C.clayPress : HOME_C.clay, color: HOME_C.ink1, transition: `transform ${p ? 110 : 220}ms ${HOME_C.ease}, box-shadow ${p ? 110 : 220}ms ${HOME_C.ease}`, transform: p ? 'translateY(2px) scale(0.96)' : 'none', animation: `mkPopIn ${260 + i * 40}ms ${HOME_C.ease}` }}>
-      <span style={{ width: iconSz, height: iconSz, flexShrink: 0, borderRadius: compact ? 11 : 14, display: 'grid', placeItems: 'center', background: HOME_C.tileFace, boxShadow: HOME_C.clayFlat, color: HOME_C.tileGlyph }}><Icon size={iconGlyph} /></span>
-      {/* etiket kesilmesin: en fazla 2 satır */}
-      <span style={{ fontSize: compact ? 10 : 12, fontWeight: 700, textAlign: 'center', lineHeight: 1.2, width: '100%', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word', hyphens: 'auto' }}>{panel.label}</span>
+      data-pressed={p || undefined}
+      style={{ animation: `mkPopIn ${260 + i * 40}ms ${HOME_C.ease}` }}>
+      <span className="qc-appcard-tile" style={{ backgroundImage: `linear-gradient(160deg, ${from}, ${to})`, aspectRatio: compact ? '1 / 1' : '16 / 10' }}>
+        <Icon size={compact ? 26 : 32} strokeWidth={2} aria-hidden />
+      </span>
+      <span className="qc-appcard-title">{panel.label}</span>
     </Link>
   );
+}
+
+function greeting(now: Date): string {
+  const h = now.getHours();
+  if (h < 6) return 'İyi geceler';
+  if (h < 12) return 'Günaydın';
+  if (h < 18) return 'İyi günler';
+  return 'İyi akşamlar';
 }
 
 interface DashboardPanelProps {
@@ -284,7 +297,7 @@ export default function DashboardV2({
       periodLabel: format(analysisDate, 'MMMM yyyy', { locale: tr }),
       slides: [
         { label: 'En çok çalışılan test', name: ranked[0]?.[0] || 'Henüz veri yok', value: ranked[0]?.[1] ?? 0, suffix: 'test', icon: TrendingUp, color: HOME_C.waterDeep, bg: 'rgba(111,181,133,0.14)' },
-        { label: 'En az çalışılan test', name: ranked.at(-1)?.[0] || 'Henüz veri yok', value: ranked.at(-1)?.[1] ?? 0, suffix: 'test', icon: TrendingDown, color: HOME_C.amber, bg: HOME_C.amberSoft },
+        { label: 'En az çalışılan test', name: ranked.at(-1)?.[0] || 'Henüz veri yok', value: ranked.at(-1)?.[1] ?? 0, suffix: 'test', icon: TrendingDown, color: 'var(--qc-warn-ink)', bg: HOME_C.amberSoft },
         { label: 'Önceki aya göre en çok yükselen', name: rising?.increase && rising.increase > 0 ? rising.name : 'Artış gösteren test yok', value: Math.max(0, rising?.increase ?? 0), suffix: 'artış', icon: BarChart3, color: HOME_C.accent, bg: HOME_C.accentA08 },
       ],
     };
@@ -936,18 +949,36 @@ export default function DashboardV2({
             ekranlarında bu kartı küçültüp ikonları dock'un arkasına saklıyordu. */}
         <div style={{ maxWidth: 1480, margin: '0 auto', display: 'flex', flexDirection: 'column', gap }}>
 
-          {/* Header */}
-          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 16, flexWrap: 'wrap', animation: `mkRise 520ms ${HOME_C.ease} both` }}>
-            <div style={{ width: isMobile ? 42 : 46, height: isMobile ? 42 : 46, borderRadius: 15, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 1px ${HOME_C.hi}, 0 10px 20px -8px ${HOME_C.accentGlow}`, fontSize: isMobile ? 16 : 19, fontWeight: 800 }}>{initials}</div>
+          {/* Başlık — tvOS büyük başlık: selamlama + kim / hangi gün. Masaüstünde
+              kimlik kenar çubuğunda durur; telefonda baş harfler kalır. */}
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 16, flexWrap: 'wrap', padding: isMobile ? '0 2px' : '6px 4px 2px', animation: `mkRise 520ms ${HOME_C.ease} both` }}>
+            {isMobile && <div aria-hidden style={{ width: 42, height: 42, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(160deg, #9A5B28, #5E3413)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3)`, fontSize: 15, fontWeight: 700 }}>{initials}</div>}
             <div style={{ minWidth: 0 }}>
-              <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 23, fontWeight: 800, letterSpacing: '-0.02em', color: HOME_C.ink1 }}>{userName}</h1>
-              <div style={{ fontSize: 13, fontWeight: 600, color: HOME_C.ink2 }}>Hoş geldin · genel bakış</div>
+              <h1 style={{ margin: 0, fontSize: isMobile ? 26 : 34, fontWeight: 750, letterSpacing: '-0.025em', lineHeight: 1.1, color: HOME_C.ink1 }}>{greeting(new Date())}</h1>
+              <div style={{ marginTop: 4, fontSize: isMobile ? 13.5 : 15, fontWeight: 600, color: HOME_C.ink1, letterSpacing: '-0.005em' }}>
+                {userName} · {format(new Date(), isMobile ? 'd MMMM EEEE' : 'd MMMM yyyy, EEEE', { locale: tr })}
+              </div>
             </div>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
-              {!isMobile && <span style={{ fontSize: 13.5, fontWeight: 700, color: HOME_C.ink2, fontFamily: 'ui-monospace, monospace' }}>{format(new Date(), 'dd MMMM yyyy · EEEE', { locale: tr })}</span>}
               <ClayIconBtn round label="Bildirimler"><Bell size={18} /></ClayIconBtn>
             </div>
           </div>
+
+          {/* Sık Kullanılanlar — Apple TV "Apps" rafı: en çok açılan paneller, başlıklar
+              kartın altında. Kullanım bu cihazda öğrenilir (src/lib/dock-usage.ts). */}
+          <section aria-labelledby="home-apps-title" style={{ flexShrink: 0, marginTop: isMobile ? 4 : 10, marginBottom: isMobile ? 4 : 8, animation: `mkRise 540ms ${HOME_C.ease} 40ms both` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 4px', marginBottom: 12 }}>
+              <h2 id="home-apps-title" style={{ margin: 0, fontSize: isMobile ? 18 : 21, fontWeight: 700, letterSpacing: '-0.015em', color: HOME_C.ink1 }}>Sık Kullanılanlar</h2>
+              {accessiblePanels.length > visiblePanels.length && (
+                <button type="button" onClick={toggleStartMenu} className="qc-capsule clay-focusable" aria-label={`Tüm panelleri göster (${accessiblePanels.length})`}>
+                  Tümü · {accessiblePanels.length}
+                </button>
+              )}
+            </div>
+            <div className="qc-appshelf" style={{ gridTemplateColumns: `repeat(${isMobile ? 3 : tablet ? 4 : Math.max(4, visiblePanels.length)}, minmax(0, 1fr))` }}>
+              {visiblePanels.map((panel, i) => <AppCard key={panel.key} panel={panel} i={i} compact={isMobile} />)}
+            </div>
+          </section>
 
           {/* KPI row — üç kart eşit boyda, kompakt */}
           <div style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : tablet ? '1fr 1fr' : '1fr 1fr 1fr', gap, alignItems: 'stretch', animation: `mkRise 560ms ${HOME_C.ease} 60ms both` }}>
@@ -1009,9 +1040,9 @@ export default function DashboardV2({
                   {costMeta ? `${format(new Date(costMeta.computedAt), 'dd MMM HH:mm', { locale: tr })} · ${costMeta.source === 'scheduled' ? '06:00 otomatik' : costMeta.source === 'manual' ? 'elle hesaplandı' : 'ilk hesap'}` : 'hesaplanıyor…'}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 9, padding: '9px 13px', borderRadius: HOME_C.radiusSm, background: HOME_C.dangerA12, boxShadow: `inset 0 0 0 1px ${HOME_C.dangerA18}` }}>
-                  <span style={{ color: HOME_C.danger, display: 'inline-flex' }}><AlertTriangle size={16} /></span>
-                  <span style={{ fontSize: 12.5, fontWeight: 800, color: HOME_C.danger, letterSpacing: '-0.003em' }}>Riskli stok</span>
-                  <span style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 800, color: HOME_C.danger, fontVariantNumeric: 'tabular-nums' }}>{riskyCost !== null ? fmtTL(riskyCost) : '…'}</span>
+                  <span style={{ color: HOME_C.dangerInk, display: 'inline-flex' }}><AlertTriangle size={16} /></span>
+                  <span style={{ fontSize: 12.5, fontWeight: 800, color: HOME_C.dangerInk, letterSpacing: '-0.003em' }}>Riskli stok</span>
+                  <span style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 800, color: HOME_C.dangerInk, fontVariantNumeric: 'tabular-nums' }}>{riskyCost !== null ? fmtTL(riskyCost) : '…'}</span>
                 </div>
               </div>
             </ClayCard>
@@ -1085,22 +1116,6 @@ export default function DashboardV2({
                 </div>
               </div>
             </ClayCard>
-          </div>
-
-          {/* Sık Kullanılanlar — kalan alanı doldurur, tüm butonlar kaydırmasız sığar */}
-          <div style={{ flex: '0 0 auto', minHeight: wide ? 126 : 0, display: 'flex', animation: `mkRise 560ms ${HOME_C.ease} 240ms both` }}>
-          <ClayCard pad={isMobile ? 14 : 16} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            <CardHead ico={<Search size={18} />} title="Sık Kullanılanlar" right={!isMobile && accessiblePanels.length > visiblePanels.length ? (
-              <button type="button" onClick={toggleStartMenu} className="clay-focusable clay-touch-target" aria-label={`Tüm panelleri göster (${accessiblePanels.length})`}
-                style={{ all: 'unset', cursor: 'pointer', padding: '5px 12px', borderRadius: 999, background: 'var(--qc-fill)', color: 'var(--qc-ink1)', fontSize: 13, fontWeight: 600 }}>
-                Tümü · {accessiblePanels.length}
-              </button>
-            ) : <Pill>{visiblePanels.length}</Pill>} />
-            {/* Geniş ekranda tüm kısayollar tek sırada: sütun sayısı = kısayol sayısı */}
-            <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: `repeat(${isMobile ? 3 : tablet ? 5 : Math.max(1, visiblePanels.length)}, minmax(0, 1fr))`, gridAutoRows: wide ? 'minmax(82px, 1fr)' : 'auto', alignContent: 'center', gap: isMobile ? 10 : 7, marginTop: 12 }}>
-              {visiblePanels.map((panel, i) => <ShortcutTile key={panel.key} panel={panel} i={i} dense={wide} compact={wide} />)}
-            </div>
-          </ClayCard>
           </div>
 
         </div>

@@ -45,6 +45,7 @@ import {
   C, AC, ClayPage, useMode, Card, RaporHead, SoftBtn, FieldLabel,
   Dropdown, Toggle, UploadZone, EmptyBlock,
 } from '@/components/raporlama/rapor-kit';
+import { accentFill } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -842,7 +843,7 @@ export default function DosyaYonetimiPage() {
                           disabled={!canScan || isBeingAutoScanned}
                           style={isScanned ? { height: 38, padding: '0 14px', fontSize: 13 } : {
                             height: 38, padding: '0 14px', fontSize: 13,
-                            background: `linear-gradient(180deg, ${AC.accent}, ${AC.primary})`,
+                            background: accentFill(AC),
                             boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${AC.glow}`,
                           }}
                         >

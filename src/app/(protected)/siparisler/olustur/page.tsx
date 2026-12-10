@@ -94,7 +94,7 @@ function PrimaryBtn({
         width: '100%', height: 52, borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, ${C.accentLight} 0%, ${C.accent} 100%)`,
+          : 'var(--qc-accent-glass)',
         boxShadow: disabled
           ? C.clayInset
           : pressed ? 'inset 0 3px 7px rgba(120,80,30,0.28)' : `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`,
@@ -436,7 +436,7 @@ export default function SiparisOlusturPage() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 14, fontWeight: 800,
                   background: step.done
-                    ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})`
+                    ? 'var(--qc-accent-glass)'
                     : step.active
                       ? `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`
                       : C.surface2,
@@ -626,7 +626,7 @@ export default function SiparisOlusturPage() {
                     display: 'flex', alignItems: 'center', gap: 7,
                     height: 44, padding: '0 16px', borderRadius: C.rsm,
                     background: manualStockCode && Number(manualQty) > 0
-                      ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})`
+                      ? 'var(--qc-accent-glass)'
                       : C.surface2,
                     boxShadow: manualStockCode && Number(manualQty) > 0
                       ? `0 6px 14px -4px ${C.accentGlow}`
@@ -708,7 +708,7 @@ export default function SiparisOlusturPage() {
                           width: 20, height: 20, borderRadius: '50%',
                           display: 'grid', placeItems: 'center',
                           fontSize: 10, fontWeight: 800,
-                          background: s.done ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})` : C.surface2,
+                          background: s.done ? 'var(--qc-accent-glass)' : C.surface2,
                           boxShadow: s.done ? `0 4px 10px -3px ${C.accentGlow}` : C.clayInset,
                           color: s.done ? '#fff' : C.ink3, flexShrink: 0,
                         }}>

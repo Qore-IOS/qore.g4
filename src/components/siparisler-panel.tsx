@@ -30,6 +30,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 // ─── Design tokens (exact match to demo) ─────────────────────────────────────
 const C = {
+  selectBg: 'var(--qc-select-bg)',
+  selectInk: 'var(--qc-select-ink)',
+  selectShadow: 'var(--qc-select-shadow)',
   surface: 'var(--qc-surface)',
   surface2: 'var(--qc-surface2)',
   surfaceHi: 'var(--qc-surface-hi)',
@@ -713,7 +716,7 @@ export default function SiparislerPanel() {
         </button>
 
         {/* ── Tabs ── */}
-        <div style={{
+        <div role="group" aria-label="Sipariş durumu" style={{
           display: 'inline-flex', gap: 4, padding: 4, marginBottom: 20,
           borderRadius: C.rpill, background: C.surface2, boxShadow: C.clayInset,
           // Hap biçimli segment kontrol tek satırda kalır; dar ekranda alta
@@ -725,15 +728,19 @@ export default function SiparislerPanel() {
             return (
               <button
                 key={tb.id}
+                type="button"
+                aria-pressed={on}
+                className="qc-focusable"
                 onClick={() => changeTab(tb.id)}
                 style={{
                   all: 'unset', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                   height: 42, padding: '0 18px', borderRadius: C.rpill,
-                  background: on ? `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})` : 'transparent',
-                  boxShadow: on ? C.clay : 'none',
-                  color: on ? C.ink1 : C.ink2, fontSize: 14, fontWeight: 700,
-                  transition: `color 200ms ${C.ease}`,
+                  // tvOS seçimi: beyaz hap, koyu metin.
+                  background: on ? C.selectBg : 'transparent',
+                  boxShadow: on ? C.selectShadow : 'none',
+                  color: on ? C.selectInk : C.ink1, fontSize: 14, fontWeight: on ? 700 : 600,
+                  transition: `color 200ms ${C.ease}, background-color 200ms ${C.ease}`,
                 }}
               >
                 {tb.label}
@@ -741,8 +748,8 @@ export default function SiparislerPanel() {
                   <span style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     minWidth: 22, height: 22, padding: '0 7px', borderRadius: 999,
-                    background: on ? tb.tone : 'rgba(150,128,96,0.16)',
-                    color: on ? '#fff' : C.ink2, fontSize: 12, fontWeight: 800,
+                    background: on ? 'rgba(29,27,25,0.09)' : 'var(--qc-fill)',
+                    color: on ? C.selectInk : C.ink1, fontSize: 12, fontWeight: 800,
                   }}>
                     {tb.count}
                   </span>
@@ -796,7 +803,7 @@ export default function SiparislerPanel() {
                   <span style={{
                     position: 'absolute', top: -4, right: -4,
                     width: 16, height: 16, borderRadius: '50%',
-                    background: C.accent, color: '#fff',
+                    background: 'var(--qc-accent-fill)', color: '#fff',
                     fontSize: 10, fontWeight: 800,
                     display: 'grid', placeItems: 'center',
                   }}>{activeFilterCount}</span>

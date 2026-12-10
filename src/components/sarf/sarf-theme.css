@@ -1,18 +1,19 @@
-/* Sarf Dağıtım — warm cream / bej claymorphism skin.
-   Demo (Sarf_Dağıtım.html) tasarım dilinin birebir uyarlaması.
-   Tüm token'lar .sarf-skin altında scope'lanır; uygulamanın
-   global temasıyla (light/dark) çakışmaz. */
+/* Sarf Dağıtım — sıcak krem / bej yüzey dili.
+   Token'lar .sarf-skin altında scope'lanır. Nötr yüzey, mürekkep ve gölge
+   değerleri ortak visionOS paletine (--qc-*) bağlıdır: panel diğer ekranlar
+   gibi ortam görüntüsünün üzerinde durur, açık/koyu temaya uyar ve metin
+   kontrastı qc token'larıyla aynı kalır. Vurgu tonları modüle özgü kalır. */
 
 .sarf-skin {
-  --sarf-bg-0: #EAE3D6;
-  --sarf-bg-1: #E2DACB;
-  --sarf-surface: #FBF8F1;
-  --sarf-surface-2: #F3EEE3;
-  --sarf-surface-hi: #FFFFFF;
-  --sarf-ink-1: #3A352C;
-  --sarf-ink-2: #8C8474;
-  --sarf-ink-3: #B6AD9B;
-  --sarf-line: rgba(90, 72, 40, 0.08);
+  --sarf-bg-0: var(--qc-bg0);
+  --sarf-bg-1: var(--qc-bg0);
+  --sarf-surface: var(--qc-surface);
+  --sarf-surface-2: var(--qc-surface2);
+  --sarf-surface-hi: var(--qc-surface-hi);
+  --sarf-ink-1: var(--qc-ink1);
+  --sarf-ink-2: var(--qc-ink2);
+  --sarf-ink-3: var(--qc-ink3);
+  --sarf-line: var(--qc-line);
 
   /* single warm accent + soft sage for positive */
   --sarf-accent: #C68A5E;       /* terracotta / sand */
@@ -28,42 +29,26 @@
   --sarf-radius-lg: 34px;
   --sarf-radius-pill: 999px;
 
-  /* clay shadow — warm, soft, light from top-left */
-  --sarf-clay:
-    inset 0 2px 3px rgba(255, 255, 255, 0.92),
-    inset 0 -7px 14px rgba(176, 158, 128, 0.22),
-    0 14px 30px -12px rgba(150, 128, 96, 0.40),
-    0 32px 56px -28px rgba(150, 128, 96, 0.34);
-  --sarf-clay-press:
-    inset 0 3px 8px rgba(176, 158, 128, 0.45),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.7),
-    0 4px 10px -6px rgba(150, 128, 96, 0.3);
-  --sarf-clay-inset:
-    inset 0 3px 7px rgba(176, 158, 128, 0.40),
-    inset 0 -2px 0 rgba(255, 255, 255, 0.65);
-  --sarf-clay-soft:
-    inset 0 1px 2px rgba(255, 255, 255, 0.85),
-    0 8px 18px -8px rgba(150, 128, 96, 0.32);
+  /* clay gölgeleri ortak palete bağlı (koyu temada da doğru derinlik) */
+  --sarf-clay: var(--qc-clay);
+  --sarf-clay-press: var(--qc-clay-press);
+  --sarf-clay-inset: var(--qc-clay-inset);
+  --sarf-clay-soft: var(--qc-clay-flat);
 
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   color: var(--sarf-ink-1);
-  background:
-    radial-gradient(120% 90% at 8% 0%, #F3EEE3 0%, transparent 55%),
-    radial-gradient(120% 90% at 100% 100%, #E6DFD0 0%, transparent 55%),
-    var(--sarf-bg-0);
+  /* Zemin şeffaf: ortam görüntüsü (.qc-environment) panelin arkasında görünür. */
+  background: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Sarf sayfası açıkken kabuğun dışında kalan body alanları (örn. dock için
-   ayrılan alt boşluk) da panelin krem zeminini alır — tema fark etmeksizin. */
+/* Sarf sayfası açıkken body de şeffaf kalır; eskiden temadan bağımsız krem
+   zemin boyanıyordu ve koyu temada cam kenar çubuğu açık zemine biniyordu. */
 body.sarf-edge-body,
 html.dark body.sarf-edge-body {
-  background:
-    radial-gradient(120% 90% at 8% 0%, #F3EEE3 0%, transparent 55%),
-    radial-gradient(120% 90% at 100% 100%, #E6DFD0 0%, transparent 55%),
-    #EAE3D6 !important;
+  background: transparent !important;
 }
 
 .sarf-skin *::-webkit-scrollbar { width: 10px; height: 10px; }

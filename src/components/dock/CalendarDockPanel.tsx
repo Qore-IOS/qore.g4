@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Dot } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { spring } from '@/lib/motion';
 import { LiquidGlassSurface } from '@/components/ui/liquid-glass';
 import { useAuth } from '@/contexts/auth-context';
 import { usePurchasingTasks } from '@/hooks/useDatabaseQueries';
@@ -54,7 +55,9 @@ export function CalendarDockPanel({
   placement = 'dock-right',
 }: {
   onClose: () => void;
-  placement?: 'dock-right' | 'mobile-center';
+  /** dock-right: above the old bottom dock; sidebar: beside the desktop
+   *  sidebar's footer, where its calendar button lives; mobile-center: phones. */
+  placement?: 'dock-right' | 'mobile-center' | 'sidebar';
 }) {
   const { currentUser, currentUserProfile } = useAuth();
   const uid = currentUserProfile?.uid || currentUser?.uid || '';
@@ -133,10 +136,10 @@ export function CalendarDockPanel({
       <div className="fixed inset-0" style={{ zIndex: 489 }} onClick={onClose} />
 
       <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.985 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+        initial={placement === 'sidebar' ? { opacity: 0, x: -12, scale: 0.985 } : { opacity: 0, y: 16, scale: 0.985 }}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        exit={placement === 'sidebar' ? { opacity: 0, x: -12, scale: 0.985 } : { opacity: 0, y: 16, scale: 0.985 }}
+        transition={spring.snappy}
         role="dialog"
         aria-label="Takvim"
         onClick={(e) => e.stopPropagation()}
@@ -144,11 +147,15 @@ export function CalendarDockPanel({
           'fixed w-[calc(100vw-32px)] max-w-[360px] rounded-[22px] p-4 flex flex-col gap-3',
           placement === 'mobile-center'
             ? 'left-1/2 -translate-x-1/2'
-            : 'left-1/2 -translate-x-1/2 sm:left-auto sm:right-4 sm:w-[360px] sm:translate-x-0',
+            : placement === 'sidebar'
+              ? 'w-[360px] origin-bottom-left'
+              : 'left-1/2 -translate-x-1/2 sm:left-auto sm:right-4 sm:w-[360px] sm:translate-x-0',
           'bg-white/40 dark:bg-zinc-900/35',
         )}
         style={{
-          bottom: 'calc(var(--dock-gap) + var(--dock-h) + 12px)',
+          ...(placement === 'sidebar'
+            ? { left: 'var(--qc-nav-w, 16px)', bottom: 12 }
+            : { bottom: 'calc(var(--dock-gap) + var(--dock-h) + 12px)' }),
           zIndex: 511,
           boxShadow:
             '0 30px 70px -24px rgba(20,28,60,0.45), 0 8px 24px -12px rgba(20,28,60,0.30)',

@@ -25,8 +25,8 @@ export default function RootLayout({
       <head>
         <title>Qore</title>
         <meta name="description" content="Advanced Inventory Management" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F0EC" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0B" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E4D5C1" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A120C" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
@@ -42,8 +42,19 @@ export default function RootLayout({
           rel="apple-touch-icon"
           href="/A0D5B407-8ADE-4410-B97B-520A830DA0FF.PNG"
         />
+        {/* Kenar çubuğunun daraltılmış/açık hali ilk boyamadan önce bilinsin:
+            sunucu her zaman açık işaretleme üretir, daraltma CSS ile <html>
+            özniteliğinden gelir (GlassSidebar ile aynı anahtar ve kural). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var c=localStorage.getItem('qore.sidebar.collapsed.v1');if(c==='1'||(c===null&&innerWidth<1200))document.documentElement.setAttribute('data-qc-nav-collapsed','')}catch(e){}",
+          }}
+        />
       </head>
       <body className="font-sans">
+        {/* visionOS ortamı: cam pencerelerin içinde durduğu oda (globals.css .qc-environment). */}
+        <div className="qc-environment" aria-hidden="true" />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
