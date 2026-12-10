@@ -246,7 +246,7 @@ export const PL_CSS = `
     var(--bg-0);
 }
 /* satın-alma edge-to-edge: force the single cream backdrop everywhere */
-body.mg-edge-body:has(.pl-root) { background: var(--qc-bg0) !important; }
+body.mg-edge-body:has(.pl-root) { background: transparent !important; }
 .pl-root *, .pl-root *::before, .pl-root *::after { box-sizing: border-box; }
 .pl-root button:focus-visible, .pl-root input:focus-visible, .pl-root textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pl-root ::-webkit-scrollbar { width: 9px; height: 9px; }

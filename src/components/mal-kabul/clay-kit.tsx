@@ -154,7 +154,7 @@ export function MkTopStepper({ active }: { active: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0,
-                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-fill)' : C.surface2,
+                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
                 boxShadow: done
                   ? '0 5px 14px -5px rgba(111,181,133,0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
                   : cur
@@ -380,7 +380,7 @@ export function MkAddTile({ icon, label, onClick, disabled, highlight, badge, ac
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box', position: 'relative',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '14px 6px',
         borderRadius: C.radiusSm,
-        background: hl ? 'var(--qc-accent-fill)' : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
+        background: hl ? 'var(--qc-accent-glass)' : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
         boxShadow: pressed ? C.clayPress : (hl ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -9px ${C.accentGlow}` : C.clayFlat),
         color: disabled ? C.ink3 : hl ? '#fff' : C.ink1, opacity: disabled ? 0.5 : 1,
         transition: 'transform 200ms ease, box-shadow 200ms ease', transform: p ? 'translateY(1px) scale(0.97)' : 'none', textAlign: 'center',
@@ -493,7 +493,7 @@ export function MkEmptyState({ ready, onSerial, onIrsaliye, onAI, irsaliyeBadge 
       </div>
       {ready && (
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: 'var(--qc-accent-fill)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
+          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
             <Camera size={19} /> Seri Tarama Başlat
           </button>
           <button onClick={onIrsaliye} style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`, boxShadow: C.clay, color: C.ink1, fontWeight: 700, fontSize: 14.5 }}>

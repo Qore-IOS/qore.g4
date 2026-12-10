@@ -9,9 +9,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-transparent bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)]",
+          "border-transparent bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]",
         secondary:
-          "border-transparent bg-[color:var(--qc-fill)] text-[color:var(--qc-ink1)]",
+          "border-[color:var(--qc-glass-edge)] bg-[color:var(--qc-glass-control)] text-[color:var(--qc-ink1)]",
         destructive:
           "border-transparent bg-destructive/[0.12] text-[color:var(--qc-danger)]",
         outline: "border-[color:var(--qc-line)] text-[color:var(--qc-ink1)]",

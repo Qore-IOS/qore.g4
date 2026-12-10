@@ -608,7 +608,7 @@ export default function SiparislerPanel() {
         @keyframes sipHeaderIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
       `}</style>
 
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
 
       <div className="sp-shell" style={{
         position: 'relative', zIndex: 1,
@@ -681,12 +681,16 @@ export default function SiparislerPanel() {
         {/* ── Yeni Sipariş button ── */}
         <button
           onClick={() => router.push('/siparisler/olustur')}
+          className="lg-press lg-sheen lg-tinted"
           style={{
             all: 'unset', cursor: 'pointer', boxSizing: 'border-box', width: '100%',
+            // `all: unset` sınıfın position/isolation değerlerini de siler;
+            // cam parlaması (::before/::after) için geri verilir.
+            position: 'relative', isolation: 'isolate',
             display: 'flex', alignItems: 'center', gap: 16,
             padding: '18px 22px', marginBottom: 22, borderRadius: C.r,
-            background: `linear-gradient(180deg, ${C.accentLight} 0%, ${C.accent} 100%)`,
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -5px 12px rgba(120,80,30,0.18), 0 14px 28px -10px ${C.accentGlow}`,
+            background: 'var(--qc-accent-glass)',
+            boxShadow: 'var(--qc-accent-glass-shadow)',
             color: '#fff',
             transition: `transform 260ms ${C.ease}`,
           }}
@@ -712,7 +716,9 @@ export default function SiparislerPanel() {
         <div style={{
           display: 'inline-flex', gap: 4, padding: 4, marginBottom: 20,
           borderRadius: C.rpill, background: C.surface2, boxShadow: C.clayInset,
-          flexWrap: 'wrap',
+          // Hap biçimli segment kontrol tek satırda kalır; dar ekranda alta
+          // kırılmak yerine yatay kayar.
+          flexWrap: 'nowrap', maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none',
         }}>
           {tabDef.map(tb => {
             const on = activeTab === tb.id;
@@ -721,7 +727,7 @@ export default function SiparislerPanel() {
                 key={tb.id}
                 onClick={() => changeTab(tb.id)}
                 style={{
-                  all: 'unset', cursor: 'pointer',
+                  all: 'unset', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                   height: 42, padding: '0 18px', borderRadius: C.rpill,
                   background: on ? `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})` : 'transparent',

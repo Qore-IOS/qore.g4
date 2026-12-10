@@ -10,10 +10,10 @@
     /* --- LIGHT MODE: Apple malzemesi, Qore bronzu ---
        Tailwind renk sınıfları (bg-card, text-foreground, border-border …) bu
        tokenlardan beslenir; --qc-* paletiyle aynı değerleri taşır. */
-    --background: 40 13% 95%;      /* --qc-bg0  #F5F4F2 */
+    --background: 40 19% 94%;      /* --qc-bg0  #F2F0EC */
     --foreground: 240 3% 12%;      /* --qc-ink1 #1D1D1F */
 
-    --card: 0 0% 100%;             /* --qc-surface #FFFFFF */
+    --card: 0 0% 100%;             /* --qc-surface-solid #FFFFFF (cam: --qc-surface) */
     --card-foreground: 240 3% 12%;
 
     --popover: 0 0% 100%;
@@ -26,7 +26,7 @@
     --secondary-foreground: 240 3% 12%;
 
     --muted: 45 11% 93%;
-    --muted-foreground: 240 2% 44%; /* --qc-ink2 #6E6E73 — beyazda 5.07:1 */
+    --muted-foreground: 240 3% 37%; /* --qc-ink2 #5C5C61 — en sıcak cam üzerinde 5.84:1 */
 
     --accent: 30 45% 91%;          /* #F3E9DF — bronz vurgu zemini */
     --accent-foreground: 240 3% 12%;
@@ -87,10 +87,10 @@
 
   .dark {
     /* --- DARK MODE: Apple koyu malzeme (siyah/grafit) + bronz --- */
-    --background: 240 5% 4%;       /* --qc-bg0 #0B0B0C */
+    --background: 240 5% 4%;       /* --qc-bg0 #0A0A0B */
     --foreground: 240 11% 96%;     /* --qc-ink1 #F5F5F7 */
 
-    --card: 240 3% 11%;            /* --qc-surface #1C1C1E */
+    --card: 240 3% 11%;            /* --qc-surface-solid #1C1C1E (cam: --qc-surface) */
     --card-foreground: 240 11% 96%;
 
     --popover: 240 3% 11%;
@@ -103,7 +103,7 @@
     --secondary-foreground: 240 11% 96%;
 
     --muted: 240 2% 18%;
-    --muted-foreground: 240 3% 64%; /* --qc-ink2 #A1A1A6 — #1C1C1E üzerinde 6.61:1 */
+    --muted-foreground: 240 4% 73%; /* --qc-ink2 #B8B8BD — en açık koyu cam üzerinde 5.0:1+ */
 
     --accent: 26 18% 15%;          /* #2E2620 — bronz vurgu zemini */
     --accent-foreground: 240 11% 96%;
@@ -2062,8 +2062,8 @@
        moddaki parıltı katmanları (::before/::after, mix-blend) kaldırıldı. */
     .neu-card,
     .glass-card {
-        background: var(--qc-surface);
-        border: 0.5px solid var(--qc-line);
+        background: var(--qc-glass-sheen), var(--qc-surface);
+        border: 0.5px solid var(--qc-glass-edge);
         border-radius: var(--qc-radius);
         box-shadow: var(--qc-clay);
     }
@@ -2732,18 +2732,27 @@
    büyüyen ikonlar komşularını itmez. backdrop-filter yalnızca bu kabukta. */
 .qdock-flat-shell {
   overflow: visible;
-  background: var(--qc-mat);
+  background: var(--qc-glass-sheen), var(--qc-mat);
   -webkit-backdrop-filter: saturate(1.8) blur(28px);
   backdrop-filter: saturate(1.8) blur(28px);
-  border: 0.5px solid var(--qc-line);
+  border: 0.5px solid var(--qc-glass-edge);
   box-shadow: var(--qc-shadow-pop), inset 0 0.5px 0 var(--qc-mat-edge);
+}
+/* Kırılan cam (LiquidGlassSurface) varken kabuk ne boyar ne bulanıklaştırır:
+   backdrop-filter'lı bir ata, içindeki kırılma katmanının "backdrop root"u
+   olur ve kırılma sayfa yerine kabuğu örnekler. Ton/kenar/ışık katmanları
+   LiquidGlassSurface'tan gelir. */
+.qdock-flat-shell.qdock-lqg {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .qdock-menu-surface {
-  background: var(--qc-mat);
+  background: var(--qc-glass-sheen), var(--qc-mat);
   -webkit-backdrop-filter: saturate(1.8) blur(24px);
   backdrop-filter: saturate(1.8) blur(24px);
-  border: 0.5px solid var(--qc-line);
+  border: 0.5px solid var(--qc-glass-edge);
   box-shadow: var(--qc-shadow-pop);
 }
 
@@ -2785,9 +2794,9 @@
 /* Dock tooltip styling - renders via portal above everything */
 .dock-tooltip {
   @apply rounded-lg px-2.5 py-1 text-xs font-medium;
-  background: var(--qc-surface) !important;
+  background: var(--qc-surface-solid) !important;
   border: 0.5px solid var(--qc-line) !important;
-  box-shadow: var(--qc-clay) !important;
+  box-shadow: var(--qc-shadow-pop) !important;
   border-radius: 8px !important;
   color: var(--qc-ink1);
   pointer-events: none;
@@ -2846,14 +2855,14 @@
   /* backdrop-filter inline olarak bileşenden gelir (url(#id) + blur + saturate) */
   transform: translateZ(0);
 }
-/* Cam gövde tonu — ışığı üstten alan çok hafif beyaz hacim.
-   Bilerek zayıf: kırılan arka plan renkleri camın içinden canlı görünmeli. */
+/* Cam gövde tonu — ışığı üstten alan hafif beyaz hacim. Apple'ın "regular"
+   camı gibi: kırılan renkler içeriden seçilir ama üstündeki ikonlar okunur. */
 .lqg-tint {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.03) 38%,
-    rgba(255, 255, 255, 0.09) 100%
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0.22) 100%
   );
 }
 .dark .lqg-tint {
@@ -6399,12 +6408,12 @@ html:not(.dark) .mg-root {
   50%      { box-shadow: 0 0 0 6px rgba(251,146,60,0); }
 }
 
-/* Edge-to-edge sayfalar için body bg — Maliyet Gözlem & Dashboard v2 */
-body.mg-edge-body {
-  background: #f5f4f0 !important;
-}
+/* Edge-to-edge sayfalar (PageShell) — body zemin boyamaz; cam duvar kâğıdını
+   yalnızca html boyar. Opak bir body, içerik yüksekliği kadar düz bir blok
+   çizip camın arkasındaki ışığı kesiyordu. */
+body.mg-edge-body,
 html.dark body.mg-edge-body {
-  background: #000000 !important;
+  background: transparent !important;
 }
 
 @layer components {
@@ -6528,8 +6537,16 @@ html.dark body.mg-edge-body {
 }
 
 @layer base {
-  /* Cari Odeme Light Theme */
+  /* Cari Ödeme — zümrüt vurgu iki temada da geçerli. */
   .cari-shell {
+    --primary: 147 76% 36%; /* Emerald / #16a34a */
+    --primary-foreground: 0 0% 100%;
+    --ring: 147 76% 36%;
+  }
+  /* Cari Ödeme açık tema nötrleri. Yalnızca açık temada: koyu temada bu açık
+     değerler metni koyu zemine koyu yazdırıyordu (başlıklar, kur etiketleri);
+     koyu temada genel koyu tokenlar geçerli kalır. */
+  :root:not(.dark) .cari-shell {
     --background: 144 30% 97%; /* Very light greenish-white #f0f8f4 */
     --foreground: 0 0% 10%;
     
@@ -6538,9 +6555,6 @@ html.dark body.mg-edge-body {
     
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 15%;
-    
-    --primary: 147 76% 36%; /* Emerald / #16a34a */
-    --primary-foreground: 0 0% 100%;
     
     --secondary: 147 20% 90%;
     --secondary-foreground: 147 80% 20%;
@@ -6553,7 +6567,6 @@ html.dark body.mg-edge-body {
     
     --border: 144 15% 85%;
     --input: 144 15% 85%;
-    --ring: 147 76% 36%;
   }
 }
 
@@ -6667,13 +6680,23 @@ html.dark body.mg-edge-body {
    ========================================================================== */
 :root {
   /* Apple sistem grileri; kimlik bronz vurguda yaşar. */
-  --qc-bg0: #F5F4F2;
-  --qc-surface: #FFFFFF;
-  --qc-surface2: #FAF9F7;
-  --qc-surface-hi: #FFFFFF;
+  --qc-bg0: #F2F0EC;
+  /* Liquid Glass: kart ve kontrol yüzeyleri yarı saydam. Arkadaki yumuşak
+     ışık lekeleri (--qc-app-bg) zaten bulanık olduğu için cam, backdrop-filter
+     olmadan da buzlu görünür; böylece onlarca kartta GPU maliyeti oluşmaz. */
+  --qc-surface: rgba(255, 255, 255, 0.50);
+  --qc-surface2: rgba(255, 255, 255, 0.34);
+  --qc-surface-hi: rgba(255, 255, 255, 0.74);
+  /* Okunaklılığın pazarlık dışı olduğu yerler (modal, ipucu, sheet) opak kalır. */
+  --qc-surface-solid: #FFFFFF;
+  /* Camın zemin üzerindeki ortalama görünümü — yapışkan tablo hücreleri gibi
+     altından içerik kayan ama blur verilemeyen yerlerde kullanılır. */
+  --qc-surface-opaque: #FAF8F5;
   --qc-ink1: #1D1D1F;
-  --qc-ink2: #6E6E73;
-  --qc-ink3: #8E8E93;
+  /* İkincil/üçüncül metin cam üzerinde ölçülür (zemin ışığı camdan geçer):
+     en sıcak kart noktasında ink2 5.84:1, ink3 4.59:1 — ikisi de ≥4.5:1. */
+  --qc-ink2: #5C5C61;
+  --qc-ink3: #6C6C71;
   --qc-line: rgba(0, 0, 0, 0.08);
   /* Grafik vurgu (ikon, halka, ton): beyazda 3.74:1 — grafik eşiği 3:1. */
   --qc-accent: #B87440;
@@ -6694,17 +6717,31 @@ html.dark body.mg-edge-body {
   /* Kontrol dolguları (Apple tertiary/quaternary fill). */
   --qc-fill: rgba(118, 118, 128, 0.12);
   --qc-fill-2: rgba(118, 118, 128, 0.07);
-  /* Yüzen krom camı (dock, açılır menü, yapışkan başlık). */
-  --qc-mat: rgba(255, 255, 255, 0.72);
-  --qc-mat-edge: rgba(255, 255, 255, 0.6);
+  /* Yüzen krom camı (dock, açılır menü, yapışkan başlık) — backdrop blur alır. */
+  --qc-mat: rgba(255, 255, 255, 0.62);
+  --qc-mat-edge: rgba(255, 255, 255, 0.85);
   --qc-focus: rgba(184, 116, 64, 0.45);
-  /* Yükselti: saç çizgisi + yumuşak gölge. Neumorfik iç/dış gölge kalktı;
-     token adları korunur ki paneller dokunulmadan sadeleşsin. */
-  --qc-clay: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px -14px rgba(0,0,0,0.14);
-  --qc-clay-press: 0 0 0 0.5px rgba(0,0,0,0.08);
-  --qc-clay-inset: inset 0 0 0 0.5px rgba(0,0,0,0.06);
-  --qc-clay-flat: 0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.05);
-  --qc-shadow-pop: 0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 44px -14px rgba(0,0,0,0.24);
+  /* Cam kenarı: ışığı yakalayan 1px beyaz çerçeve. */
+  --qc-glass-edge: rgba(255, 255, 255, 0.78);
+  /* Cam gövdesindeki parlama: ışık sol üstten gelir (135°), orta bölge
+     berrak kalır, alt kenarda hafif geri yansıma. */
+  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 70%, rgba(255,255,255,0.26) 100%);
+  /* Basma/hover anında parmağın/imlecin altında yanan ışık. */
+  --qc-glass-glow: rgba(255, 255, 255, 0.75);
+  /* Yükselti = cam: üst iç parlama çizgisi, ışık halkası, alt geri yansıma,
+     sıcak tonlu yumuşak gölge. Token adları korunur; clay panelleri
+     dokunulmadan cama geçer. Gölgeler animasyonsuzdur (§11). */
+  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.30), 0 0 0 0.5px rgba(90,60,30,0.10), 0 2px 6px rgba(90,60,30,0.05), 0 18px 40px -16px rgba(90,60,30,0.22);
+  --qc-clay-press: inset 0 1px 3px rgba(90,60,30,0.14), inset 0 0 0 1px rgba(255,255,255,0.32), 0 0 0 0.5px rgba(90,60,30,0.12);
+  --qc-clay-inset: inset 0 1px 2px rgba(90,60,30,0.09), inset 0 0 0 0.5px rgba(90,60,30,0.08), 0 1px 0 rgba(255,255,255,0.7);
+  --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.92), inset 0 0 0 1px rgba(255,255,255,0.40), 0 0 0 0.5px rgba(90,60,30,0.12), 0 1px 3px rgba(90,60,30,0.08), 0 6px 14px -8px rgba(90,60,30,0.22);
+  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 0.5px rgba(90,60,30,0.12), 0 22px 50px -14px rgba(90,60,30,0.30), 0 2px 6px rgba(90,60,30,0.08);
+  /* Belirgin (prominent) cam: bronz tonlu, beyaz etiket. Üst durak tam
+     --qc-accent-fill (4.70:1), alt durak daha koyu; kontrast her noktada ≥4.5. */
+  --qc-accent-glass: linear-gradient(180deg, #A9622B 0%, #93511D 100%);
+  --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.14), 0 1px 2px rgba(90,50,20,0.20), 0 8px 20px -8px rgba(169,98,43,0.60);
+  /* Cam kontrol (ikincil buton, segment, rozet). */
+  --qc-glass-control: rgba(255, 255, 255, 0.55);
   --qc-shell-bg: var(--qc-bg0);
 
   /* Malzemenin ışığı yakaladığı iç parlaklık. Açık temada beyaz, koyu temada
@@ -6732,13 +6769,16 @@ html.dark body.mg-edge-body {
 
 .dark,
 [data-theme="dark"] {
-  --qc-bg0: #0B0B0C;
-  --qc-surface: #1C1C1E;
-  --qc-surface2: #161618;
-  --qc-surface-hi: #2C2C2E;
+  --qc-bg0: #0A0A0B;
+  --qc-surface: rgba(46, 46, 52, 0.52);
+  --qc-surface2: rgba(255, 255, 255, 0.045);
+  --qc-surface-hi: rgba(78, 78, 86, 0.50);
+  --qc-surface-solid: #1C1C1E;
+  --qc-surface-opaque: #1A1A1D;
   --qc-ink1: #F5F5F7;
-  --qc-ink2: #A1A1A6;
-  --qc-ink3: #6E6E73;
+  /* Koyu camda en açık yüzey (KPI karosu) üzerinde ink2 ≥5.2:1, ink3 ≥4.5:1. */
+  --qc-ink2: #B8B8BD;
+  --qc-ink3: #A4A4A9;
   --qc-line: rgba(255, 255, 255, 0.10);
   --qc-accent: #C68A4E;
   --qc-accent2: #E0A860;
@@ -6756,14 +6796,20 @@ html.dark body.mg-edge-body {
   --qc-violet-deep: #B3A6E0;
   --qc-fill: rgba(118, 118, 128, 0.24);
   --qc-fill-2: rgba(118, 118, 128, 0.14);
-  --qc-mat: rgba(30, 30, 32, 0.72);
-  --qc-mat-edge: rgba(255, 255, 255, 0.10);
+  --qc-mat: rgba(34, 34, 38, 0.62);
+  --qc-mat-edge: rgba(255, 255, 255, 0.16);
   --qc-focus: rgba(198, 138, 78, 0.55);
-  --qc-clay: 0 0 0 0.5px rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.5), 0 10px 30px -14px rgba(0,0,0,0.7);
-  --qc-clay-press: 0 0 0 0.5px rgba(255,255,255,0.10);
-  --qc-clay-inset: inset 0 0 0 0.5px rgba(255,255,255,0.08);
-  --qc-clay-flat: 0 0 0 0.5px rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.4);
-  --qc-shadow-pop: 0 0 0 0.5px rgba(255,255,255,0.10), 0 20px 48px -14px rgba(0,0,0,0.75);
+  --qc-glass-edge: rgba(255, 255, 255, 0.13);
+  --qc-glass-sheen: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 72%, rgba(255,255,255,0.04) 100%);
+  --qc-glass-glow: rgba(255, 255, 255, 0.16);
+  --qc-clay: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.25), 0 0 0 0.5px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.30), 0 18px 44px -16px rgba(0,0,0,0.70);
+  --qc-clay-press: inset 0 1px 3px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.06), 0 0 0 0.5px rgba(0,0,0,0.5);
+  --qc-clay-inset: inset 0 1px 2px rgba(0,0,0,0.40), inset 0 0 0 0.5px rgba(255,255,255,0.06), 0 1px 0 rgba(255,255,255,0.05);
+  --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 0.5px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.35), 0 6px 14px -8px rgba(0,0,0,0.55);
+  --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 0.5px rgba(0,0,0,0.6), 0 24px 54px -14px rgba(0,0,0,0.80), 0 2px 6px rgba(0,0,0,0.35);
+  --qc-accent-glass: linear-gradient(180deg, #A9622B 0%, #8E4E1C 100%);
+  --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.4), 0 8px 22px -8px rgba(198,138,78,0.45);
+  --qc-glass-control: rgba(255, 255, 255, 0.08);
   --qc-shell-bg: var(--qc-app-bg);
 
   --qc-hi: rgba(212,170,110,0.10);
@@ -6842,7 +6888,7 @@ html.dark body.mg-edge-body {
 [role="alertdialog"][data-state] {
   border-radius: var(--qc-radius-lg) !important;
   border: 0.5px solid var(--qc-line) !important;
-  background: var(--qc-surface) !important;
+  background: var(--qc-surface-solid) !important;
   box-shadow: var(--qc-shadow-pop) !important;
   color: var(--qc-ink1);
 }
@@ -6850,8 +6896,8 @@ html.dark body.mg-edge-body {
    Popover da role="dialog" taşır; bu kural sonra geldiği için camı o alır. */
 [data-radix-popper-content-wrapper] > :not(.ap-tooltip) {
   border-radius: 14px !important;
-  border: 0.5px solid var(--qc-line) !important;
-  background: var(--qc-mat) !important;
+  border: 0.5px solid var(--qc-glass-edge) !important;
+  background: var(--qc-glass-sheen), var(--qc-mat) !important;
   -webkit-backdrop-filter: saturate(1.8) blur(24px);
   backdrop-filter: saturate(1.8) blur(24px);
   box-shadow: var(--qc-shadow-pop) !important;
@@ -6949,11 +6995,11 @@ button:is(.bg-secondary, .bg-muted) {
   outline-offset: 2px !important;
 }
 
-/* Kartlar / tablo yüzeyleri */
+/* Kartlar / tablo yüzeyleri: cam (bkz. .qc-glass). */
 .rounded-lg.border.bg-card,
 .bg-card {
-  background: var(--qc-surface) !important;
-  border-color: var(--qc-line) !important;
+  background: var(--qc-glass-sheen), var(--qc-surface) !important;
+  border-color: var(--qc-glass-edge) !important;
   box-shadow: var(--qc-clay);
   border-radius: var(--qc-radius);
 }
@@ -6994,11 +7040,11 @@ h3 { letter-spacing: -0.012em; }
 
 /* Yüzen krom için ortak cam malzemesi (dock, yapışkan başlık, araç çubuğu). */
 .qc-material {
-  background: var(--qc-mat);
+  background: var(--qc-glass-sheen), var(--qc-mat);
   -webkit-backdrop-filter: saturate(1.8) blur(24px);
   backdrop-filter: saturate(1.8) blur(24px);
-  border: 0.5px solid var(--qc-line);
-  box-shadow: var(--qc-clay), inset 0 0.5px 0 var(--qc-mat-edge);
+  border: 0.5px solid var(--qc-glass-edge);
+  box-shadow: var(--qc-shadow-pop);
 }
 
 /* Erişilebilirlik tercihleri — saydamlık azaltma ve yüksek kontrast. */
@@ -7041,14 +7087,29 @@ h3 { letter-spacing: -0.012em; }
    şeffaftır ki zemin tek katmandan boyansın (aksi halde panel altlarında
    beyaz/siyah geçiş şeridi oluşuyordu).
    ========================================================================== */
-:root { --qc-app-bg: var(--qc-bg0); --qc-surface-alt: #F0EFEC; --qc-glow-1: transparent; --qc-glow-2: transparent; }
+:root {
+  --qc-surface-alt: #F0EFEC; --qc-glow-1: transparent; --qc-glow-2: transparent;
+  /* Liquid Glass zemini: camın ardında görünecek yumuşak, durağan ışık
+     lekeleri (bronz, çelik mavisi, adaçayı). Hareket etmez (§14: tam ekran
+     hareketli zemin yok). Lekeler zaten bulanık olduğu için kartlar blur
+     almadan buzlu cam gibi görünür. */
+  --qc-app-bg:
+    radial-gradient(58% 52% at 4% 0%, rgba(214, 156, 100, 0.42) 0%, transparent 62%),
+    radial-gradient(52% 46% at 100% 6%, rgba(140, 166, 206, 0.38) 0%, transparent 64%),
+    radial-gradient(64% 56% at 86% 100%, rgba(200, 130, 74, 0.26) 0%, transparent 62%),
+    radial-gradient(56% 50% at 0% 96%, rgba(160, 188, 166, 0.32) 0%, transparent 62%),
+    var(--qc-bg0);
+}
 .dark, [data-theme="dark"] {
   --qc-surface-alt: #242426;
   --qc-glow-1: rgba(198, 138, 78, 0.10);
   --qc-glow-2: transparent;
-  /* Koyu zemin: siyah taban, sol üstte tek ve çok hafif bronz ışıma. */
+  /* Koyu zemin: siyah taban; camın içinden seçilen bronz ve gece mavisi ışıma. */
   --qc-app-bg:
-    radial-gradient(110% 70% at 0% 0%, rgba(198, 138, 78, 0.10) 0%, transparent 46%),
+    radial-gradient(56% 50% at 2% 0%, rgba(198, 138, 78, 0.22) 0%, transparent 62%),
+    radial-gradient(50% 44% at 100% 8%, rgba(84, 108, 156, 0.20) 0%, transparent 64%),
+    radial-gradient(62% 54% at 84% 100%, rgba(169, 98, 43, 0.16) 0%, transparent 62%),
+    radial-gradient(50% 44% at 0% 100%, rgba(80, 112, 96, 0.12) 0%, transparent 62%),
     var(--qc-bg0);
 }
 
@@ -7232,3 +7293,124 @@ body > main,
 /* Vurgulu ikon/aksiyon renkleri clay bronzuna çekilir */
 .cihaz-action-tile:hover, .cihaz-tool-item:hover { box-shadow: var(--qc-clay) !important; }
 .cihaz-action-tile:active, .cihaz-tool-item:active { box-shadow: var(--qc-clay-press) !important; }
+
+/* ==========================================================================
+   LIQUID GLASS — kartlar, KPI'lar ve kontroller
+   --------------------------------------------------------------------------
+   Apple'ın Liquid Glass ayrımı izlenir:
+   • Kırılma (lens bükülmesi + spekülar kenar) yalnızca içeriğin ÜSTÜNDE yüzen
+     katmanda: dock, takvim paneli, açılır menüler (LiquidGlassSurface /
+     backdrop-filter). Altından içerik geçmeyen bir kartta kırılacak bir şey
+     yoktur; orada SVG/backdrop maliyeti boşa gider (urun-kullanim-panel'deki
+     donma notu: çoklu backdrop kartı zayıf cihazları kilitledi).
+   • Kart ve kontrol camı CSS'tir: yarı saydam gövde, 135° parlama, ışığı
+     yakalayan 1px kenar, üst iç parlama ve sıcak gölge. Arkadaki zemin
+     (--qc-app-bg) zaten yumuşak ışık lekeleri olduğundan cam buzlu görünür.
+   • Işık basma anında, parmağın/imlecin altında doğar (GlassLight bileşeni
+     --lg-x/--lg-y yazar). Yalnızca opacity animasyonu (§11).
+   ========================================================================== */
+/* Bileşen katmanında: Tailwind yardımcı sınıfları (bg-*, absolute, shadow-*)
+   bunları ezebilsin; bileşeni özel renkle kullanan yerler bozulmasın. */
+@layer components {
+  .qc-glass {
+    background: var(--qc-glass-sheen), var(--qc-surface);
+    border: 0.5px solid var(--qc-glass-edge);
+    box-shadow: var(--qc-clay);
+  }
+
+  /* Cam kontrolün gövdesindeki statik parlama (üstten gelen ışık) ve basma
+     anında parmağın/imlecin altında yanan ışık. z-index:-1 + isolation →
+     ikisi de camın renginin üstünde, etiketin altında kalır; böylece hangi
+     renkte boyanırsa boyansın buton cam gibi görünür, metin kontrastı bozulmaz. */
+  .lg-press { position: relative; isolation: isolate; }
+  .lg-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 52%);
+  }
+  .dark .lg-sheen::before {
+    background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 52%);
+  }
+  .lg-press::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(110px circle at var(--lg-x, 50%) var(--lg-y, 0%), var(--qc-glass-glow), transparent 70%);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  /* Renkli (belirgin) camda ışık sıcak ve kısık: beyaz etiket okunur kalır. */
+  .lg-tinted::after {
+    background: radial-gradient(110px circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 226, 196, 0.32), transparent 70%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lg-press:not(:disabled):hover::after { opacity: 0.6; }
+  }
+  /* Geri bildirim basma anında (§1): geçiş süresi sıfır. */
+  .lg-press:not(:disabled):active::after { opacity: 1; transition-duration: 0ms; }
+  .lg-press:disabled::after { display: none; }
+}
+
+/* Yapışkan tablo hücreleri: altlarından satır kayar ve her satıra blur
+   verilemez (liste satırında backdrop-filter yasak). Camın zemindeki
+   ortalama tonuyla opak boyanır ki metinler üst üste binmesin. */
+:is(th, td, thead, tr):is(.sticky, [style*="position: sticky"]) {
+  background-color: var(--qc-surface-opaque) !important;
+}
+/* Yapışkan başlık/alt çubuklar (sayfa başına bir iki tane): cam krom gibi
+   bulanıklaştırır; altından geçen içerik okunmaz hale gelmez. */
+:is(.sticky, [style*="position: sticky"]):not(th):not(td):not(thead):not(tr):is([style*="--qc-surface"], [class*="-surface)"]) {
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+}
+
+/* Saydamlığı azalt: cam opak yüzeye, zemin düz renge döner. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not(.dark) {
+    --qc-surface: #FFFFFF; --qc-surface2: #F7F6F3; --qc-surface-hi: #FFFFFF;
+    --qc-glass-control: #FFFFFF; --qc-mat: #FFFFFF;
+    --qc-glass-sheen: linear-gradient(transparent, transparent);
+    --qc-app-bg: var(--qc-bg0);
+  }
+  .dark, [data-theme="dark"] {
+    --qc-surface: #1C1C1E; --qc-surface2: #232326; --qc-surface-hi: #2C2C2E;
+    --qc-glass-control: #2C2C2E; --qc-mat: #1C1C1E;
+    --qc-glass-sheen: linear-gradient(transparent, transparent);
+    --qc-app-bg: var(--qc-bg0);
+  }
+  :is(.sticky, [style*="position: sticky"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+/* Yüksek kontrast: opak yüzey + belirgin kenar. */
+@media (prefers-contrast: more) {
+  :root:not(.dark) {
+    --qc-surface: #FFFFFF; --qc-surface2: #F7F6F3; --qc-surface-hi: #FFFFFF;
+    --qc-glass-control: #FFFFFF;
+    --qc-glass-sheen: linear-gradient(transparent, transparent);
+    --qc-glass-edge: rgba(0, 0, 0, 0.4);
+    --qc-app-bg: var(--qc-bg0);
+  }
+  .dark, [data-theme="dark"] {
+    --qc-surface: #1C1C1E; --qc-surface2: #232326; --qc-surface-hi: #2C2C2E;
+    --qc-glass-control: #2C2C2E;
+    --qc-glass-sheen: linear-gradient(transparent, transparent);
+    --qc-glass-edge: rgba(255, 255, 255, 0.45);
+    --qc-app-bg: var(--qc-bg0);
+  }
+  .qc-glass, .qc-glass-control, .bg-card, .neu-card, .glass-card { border-width: 1px; border-style: solid; }
+}
+
+/* Kırılan cam (LiquidGlassSurface) için erişilebilirlik yolları:
+   saydamlık azaltıldığında ya da kontrast artırıldığında kırılma kapanır,
+   cam opak yüzeye döner. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lqg-refract { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lqg-tint { background: var(--qc-surface-solid) !important; }
+  .lqg-sheen { display: none; }
+}

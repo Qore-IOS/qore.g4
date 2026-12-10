@@ -2329,7 +2329,7 @@ export default function AnaPanel(props: AnaPanelProps) {
   return (
     <>
       {/* Full-bleed cream backdrop — paneli çevreleyen gri tema zeminini örter */}
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
     <div className="mk-shell px-3 py-4 sm:px-6 sm:py-5 space-y-4 min-h-screen" style={{ maxWidth: 1720, margin: '0 auto', position: 'relative', zIndex: 1 }}>
       <MkClayStyles />
       <ScanCommitProbe controller={scanPerformanceController} />
@@ -2426,7 +2426,7 @@ export default function AnaPanel(props: AnaPanelProps) {
       <div style={{ borderRadius: MK_C.radiusLg, background: `linear-gradient(180deg, ${MK_C.surface} 0%, ${MK_C.surface2} 100%)`, boxShadow: MK_C.clay, overflow: 'hidden', minHeight: 460, display: 'flex', flexDirection: 'column', animation: 'mkRise 500ms cubic-bezier(0.34,1.56,0.64,1) 130ms both' }}>
         {/* ── Selection mode sticky bar ── */}
         {isSelectionMode && (
-          <div className="sticky top-0 z-10 flex items-center gap-2 sm:gap-3 px-4 py-2.5 text-white" style={{ background: 'var(--qc-accent-fill)' }}>
+          <div className="sticky top-0 z-10 flex items-center gap-2 sm:gap-3 px-4 py-2.5 text-white" style={{ background: 'var(--qc-accent-glass)' }}>
             <span className="text-sm font-semibold">{selectedItemsCount} seçildi</span>
             <div className="flex-1" />
             <button
@@ -2633,7 +2633,7 @@ export default function AnaPanel(props: AnaPanelProps) {
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: 5, borderRadius: MK_C.radiusPill, background: MK_C.surface2, boxShadow: MK_C.clayInset }}>
                     <button onClick={() => handleAdetChange(group.key, String(Math.max(1, adet - 1)))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: `linear-gradient(180deg, ${MK_C.surfaceHi}, ${MK_C.surface2})`, boxShadow: MK_C.clayFlat, color: MK_C.ink2 }}><Minus className="h-3.5 w-3.5" /></button>
                     <input value={adet} onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); handleAdetChange(group.key, String(isNaN(v) ? 1 : v)); }} style={{ width: 40, textAlign: 'center', border: 'none', background: 'transparent', fontSize: 15, fontWeight: 800, color: MK_C.accent, fontFamily: 'inherit', outline: 'none' }} />
-                    <button onClick={() => handleAdetChange(group.key, String(adet + 1))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--qc-accent-fill)', boxShadow: `0 5px 11px -4px ${MK_C.accentGlow}`, color: '#fff' }}><Plus className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => handleAdetChange(group.key, String(adet + 1))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--qc-accent-glass)', boxShadow: `0 5px 11px -4px ${MK_C.accentGlow}`, color: '#fff' }}><Plus className="h-3.5 w-3.5" /></button>
                   </div>
                 );
                 const actions = (
@@ -2935,7 +2935,7 @@ export default function AnaPanel(props: AnaPanelProps) {
                           <Button
                             onClick={() => handleApproveCeomedToDepot(irs)}
                             disabled={ceomedApprovingId === irs.id || irs.autoTransfer?.status === 'done'}
-                            style={{ background: 'var(--qc-accent-fill)', color: '#fff' }}
+                            style={{ background: 'var(--qc-accent-glass)', color: '#fff' }}
                           >
                             {irs.autoTransfer?.status === 'done'
                               ? 'Otomatik aktarıldı'

@@ -37,8 +37,8 @@ const TabsTrigger = React.forwardRef<
       "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--qc-focus)]",
       "disabled:pointer-events-none disabled:opacity-50",
       "[@media(hover:hover)]:hover:text-[color:var(--qc-ink1)]",
-      "data-[state=active]:bg-[color:var(--qc-surface)] data-[state=active]:text-[color:var(--qc-ink1)] data-[state=active]:shadow-[0_0_0_0.5px_rgba(0,0,0,0.04),0_2px_6px_rgba(0,0,0,0.10)]",
-      "dark:data-[state=active]:bg-[#636366]",
+      // Selected segment is a glass lozenge on the recessed track.
+      "data-[state=active]:bg-[color:var(--qc-surface-hi)] data-[state=active]:bg-[image:var(--qc-glass-sheen)] data-[state=active]:text-[color:var(--qc-ink1)] data-[state=active]:shadow-[var(--qc-clay-flat)]",
       className
     )}
     {...props}

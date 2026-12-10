@@ -228,7 +228,8 @@ export const ML_CSS = `
     radial-gradient(120% 80% at 100% 100%, var(--qc-glow-2) 0%, transparent 55%),
     var(--bg-0);
 }
-body.mg-edge-body:has(.ml-root) { background: var(--qc-bg0) !important; }
+/* Gövde boyamaz: tek zemin (Liquid Glass ışık lekeleri) html üzerindedir. */
+body.mg-edge-body:has(.ml-root) { background: transparent !important; }
 .ml-root *, .ml-root *::before, .ml-root *::after { box-sizing: border-box; }
 .ml-root button:focus-visible, .ml-root input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ml-root ::-webkit-scrollbar { width: 9px; height: 9px; }

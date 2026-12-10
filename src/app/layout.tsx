@@ -25,8 +25,8 @@ export default function RootLayout({
       <head>
         <title>Qore</title>
         <meta name="description" content="Advanced Inventory Management" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F4F2" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0C" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F0EC" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0B" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"

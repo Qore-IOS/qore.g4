@@ -116,7 +116,7 @@ function MiniCalendar({ month, selected, taskDays, onSelectDay, onPrevMonth, onN
               style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'relative', aspectRatio: '1 / 1', minWidth: 0, minHeight: coarse ? 38 : 0, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: coarse ? 13 : 11.5, fontWeight: sel || today ? 800 : 600,
                 fontVariantNumeric: 'tabular-nums',
                 color: sel ? HOME_C.onBrown : inMonth ? HOME_C.ink1 : HOME_C.ink3,
-                background: sel ? 'var(--qc-accent-fill)' : 'transparent',
+                background: sel ? 'var(--qc-accent-glass)' : 'transparent',
                 boxShadow: sel ? `0 5px 11px -5px ${HOME_C.accentGlow}` : today ? `inset 0 0 0 1.5px ${HOME_C.accent}` : 'none',
                 opacity: inMonth ? 1 : 0.55 }}>
               {format(day, 'd')}
@@ -938,7 +938,7 @@ export default function DashboardV2({
 
           {/* Header */}
           <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 16, flexWrap: 'wrap', animation: `mkRise 520ms ${HOME_C.ease} both` }}>
-            <div style={{ width: isMobile ? 42 : 46, height: isMobile ? 42 : 46, borderRadius: 15, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-fill)', boxShadow: `inset 0 1px 1px ${HOME_C.hi}, 0 10px 20px -8px ${HOME_C.accentGlow}`, fontSize: isMobile ? 16 : 19, fontWeight: 800 }}>{initials}</div>
+            <div style={{ width: isMobile ? 42 : 46, height: isMobile ? 42 : 46, borderRadius: 15, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 1px ${HOME_C.hi}, 0 10px 20px -8px ${HOME_C.accentGlow}`, fontSize: isMobile ? 16 : 19, fontWeight: 800 }}>{initials}</div>
             <div style={{ minWidth: 0 }}>
               <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 23, fontWeight: 800, letterSpacing: '-0.02em', color: HOME_C.ink1 }}>{userName}</h1>
               <div style={{ fontSize: 13, fontWeight: 600, color: HOME_C.ink2 }}>Hoş geldin · genel bakış</div>

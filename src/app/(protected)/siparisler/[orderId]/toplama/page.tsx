@@ -1257,10 +1257,10 @@ export default function ToplamaPage() {
       @keyframes tplWaterRise { from { opacity: 0; } to { opacity: 1; } }
       @keyframes tplScanPop { 0% { opacity:0; transform:translateY(-6px) scale(0.96); } 100% { opacity:1; transform:none; } }
     `}</style>
-    {/* Full-bleed cream backdrop — PageShell kenar boşluklarındaki gri zeminin
-        görünmesini engeller, ekranı tek renk krem sarar. */}
-    <div aria-hidden style={{ position: 'fixed', inset: 0, background: T.surface2, zIndex: 0 }} />
-    <div style={{ position: 'relative', zIndex: 1, minHeight: '100dvh', background: T.surface2 }} className="px-3 py-4 sm:px-5 sm:py-6 pb-28 sm:pb-6">
+    {/* Full-bleed backdrop — PageShell kenar boşluklarını uygulamanın cam
+        duvar kâğıdıyla sarar; kartlar bu zeminin üstünde cam olarak okunur. */}
+    <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
+    <div style={{ position: 'relative', zIndex: 1, minHeight: '100dvh' }} className="px-3 py-4 sm:px-5 sm:py-6 pb-28 sm:pb-6">
 
       {/* ── Back ── */}
       <button

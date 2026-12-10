@@ -55,7 +55,7 @@ const ROW =
   'flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-left transition hover:bg-black/[0.04] dark:hover:bg-white/[0.06]';
 /** On-brand accent fill — the app primary identity (bronze). */
 // Marka vurgusu uygulamanın bronz dolgusudur (beyaz metinle 4.70:1).
-const BRAND = 'bg-[color:var(--qc-accent-fill)]';
+const BRAND = 'bg-[color:var(--qc-accent-fill)] bg-[image:var(--qc-accent-glass)] shadow-[var(--qc-accent-glass-shadow)]';
 
 /**
  * Henüz yayında olmayan alanları bulanıklaştırıp "Çok Yakında" rozetiyle
@@ -742,7 +742,7 @@ export function StartMenu() {
                 <div className="flex items-center gap-2.5">
                   <span
                     className="grid place-items-center h-9 w-9 rounded-full text-white font-extrabold text-[14px]"
-                    style={{ background: 'var(--qc-accent-fill)' }}
+                    style={{ background: 'var(--qc-accent-glass)' }}
                   >
                     {initials}
                   </span>

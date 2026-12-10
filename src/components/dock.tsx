@@ -28,6 +28,7 @@ import Image from 'next/image';
 import { useIconMappings, getIconSrc } from '@/hooks/useIconMappings';
 import { spring } from '@/lib/motion';
 import { recordDockVisit, selectDockKeys } from '@/lib/dock-usage';
+import { LiquidGlassSurface } from '@/components/ui/liquid-glass';
 
 /** Enter/Space on a focusable non-button element behaves like a click. */
 const activateOnKey = (handler: () => void) => (e: React.KeyboardEvent) => {
@@ -512,9 +513,9 @@ const DockLogo = () => {
           aria-label="Başlat · tüm paneller"
           aria-expanded={isOpen}
           className={cn(
-            'relative flex items-center justify-center h-11 w-11 cursor-pointer rounded-[14px] text-white',
-            'bg-[color:var(--qc-accent-fill)]',
-            'shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.14)]',
+            'lg-press lg-sheen lg-tinted relative flex items-center justify-center h-11 w-11 cursor-pointer rounded-[14px] text-white',
+            'bg-[color:var(--qc-accent-fill)] bg-[image:var(--qc-accent-glass)]',
+            'shadow-[var(--qc-accent-glass-shadow)]',
             isOpen && 'outline outline-[3px] outline-offset-2 outline-[color:var(--qc-focus)]'
           )}
         >
@@ -675,11 +676,15 @@ export function Dock({ items, currentView, className, setTheme, isVisible }: Doc
           className={cn(
             "relative flex h-[76px] items-end gap-1 px-3 py-2.5 rounded-[26px]",
             "transition-opacity duration-300 ease-in-out",
-            "qdock-flat-shell",
+            "qdock-flat-shell qdock-lqg",
             !isVisible && "opacity-0 pointer-events-none"
           )}
           style={{ zoom: fitScale } as React.CSSProperties}
         >
+          {/* Liquid Glass: dock içeriğin üstünde yüzer, kenarlarında altından
+              geçen sayfayı mercek gibi büker. Kabuğun kendisi backdrop-filter
+              almaz (yoksa kırılma katmanı sayfayı değil kabuğu örnekler). */}
+          <LiquidGlassSurface radius={26} strength={34} dispersion={0.08} blur={3} bezel={22} zoom={0.06} fallbackBlur={28} shine={false} />
           {/* Content wrapper for position reference */}
           <div ref={dockContentRef} className="relative flex items-end gap-1">
             <DockLogo />

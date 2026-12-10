@@ -4,13 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// Apple-style pill buttons. Colours come only from --qc-* / shadcn tokens, so
-// light and dark share one definition. Press feedback is instant on
-// pointer-down (global `scale` on :active in globals.css); hover tints are
-// gated to precise pointers; touch gets a 44px minimum hit area.
+// Liquid Glass pill buttons. Colours come only from --qc-* / shadcn tokens, so
+// light and dark share one definition.
+// - `lg-press` (globals.css, components layer): light blooms under the finger
+//   or cursor on pointer-down (GlassLight writes --lg-x/--lg-y); opacity only.
+// - `lg-sheen`: the static top light of the glass body, drawn under the label,
+//   so a consumer's own `bg-*` colour still reads as glass.
+// Press scale is instant on pointer-down (global :active rule); hover is gated
+// to precise pointers; touch gets a 44px minimum hit area.
 const buttonVariants = cva(
   [
-    "inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium",
+    "lg-press inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium",
     "text-[14px] leading-none tracking-[-0.01em] select-none",
     "transition-[background-color,color,opacity] duration-150",
     "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--qc-focus)]",
@@ -21,16 +25,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Prominent glass: bronze tint, white label (≥4.5:1 at every stop).
         default:
-          "bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.12)] [@media(hover:hover)]:hover:bg-[color-mix(in_srgb,var(--qc-accent-fill)_88%,#fff)]",
+          "lg-sheen lg-tinted bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)] shadow-[var(--qc-accent-glass-shadow)]",
         destructive:
-          "bg-destructive text-destructive-foreground [@media(hover:hover)]:hover:bg-destructive/90",
+          "lg-sheen lg-tinted bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_0_0_1px_rgba(255,255,255,0.12),0_1px_2px_rgba(120,20,10,0.25),0_8px_20px_-8px_rgba(201,55,44,0.55)]",
+        // Clear glass with a light-catching edge.
         outline:
-          "border-[0.5px] border-[color:var(--qc-line)] bg-[color:var(--qc-surface)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)] [@media(hover:hover)]:hover:bg-[color:var(--qc-surface2)]",
+          "lg-sheen border-[0.5px] border-[color:var(--qc-glass-edge)] bg-[color:var(--qc-glass-control)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)]",
         secondary:
-          "bg-[color:var(--qc-fill)] text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-fill-2)]",
+          "lg-sheen bg-[color:var(--qc-glass-control)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)]",
+        // No body at rest; the glass appears under the pointer.
         ghost:
-          "bg-transparent text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-fill-2)]",
+          "bg-transparent text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-glass-control)]",
         link: "rounded-md text-[color:var(--qc-accent-fill)] underline-offset-4 hover:underline dark:text-[color:var(--qc-accent)]",
       },
       size: {
