@@ -57,9 +57,9 @@ import type { DepoLotu } from '@/actions/stokActions';
 const PANEL_CLASS =
   'rounded-[26px] border border-emerald-950/10 bg-white/85 shadow-[0_24px_55px_-32px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-fuchsia-400/15 dark:bg-[#160e1e]/80 dark:shadow-[0_28px_65px_-34px_rgba(0,0,0,0.85)]';
 const FIELD_LABEL_CLASS =
-  'mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]';
+  'mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]';
 const CONTROL_CLASS =
-  'min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[#29473f] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]';
+  'min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]';
 const PRIMARY_BTN_CLASS =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-fuchsia-500 dark:hover:bg-fuchsia-600 dark:focus-visible:ring-fuchsia-300/30';
 
@@ -88,12 +88,12 @@ const DEGISIM_ESIGI = 8;
  */
 function DegisimChip({ value }: { value: number | null }) {
   if (value === null || !Number.isFinite(value)) {
-    return <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>;
+    return <span className="text-[color:var(--qc-ink3)]">—</span>;
   }
   const stable = Math.abs(value) < DEGISIM_ESIGI;
   const up = value > 0;
   const cls = stable
-    ? 'border-emerald-950/10 bg-white/70 text-[#587169] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]'
+    ? 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]'
     : up
       ? 'border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/15 dark:text-amber-200'
       : 'border-sky-200 bg-sky-100 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/15 dark:text-sky-200';
@@ -120,7 +120,7 @@ const ONERI_STILI: Record<OneriTipi, { chip: string; kisa: string }> = {
     kisa: 'SEVK ET',
   },
   yeterli: {
-    chip: 'border-emerald-950/10 bg-white/70 text-[#587169] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]',
+    chip: 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]',
     kisa: 'GEREK YOK',
   },
   'fazla-stok': {
@@ -732,7 +732,7 @@ export default function HastaneSevkiyatPanel() {
         <div>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[#587169] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[color:var(--qc-ink2)] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200"
             onClick={() => router.push(LOJISTIK_HOME_PATH)}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -742,10 +742,10 @@ export default function HastaneSevkiyatPanel() {
             <Truck className="h-5 w-5" aria-hidden="true" />
             <span className="text-xs font-extrabold uppercase tracking-[0.18em]">Lojistik çalışma alanı</span>
           </div>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[#0f2a24] dark:text-[#f4ecfa] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[color:var(--qc-ink1)] sm:text-4xl">
             Sevkiyatlar
           </h1>
-          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[#587169] dark:text-[#a994b5] sm:text-base">
+          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[color:var(--qc-ink2)] sm:text-base">
             Ana depoya bağlı laboratuvarların dönemsel ihtiyacını hesaplar ve depodaki stoğu
             aciliyet sırasına göre dağıtır.
           </p>
@@ -799,14 +799,14 @@ export default function HastaneSevkiyatPanel() {
           </div>
           <div>
             <label className={FIELD_LABEL_CLASS}>Ana Depo</label>
-            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/60 px-3 text-sm font-bold text-[#29473f] dark:border-fuchsia-300/20 dark:bg-white/[0.035] dark:text-[#d6bfe3]">
+            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/60 px-3 text-sm font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/[0.035] dark:text-[#d6bfe3]">
               {anaDepo ? (
                 <span className="flex min-w-0 items-center gap-1 truncate">
                   <Star className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                   <span className="truncate">{anaDepo.name}</span>
                 </span>
               ) : (
-                <span className="font-semibold text-[#587169] dark:text-[#a994b5]">Seçilmedi</span>
+                <span className="font-semibold text-[color:var(--qc-ink2)]">Seçilmedi</span>
               )}
             </div>
           </div>
@@ -823,8 +823,8 @@ export default function HastaneSevkiyatPanel() {
           </div>
         </div>
         {anaDepo && (
-          <p className="mt-3 text-xs font-semibold text-[#587169] dark:text-[#a994b5]">
-            Kapsam: <b className="text-[#29473f] dark:text-[#d6bfe3]">{anaDepo.name}</b> → {labIds.length} bağlı laboratuvar
+          <p className="mt-3 text-xs font-semibold text-[color:var(--qc-ink2)]">
+            Kapsam: <b className="text-[color:var(--qc-ink2)]">{anaDepo.name}</b> → {labIds.length} bağlı laboratuvar
           </p>
         )}
       </section>
@@ -832,14 +832,14 @@ export default function HastaneSevkiyatPanel() {
       {/* Sevk tablosu */}
       <section className={`${PANEL_CLASS} overflow-hidden`}>
         <div className="flex flex-col gap-3 border-b border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[color:var(--qc-ink1)]">
             <Truck className="h-5 w-5 text-emerald-600 dark:text-fuchsia-300" />
             Sevk Listesi
-            <span className="font-semibold text-[#587169] dark:text-[#a994b5]">— {periodKey}</span>
+            <span className="font-semibold text-[color:var(--qc-ink2)]">— {periodKey}</span>
           </h2>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-2">
-              <label htmlFor="kaynak" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">İhtiyaç Kaynağı</label>
+              <label htmlFor="kaynak" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">İhtiyaç Kaynağı</label>
               <Select value={demandBasis} onValueChange={(v) => setDemandBasis(v as DemandBasis)}>
                 <SelectTrigger id="kaynak" className={`w-40 ${CONTROL_CLASS}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -850,7 +850,7 @@ export default function HastaneSevkiyatPanel() {
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="yeterlilik" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">Yeterlilik Gün</label>
+              <label htmlFor="yeterlilik" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">Yeterlilik Gün</label>
               <Input
                 id="yeterlilik"
                 type="number"
@@ -864,40 +864,40 @@ export default function HastaneSevkiyatPanel() {
         </div>
 
         {depotsLoading ? (
-          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" /> Depolar yükleniyor…
           </div>
         ) : !anaDepo ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <Star className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Önce bir ana depo tanımlayın.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Önce bir ana depo tanımlayın.</p>
           </div>
         ) : labIds.length === 0 ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <Truck className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Ana depoya bağlı laboratuvar yok.</p>
-            <p className="mt-2 max-w-lg text-sm text-[#587169] dark:text-[#a994b5]">Depo Yönetimi&apos;nden bu depoya laboratuvar bağlayın.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Ana depoya bağlı laboratuvar yok.</p>
+            <p className="mt-2 max-w-lg text-sm text-[color:var(--qc-ink2)]">Depo Yönetimi&apos;nden bu depoya laboratuvar bağlayın.</p>
           </div>
         ) : !enabled ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <PackageSearch className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Dönemi seçip &quot;Sevkiyatı Hazırla&quot; deyin.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Dönemi seçip &quot;Sevkiyatı Hazırla&quot; deyin.</p>
           </div>
         ) : dataLoading ? (
-          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" /> Veriler hazırlanıyor…
           </div>
         ) : rows.length === 0 ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <PackageSearch className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Hesaplanacak satır yok</p>
-            <p className="mt-2 max-w-lg text-sm text-[#587169] dark:text-[#a994b5]">Bağlı laboratuvarlarda min/max tanımlı ürün bulunamadı.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Hesaplanacak satır yok</p>
+            <p className="mt-2 max-w-lg text-sm text-[color:var(--qc-ink2)]">Bağlı laboratuvarlarda min/max tanımlı ürün bulunamadı.</p>
           </div>
         ) : (
           <>
             <div className="max-h-[600px] overflow-auto">
               <table className="w-full min-w-[1560px] border-separate border-spacing-0 text-left">
-                <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
+                <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
                   <tr>
                     <th className="px-5 py-4">Laboratuvar</th>
                     <th className="px-4 py-4">Ürün</th>
@@ -905,17 +905,17 @@ export default function HastaneSevkiyatPanel() {
                     <th className="px-4 py-4 text-right">Cihaz Üstü</th>
                     <th className="px-4 py-4 text-right">
                       Tüketim
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">kümülatif test · {periodKey}</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">kümülatif test · {periodKey}</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Son 3 Ay Ort.
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">
                         {onceki3AyLabel || 'veri yok'}
                       </span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Değişim
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">3 ay ort.'ya göre</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">3 ay ort.'ya göre</span>
                     </th>
                     <th className="px-4 py-4 text-right" title="Kurumun tanımlı max adedi">Kurum Max</th>
                     <th className="px-4 py-4 text-right">Kapsama</th>
@@ -940,26 +940,26 @@ export default function HastaneSevkiyatPanel() {
                           onClick={() => setExpandedKey(isOpen ? null : row.key)}
                           title="Hesap detayını aç/kapat"
                         >
-                          <td className="border-t border-emerald-950/10 px-5 py-3.5 font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                          <td className="border-t border-emerald-950/10 px-5 py-3.5 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                             <span className="flex items-center gap-1.5">
                               <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-emerald-600 transition-transform dark:text-fuchsia-300 ${isOpen ? 'rotate-90' : ''}`} />
                               <span className="truncate">{row.labAdi}</span>
                             </span>
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 font-semibold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 font-semibold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                             {row.stokAdi}
-                            <span className="block font-mono text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">{row.stokKodu}</span>
+                            <span className="block font-mono text-[10px] font-bold text-[color:var(--qc-ink3)]">{row.stokKodu}</span>
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">{row.labStok}</td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
-                            {row.cihazUstuKutu > 0 ? row.cihazUstuKutu : <span className="text-[#70857e] dark:text-[#8e7c9a]">0</span>}
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">{row.labStok}</td>
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                            {row.cihazUstuKutu > 0 ? row.cihazUstuKutu : <span className="text-[color:var(--qc-ink3)]">0</span>}
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
-                            {row.testAdedi > 0 ? fmt(row.testAdedi, 0) : <span className="text-[#70857e] dark:text-[#8e7c9a]">0</span>}
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                            {row.testAdedi > 0 ? fmt(row.testAdedi, 0) : <span className="text-[color:var(--qc-ink3)]">0</span>}
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                             {row.onceki3AyOrt === null ? (
-                              <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                              <span className="text-[color:var(--qc-ink3)]">—</span>
                             ) : (
                               fmt(row.onceki3AyOrt, 0)
                             )}
@@ -973,7 +973,7 @@ export default function HastaneSevkiyatPanel() {
                                 className={
                                   row.oneri.maxKirpma > 0
                                     ? 'font-black text-amber-700 dark:text-amber-300'
-                                    : 'text-[#70857e] dark:text-[#8e7c9a]'
+                                    : 'text-[color:var(--qc-ink3)]'
                                 }
                                 title={
                                   row.oneri.maxKirpma > 0
@@ -984,27 +984,27 @@ export default function HastaneSevkiyatPanel() {
                                 {row.kurumMax}
                               </span>
                             ) : (
-                              <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                              <span className="text-[color:var(--qc-ink3)]">—</span>
                             )}
                           </td>
                           <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold dark:border-fuchsia-300/15">
                             {row.oneri.kapsamaGun === null ? (
-                              <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                              <span className="text-[color:var(--qc-ink3)]">—</span>
                             ) : (
-                              <span className={row.oneri.tip === 'acil-siparis' ? 'text-rose-700 dark:text-rose-300' : 'text-[#29473f] dark:text-[#d6bfe3]'}>
+                              <span className={row.oneri.tip === 'acil-siparis' ? 'text-rose-700 dark:text-rose-300' : 'text-[color:var(--qc-ink2)]'}>
                                 {fmt(row.oneri.kapsamaGun, 0)} gün
                               </span>
                             )}
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                             {row.oneri.oneriAdet}
                           </td>
-                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-semibold text-[#70857e] dark:border-fuchsia-300/15 dark:text-[#8e7c9a]">
+                          <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-semibold text-[color:var(--qc-ink3)] dark:border-fuchsia-300/15 dark:text-[#8e7c9a]">
                             {row.anaDepoStok}
                           </td>
                           <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums dark:border-fuchsia-300/15">
                             {row.sevkAdedi === 0 ? (
-                              <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                              <span className="text-[color:var(--qc-ink3)]">—</span>
                             ) : row.risk.riskliAdet > 0 ? (
                               <span
                                 className="font-black text-amber-700 dark:text-amber-300"
@@ -1014,7 +1014,7 @@ export default function HastaneSevkiyatPanel() {
                               </span>
                             ) : row.risk.degerlendirilemeyenAdet > 0 ? (
                               <span
-                                className="font-bold text-[#70857e] dark:text-[#8e7c9a]"
+                                className="font-bold text-[color:var(--qc-ink3)]"
                                 title="Miad bilgisi olmayan lotlar sevk ediliyor"
                               >
                                 ?
@@ -1051,11 +1051,11 @@ export default function HastaneSevkiyatPanel() {
                                   {row.sevkAdedi > 0 && (
                                     <span className="text-xl font-black tabular-nums text-emerald-600 dark:text-fuchsia-300">{row.sevkAdedi} kutu</span>
                                   )}
-                                  <span className="text-[11px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                  <span className="text-[11px] font-bold text-[color:var(--qc-ink3)]">
                                     güvenilirlik: {row.oneri.guvenilirlik === 'yuksek' ? 'yüksek' : row.oneri.guvenilirlik === 'orta' ? 'orta' : 'düşük'}
                                   </span>
                                 </div>
-                                <p className="mt-2 text-sm font-semibold leading-6 text-[#29473f] dark:text-[#d6bfe3]">
+                                <p className="mt-2 text-sm font-semibold leading-6 text-[color:var(--qc-ink2)]">
                                   {row.oneri.aciklama}
                                 </p>
                                 {row.karsilanamayan > 0 && (
@@ -1067,7 +1067,7 @@ export default function HastaneSevkiyatPanel() {
                                 )}
                                 {row.sevkLotlari.length > 0 && (
                                   <div className="mt-3 border-t border-emerald-950/10 pt-3 dark:border-fuchsia-300/15">
-                                    <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">
+                                    <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">
                                       Ayrılan lotlar (miadı yakından uzağa)
                                     </p>
                                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1080,7 +1080,7 @@ export default function HastaneSevkiyatPanel() {
                                             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                                               riskli > 0
                                                 ? 'border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/20 dark:text-amber-200'
-                                                : 'border-emerald-950/10 bg-white/70 text-[#29473f] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3]'
+                                                : 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3]'
                                             }`}
                                           >
                                             <span className="font-mono">{lot.lot}</span>
@@ -1110,13 +1110,13 @@ export default function HastaneSevkiyatPanel() {
                                         lot varsa onu sevk edin veya adedi düşürün.
                                       </p>
                                     ) : row.risk.degerlendirilemeyenAdet > 0 ? (
-                                      <p className="mt-2 text-xs font-semibold text-[#587169] dark:text-[#a994b5]">
+                                      <p className="mt-2 text-xs font-semibold text-[color:var(--qc-ink2)]">
                                         {row.risk.degerlendirilemeyenAdet} kutunun miadı okunamadığı için miad
                                         riski hesaplanamadı ve bu lotlar FEFO sıralamasında en sona alındı.
                                         Depodaki lot kaydını kontrol edin.
                                       </p>
                                     ) : (
-                                      <p className="mt-2 text-xs font-semibold text-[#587169] dark:text-[#a994b5]">
+                                      <p className="mt-2 text-xs font-semibold text-[color:var(--qc-ink2)]">
                                         Sevk edilen tüm lotlar miadı dolmadan tüketilebiliyor.
                                       </p>
                                     )}
@@ -1143,7 +1143,7 @@ export default function HastaneSevkiyatPanel() {
               </table>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-950/10 px-5 py-3 text-sm dark:border-fuchsia-300/15">
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-[#587169] dark:text-[#a994b5]">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-[color:var(--qc-ink2)]">
                 <span>{rows.length} satır</span>
                 {ONERI_OZET_SIRASI.map(tip => {
                   const adet = oneriOzeti[tip];
@@ -1160,7 +1160,7 @@ export default function HastaneSevkiyatPanel() {
                   </span>
                 )}
               </span>
-              <span className="font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">Toplam Sevk: {toplamSevk} kutu</span>
+              <span className="font-extrabold text-[color:var(--qc-ink1)]">Toplam Sevk: {toplamSevk} kutu</span>
             </div>
             {toplamKarsilanamayan > 0 && (
               <p className="flex items-start gap-1.5 border-t border-emerald-950/10 px-5 py-2.5 text-xs font-semibold text-rose-700 dark:border-fuchsia-300/15 dark:text-rose-300">
@@ -1182,7 +1182,7 @@ export default function HastaneSevkiyatPanel() {
               </p>
             )}
             {maxKirpilanSatir > 0 && (
-              <p className="flex items-start gap-1.5 border-t border-emerald-950/10 px-5 py-2.5 text-xs font-semibold text-[#587169] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
+              <p className="flex items-start gap-1.5 border-t border-emerald-950/10 px-5 py-2.5 text-xs font-semibold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
                   {maxKirpilanSatir} satırda hedef gün daha fazlasını isterdi; kurumların tanımlı max adedi

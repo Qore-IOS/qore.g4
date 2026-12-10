@@ -7410,6 +7410,20 @@ html:not(.dark) :is(.text-violet-500,.text-violet-600,.text-purple-500,.text-pur
 :is(.hover\:bg-amber-500:hover,.hover\:bg-amber-600:hover,.hover\:bg-amber-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #92400E !important; }
 :is(.bg-yellow-500,.bg-yellow-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #A16207 !important; }
 :is(.hover\:bg-yellow-500:hover,.hover\:bg-yellow-600:hover,.hover\:bg-yellow-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #854D0E !important; }
+/* Lojistik (.loj-shell) nötrleri: kendi yeşil/mor paletinde soluk metin
+   açık temada 2.6:1, koyu temada 2.3:1 ölçüldü (Siparişler › Tamamlanan).
+   İki temanın tanımını da (koyu: `.dark .loj-shell`) geçersiz kılar; vurgu ve
+   durum tonları modülde kalır. */
+.loj-shell,
+.dark .loj-shell {
+  --loj-surface: var(--qc-surface);
+  --loj-surface-2: var(--qc-surface2);
+  --loj-surface-3: var(--qc-fill);
+  --loj-stroke: var(--qc-line);
+  --loj-text: var(--qc-ink1);
+  --loj-text-soft: var(--qc-ink2);
+  --loj-muted: var(--qc-ink3);
+}
 /* Küçük hata/uyarı metni (FormMessage, tutar) — dolgu değil, mürekkep. */
 .text-destructive:not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
   color: var(--qc-danger-ink) !important;

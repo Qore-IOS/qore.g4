@@ -70,9 +70,9 @@ import {
 const PANEL_CLASS =
   'rounded-[26px] border border-emerald-950/10 bg-white/85 shadow-[0_24px_55px_-32px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-fuchsia-400/15 dark:bg-[#160e1e]/80 dark:shadow-[0_28px_65px_-34px_rgba(0,0,0,0.85)]';
 const FIELD_LABEL_CLASS =
-  'mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]';
+  'mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]';
 const CONTROL_CLASS =
-  'min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[#29473f] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]';
+  'min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]';
 const PRIMARY_BTN_CLASS =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-fuchsia-500 dark:hover:bg-fuchsia-600 dark:focus-visible:ring-fuchsia-300/30';
 
@@ -126,12 +126,12 @@ const DEGISIM_ESIGI = 5;
  */
 function DegisimChip({ value }: { value: number | null }) {
   if (value === null || !Number.isFinite(value)) {
-    return <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>;
+    return <span className="text-[color:var(--qc-ink3)]">—</span>;
   }
   const stable = Math.abs(value) < DEGISIM_ESIGI;
   const up = value > 0;
   const cls = stable
-    ? 'border-emerald-950/10 bg-white/70 text-[#587169] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]'
+    ? 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]'
     : up
       ? 'border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/15 dark:text-amber-200'
       : 'border-sky-200 bg-sky-100 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/15 dark:text-sky-200';
@@ -159,7 +159,7 @@ const ONERI_STILI: Record<OneriTipi, { chip: string; kisa: string }> = {
     kisa: 'SİPARİŞ VER',
   },
   yeterli: {
-    chip: 'border-emerald-950/10 bg-white/70 text-[#587169] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]',
+    chip: 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#a994b5]',
     kisa: 'GEREK YOK',
   },
   'fazla-stok': {
@@ -1208,7 +1208,7 @@ export default function TedarikciSiparisPanel() {
         <div>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[#587169] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200 dark:focus-visible:ring-fuchsia-300/30"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[color:var(--qc-ink2)] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200 dark:focus-visible:ring-fuchsia-300/30"
             onClick={() => router.push(LOJISTIK_HOME_PATH)}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -1218,10 +1218,10 @@ export default function TedarikciSiparisPanel() {
             <Building2 className="h-5 w-5" aria-hidden="true" />
             <span className="text-xs font-extrabold uppercase tracking-[0.18em]">Lojistik çalışma alanı</span>
           </div>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[#0f2a24] dark:text-[#f4ecfa] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[color:var(--qc-ink1)] sm:text-4xl">
             Tedarikçi Sipariş
           </h1>
-          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[#587169] dark:text-[#a994b5] sm:text-base">
+          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[color:var(--qc-ink2)] sm:text-base">
             Marka ve dönem seçin; min/max tanımlarından sipariş adetlerini hesaplayın ve markaya otomatik sipariş maili gönderin.
           </p>
         </div>
@@ -1270,7 +1270,7 @@ export default function TedarikciSiparisPanel() {
               </SelectContent>
             </Select>
             {selectedBrand && (
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-[#587169] dark:text-[#a994b5]">
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-[color:var(--qc-ink2)]">
                 {selectedBrand.mail ? (
                   <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {selectedBrand.mail}</span>
                 ) : (
@@ -1310,7 +1310,7 @@ export default function TedarikciSiparisPanel() {
           </div>
           <div>
             <label className={FIELD_LABEL_CLASS}>Ana Depo</label>
-            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/60 px-3 text-sm font-bold text-[#29473f] dark:border-fuchsia-300/20 dark:bg-white/[0.035] dark:text-[#d6bfe3]">
+            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/60 px-3 text-sm font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-white/[0.035] dark:text-[#d6bfe3]">
               {anaDepo ? (
                 <>
                   <span className="flex min-w-0 items-center gap-1 truncate"><Star className="h-3.5 w-3.5 shrink-0 text-amber-500" /><span className="truncate">{anaDepo.name}</span></span>
@@ -1319,14 +1319,14 @@ export default function TedarikciSiparisPanel() {
                   )}
                 </>
               ) : (
-                <span className="font-semibold text-[#587169] dark:text-[#a994b5]">Seçilmedi</span>
+                <span className="font-semibold text-[color:var(--qc-ink2)]">Seçilmedi</span>
               )}
             </div>
           </div>
         </div>
         {anaDepo && (
-          <p className="mt-3 text-xs font-semibold text-[#587169] dark:text-[#a994b5]">
-            Talep kapsamı: <b className="text-[#29473f] dark:text-[#d6bfe3]">{anaDepo.name}</b>
+          <p className="mt-3 text-xs font-semibold text-[color:var(--qc-ink2)]">
+            Talep kapsamı: <b className="text-[color:var(--qc-ink2)]">{anaDepo.name}</b>
             {relevantDepotIds.length > 1 && ` + ${relevantDepotIds.length - 1} yan depo`}
             {relevantLabIds.length > 0 && ` + ${relevantLabIds.length} bağlı laboratuvar`}
           </p>
@@ -1336,10 +1336,10 @@ export default function TedarikciSiparisPanel() {
       {/* Hesap tablosu */}
       <section className={`${PANEL_CLASS} mb-5 overflow-hidden`}>
         <div className="flex flex-col gap-3 border-b border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[color:var(--qc-ink1)]">
             <PackageSearch className="h-5 w-5 text-emerald-600 dark:text-fuchsia-300" />
             Hesaplanan Sipariş Listesi
-            {selectedBrand && <span className="font-semibold text-[#587169] dark:text-[#a994b5]">— {selectedBrand.name}</span>}
+            {selectedBrand && <span className="font-semibold text-[color:var(--qc-ink2)]">— {selectedBrand.name}</span>}
           </h2>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {anaDepo?.ceomedEnabled && (
@@ -1347,7 +1347,7 @@ export default function TedarikciSiparisPanel() {
                 type="button"
                 onClick={handleCikisGetir}
                 disabled={sevkiyatIsteniyor || cikisLoading}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/70 px-3 py-2 text-xs font-bold text-[#29473f] transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:opacity-60 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white/70 px-3 py-2 text-xs font-bold text-[color:var(--qc-ink2)] transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:opacity-60 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10"
                 title="Seçili dönem ve önceki 2 ayın Ceomed irsaliyelerinden depo çıkışını getirir. Verisi olmayan aylar için sorgu kuyruğa alınır."
               >
                 {sevkiyatIsteniyor ? (
@@ -1367,7 +1367,7 @@ export default function TedarikciSiparisPanel() {
               </button>
             )}
             <div className="flex items-center gap-2">
-              <label htmlFor="ihtiyac-kaynagi" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">İhtiyaç Kaynağı</label>
+              <label htmlFor="ihtiyac-kaynagi" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">İhtiyaç Kaynağı</label>
               <Select value={demandBasis} onValueChange={(v) => setDemandBasis(v as DemandBasis)}>
                 <SelectTrigger id="ihtiyac-kaynagi" className={`w-44 ${CONTROL_CLASS}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -1378,7 +1378,7 @@ export default function TedarikciSiparisPanel() {
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="yeterlilik" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">Yeterlilik Gün Sayısı</label>
+              <label htmlFor="yeterlilik" className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">Yeterlilik Gün Sayısı</label>
               <Input
                 id="yeterlilik"
                 type="number"
@@ -1393,83 +1393,83 @@ export default function TedarikciSiparisPanel() {
         </div>
 
         {depotsLoading ? (
-          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" /> Depolar yükleniyor…
           </div>
         ) : !anaDepo ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <Star className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Önce bir ana depo tanımlayın.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Önce bir ana depo tanımlayın.</p>
           </div>
         ) : !selectedBrand ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <PackageSearch className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Listeyi görmek için bir marka seçin.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Listeyi görmek için bir marka seçin.</p>
           </div>
         ) : dataLoading ? (
-          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" /> Veriler hazırlanıyor…
           </div>
         ) : rows.length === 0 ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-8 text-center">
             <PackageSearch className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">Ürün bulunamadı</p>
-            <p className="mt-2 max-w-lg text-sm text-[#587169] dark:text-[#a994b5]">Seçili markaya ait, ana depo/lab/yan depolarda min-max tanımlı ürün bulunamadı.</p>
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">Ürün bulunamadı</p>
+            <p className="mt-2 max-w-lg text-sm text-[color:var(--qc-ink2)]">Seçili markaya ait, ana depo/lab/yan depolarda min-max tanımlı ürün bulunamadı.</p>
           </div>
         ) : (
           <>
             <div className="max-h-[560px] overflow-auto">
               <table className="w-full min-w-[1850px] border-separate border-spacing-0 text-left">
-                <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
+                <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
                   <tr>
                     <th className="px-5 py-4">Stok Kodu</th>
                     <th className="px-4 py-4">Stok Adı</th>
                     <th className="px-4 py-4 text-right">Ana Depo Stok</th>
                     <th className="px-4 py-4 text-right">
                       Saha Stoğu
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">Dönem sayımı</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">Dönem sayımı</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Cihaz Üstü
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">kutu (test)</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">kutu (test)</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Toplam Varlık
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">+ yoldaki</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">+ yoldaki</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Tüketim
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">test / kutu · {periodKey}</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">test / kutu · {periodKey}</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Son 3 Ay Ort.
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">
                         {onceki3AyLabel || 'veri yok'}
                       </span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Değişim
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">3 ay ort.'ya göre</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">3 ay ort.'ya göre</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Aylık Çıkış Ort.
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">
                         {cikisDonemleri === null ? 'sorgulanmadı' : cikisDonemleri.olan.length > 0 ? cikisDonemleri.olan.join(', ') : 'irsaliye verisi yok'}
                       </span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Kapsama
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">elindekiyle kaç gün</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">elindekiyle kaç gün</span>
                     </th>
                     <th className="px-4 py-4 text-right">
                       Gerekli Adet
                       {Number(yeterlilikGun) > 0 && (
-                        <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">{yeterlilikGun} günlük</span>
+                        <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">{yeterlilikGun} günlük</span>
                       )}
                     </th>
                     <th className="px-5 py-4 text-right">
                       Öneri
-                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[#70857e] dark:text-[#8e7c9a]">ne yapmalı</span>
+                      <span className="block text-[10px] font-bold normal-case tracking-normal text-[color:var(--qc-ink3)]">ne yapmalı</span>
                     </th>
                   </tr>
                 </thead>
@@ -1483,7 +1483,7 @@ export default function TedarikciSiparisPanel() {
                       onClick={() => setExpandedCode(isOpen ? null : row.stokKodu)}
                       title="Hesap detayını aç/kapat"
                     >
-                      <td className="border-t border-emerald-950/10 px-5 py-3.5 font-mono text-xs font-semibold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-5 py-3.5 font-mono text-xs font-semibold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         <span className="flex items-center gap-1.5">
                           <ChevronRight
                             className={`h-3.5 w-3.5 shrink-0 text-emerald-600 transition-transform dark:text-fuchsia-300 ${isOpen ? 'rotate-90' : ''}`}
@@ -1492,7 +1492,7 @@ export default function TedarikciSiparisPanel() {
                           {row.stokKodu}
                         </span>
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 font-semibold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 font-semibold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         <span className="flex items-center gap-2">
                           <span>{row.stokAdi}</span>
                           {(row.sapma === 'tanim-yuksek' || row.sapma === 'tanim-dusuk') && (
@@ -1510,64 +1510,64 @@ export default function TedarikciSiparisPanel() {
                           )}
                         </span>
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">{row.anaDepoStok}</td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
-                        {row.sahaStok > 0 ? row.sahaStok : <span className="text-[#70857e] dark:text-[#8e7c9a]">0</span>}
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">{row.anaDepoStok}</td>
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                        {row.sahaStok > 0 ? row.sahaStok : <span className="text-[color:var(--qc-ink3)]">0</span>}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         {row.cihazUstuKutu > 0 || row.cihazUstuTest > 0 ? (
                           <>
                             {row.cihazUstuKutu}
-                            <span className="block text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                            <span className="block text-[10px] font-bold text-[color:var(--qc-ink3)]">
                               {fmt(row.cihazUstuTest, 0)} test
                             </span>
                           </>
                         ) : (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">0</span>
+                          <span className="text-[color:var(--qc-ink3)]">0</span>
                         )}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-black text-[#0f2a24] dark:border-fuchsia-300/15 dark:text-[#f4ecfa]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-black text-[color:var(--qc-ink1)] dark:border-fuchsia-300/15 dark:text-[#f4ecfa]">
                         {row.oneri.toplamVarlik}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         {kumulatifLoading ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">…</span>
+                          <span className="text-[color:var(--qc-ink3)]">…</span>
                         ) : row.testAdedi > 0 ? (
                           <>
                             {row.testAdedi}
-                            <span className="block text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                            <span className="block text-[10px] font-bold text-[color:var(--qc-ink3)]">
                               {row.aylikTuketimKutu} kutu
                             </span>
                           </>
                         ) : (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">0</span>
+                          <span className="text-[color:var(--qc-ink3)]">0</span>
                         )}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         {kumulatifLoading ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">…</span>
+                          <span className="text-[color:var(--qc-ink3)]">…</span>
                         ) : row.onceki3AyOrt === null ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                          <span className="text-[color:var(--qc-ink3)]">—</span>
                         ) : (
                           fmt(row.onceki3AyOrt, 0)
                         )}
                       </td>
                       <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right dark:border-fuchsia-300/15">
                         {kumulatifLoading ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">…</span>
+                          <span className="text-[color:var(--qc-ink3)]">…</span>
                         ) : (
                           <DegisimChip value={row.degisimYuzde} />
                         )}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         {cikisLoading ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">…</span>
+                          <span className="text-[color:var(--qc-ink3)]">…</span>
                         ) : row.aylikCikisOrt === null ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                          <span className="text-[color:var(--qc-ink3)]">—</span>
                         ) : (
                           <>
                             {fmt(row.aylikCikisOrt, 0)}
-                            <span className="block text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                            <span className="block text-[10px] font-bold text-[color:var(--qc-ink3)]">
                               {fmt(row.gunlukCikis)} /gün
                             </span>
                           </>
@@ -1575,21 +1575,21 @@ export default function TedarikciSiparisPanel() {
                       </td>
                       <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold dark:border-fuchsia-300/15">
                         {row.oneri.kapsamaGun === null ? (
-                          <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>
+                          <span className="text-[color:var(--qc-ink3)]">—</span>
                         ) : (
                           <span
                             className={
                               row.oneri.tip === 'acil-siparis'
                                 ? 'text-rose-700 dark:text-rose-300'
-                                : 'text-[#29473f] dark:text-[#d6bfe3]'
+                                : 'text-[color:var(--qc-ink2)]'
                             }
                           >
                             {fmt(row.oneri.kapsamaGun, 0)} gün
                           </span>
                         )}
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
-                        {Number(yeterlilikGun) > 0 ? row.gerekliAdet : <span className="text-[#70857e] dark:text-[#8e7c9a]">—</span>}
+                      <td className="border-t border-emerald-950/10 px-4 py-3.5 text-right tabular-nums font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                        {Number(yeterlilikGun) > 0 ? row.gerekliAdet : <span className="text-[color:var(--qc-ink3)]">—</span>}
                       </td>
                       <td className="border-t border-emerald-950/10 px-5 py-3.5 text-right dark:border-fuchsia-300/15">
                         <span className="flex flex-col items-end gap-1">
@@ -1607,7 +1607,7 @@ export default function TedarikciSiparisPanel() {
                             </span>
                           )}
                           {row.oneri.trendEtkisi !== 0 && row.oneri.oneriAdet > 0 && (
-                            <span className="text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                            <span className="text-[10px] font-bold text-[color:var(--qc-ink3)]">
                               trend {row.oneri.trendEtkisi > 0 ? '+' : ''}{row.oneri.trendEtkisi}
                             </span>
                           )}
@@ -1628,11 +1628,11 @@ export default function TedarikciSiparisPanel() {
                                   {row.oneri.oneriAdet} kutu
                                 </span>
                               )}
-                              <span className="text-[11px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                              <span className="text-[11px] font-bold text-[color:var(--qc-ink3)]">
                                 güvenilirlik: {row.oneri.guvenilirlik === 'yuksek' ? 'yüksek' : row.oneri.guvenilirlik === 'orta' ? 'orta' : 'düşük'}
                               </span>
                             </div>
-                            <p className="mt-2 text-sm font-semibold leading-6 text-[#29473f] dark:text-[#d6bfe3]">
+                            <p className="mt-2 text-sm font-semibold leading-6 text-[color:var(--qc-ink2)]">
                               {row.oneri.aciklama}
                             </p>
                             {row.oneri.uyarilar.length > 0 && (
@@ -1646,7 +1646,7 @@ export default function TedarikciSiparisPanel() {
                               </ul>
                             )}
                             {row.trend.veriAyiSayisi > 0 && (
-                              <p className="mt-2 text-[11px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                              <p className="mt-2 text-[11px] font-bold text-[color:var(--qc-ink3)]">
                                 6 aylık tüketim (kutu):{' '}
                                 {row.trend.aylar
                                   .map(a => `${a.donem.slice(0, 2)}: ${a.kutu === null ? '—' : fmt(a.kutu, 0)}`)
@@ -1657,16 +1657,16 @@ export default function TedarikciSiparisPanel() {
                           <div className="grid gap-5 lg:grid-cols-2">
                             {/* Günlük ihtiyacın kurum kırılımı */}
                             <div>
-                              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">
+                              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">
                                 Günlük Saha İhtiyacı — Kurum Kırılımı
                               </p>
                               {row.katkilar.length === 0 ? (
-                                <p className="text-sm font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                                <p className="text-sm font-semibold text-[color:var(--qc-ink3)]">
                                   Yan depo / laboratuvarlarda min-max tanımı yok.
                                 </p>
                               ) : (
                                 <table className="w-full text-xs">
-                                  <thead className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-[#70857e] dark:text-[#8e7c9a]">
+                                  <thead className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-[color:var(--qc-ink3)]">
                                     <tr>
                                       <th className="py-1 text-left">Kurum</th>
                                       <th className="py-1 text-right">Max</th>
@@ -1674,12 +1674,12 @@ export default function TedarikciSiparisPanel() {
                                       <th className="py-1 text-right">Günlük</th>
                                     </tr>
                                   </thead>
-                                  <tbody className="font-semibold text-[#29473f] dark:text-[#d6bfe3]">
+                                  <tbody className="font-semibold text-[color:var(--qc-ink2)]">
                                     {row.katkilar.map(k => (
                                       <tr key={k.locationId}>
                                         <td className="py-1 pr-2">
                                           {k.locationName}
-                                          <span className="ml-1 text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                          <span className="ml-1 text-[10px] font-bold text-[color:var(--qc-ink3)]">
                                             {k.isDepot ? '(yan depo)' : '(lab)'}
                                           </span>
                                         </td>
@@ -1705,8 +1705,8 @@ export default function TedarikciSiparisPanel() {
                             </div>
 
                             {/* Sipariş hesabı */}
-                            <div className="text-xs font-semibold text-[#29473f] dark:text-[#d6bfe3]">
-                              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">
+                            <div className="text-xs font-semibold text-[color:var(--qc-ink2)]">
+                              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">
                                 Sipariş Hesabı
                               </p>
                               <dl className="space-y-1">
@@ -1717,7 +1717,7 @@ export default function TedarikciSiparisPanel() {
                                 <div className="flex justify-between gap-3">
                                   <dt>
                                     Gerçek tüketim kaynaklı günlük
-                                    <span className="ml-1 text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                    <span className="ml-1 text-[10px] font-bold text-[color:var(--qc-ink3)]">
                                       ({fmt(row.testAdedi, 0)} test ÷ {daysInPeriod} gün)
                                     </span>
                                   </dt>
@@ -1728,7 +1728,7 @@ export default function TedarikciSiparisPanel() {
                                     <dt>
                                       Depo çıkışı (irsaliye)
                                       {(cikisDonemleri?.olan.length ?? 0) > 0 && (
-                                        <span className="ml-1 text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                        <span className="ml-1 text-[10px] font-bold text-[color:var(--qc-ink3)]">
                                           ({cikisDonemleri?.olan.join(', ')} ort.)
                                         </span>
                                       )}
@@ -1743,7 +1743,7 @@ export default function TedarikciSiparisPanel() {
                                     <dt>
                                       Son 3 ay ortalaması
                                       {onceki3AyLabel && (
-                                        <span className="ml-1 text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                        <span className="ml-1 text-[10px] font-bold text-[color:var(--qc-ink3)]">
                                           ({onceki3AyLabel})
                                         </span>
                                       )}
@@ -1773,7 +1773,7 @@ export default function TedarikciSiparisPanel() {
                                 <div className="flex justify-between gap-3">
                                   <dt>
                                     − Cihaz üstü
-                                    <span className="ml-1 text-[10px] font-bold text-[#70857e] dark:text-[#8e7c9a]">
+                                    <span className="ml-1 text-[10px] font-bold text-[color:var(--qc-ink3)]">
                                       ({fmt(row.cihazUstuTest, 0)} test)
                                     </span>
                                   </dt>
@@ -1789,7 +1789,7 @@ export default function TedarikciSiparisPanel() {
                                 </div>
                               </dl>
                               {row.sapma === 'tuketim-yok' && (
-                                <p className="mt-2 text-[11px] font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                                <p className="mt-2 text-[11px] font-semibold text-[color:var(--qc-ink3)]">
                                   Bu dönem için tüketim verisi yok; hesap Min/Max tanımına dayanıyor.
                                 </p>
                               )}
@@ -1810,7 +1810,7 @@ export default function TedarikciSiparisPanel() {
               </table>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-950/10 px-5 py-3 text-sm dark:border-fuchsia-300/15">
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-[#587169] dark:text-[#a994b5]">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-[color:var(--qc-ink2)]">
                 <span>{rows.length} ürün</span>
                 {ONERI_OZET_SIRASI.map(tip => {
                   const adet = oneriOzeti[tip];
@@ -1833,7 +1833,7 @@ export default function TedarikciSiparisPanel() {
                   </>
                 )}
               </span>
-              <span className="font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">Toplam Sipariş Adedi: {totalSiparisAdedi}</span>
+              <span className="font-extrabold text-[color:var(--qc-ink1)]">Toplam Sipariş Adedi: {totalSiparisAdedi}</span>
             </div>
             {sapmaliRows.length > 0 && (
               <p className="flex items-start gap-1.5 border-t border-emerald-950/10 px-5 py-2.5 text-xs font-semibold text-amber-700 dark:border-fuchsia-300/15 dark:text-amber-300">
@@ -1855,17 +1855,17 @@ export default function TedarikciSiparisPanel() {
       {/* Açık tedarikçi siparişler */}
       <section className={`${PANEL_CLASS} mb-5 overflow-hidden`}>
         <div className="border-b border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15">
-          <h2 className="text-lg font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">Açık Tedarikçi Siparişler</h2>
-          <p className="mt-1 text-sm font-medium text-[#587169] dark:text-[#a994b5]">Bekleyen siparişler. Teslim alındığında &quot;Tamamlandı&quot; ile kapatın.</p>
+          <h2 className="text-lg font-extrabold text-[color:var(--qc-ink1)]">Açık Tedarikçi Siparişler</h2>
+          <p className="mt-1 text-sm font-medium text-[color:var(--qc-ink2)]">Bekleyen siparişler. Teslim alındığında &quot;Tamamlandı&quot; ile kapatın.</p>
         </div>
         {ordersLoading ? (
-          <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" /> Siparişler yükleniyor…
           </div>
         ) : openOrders.length === 0 ? (
           <div className="flex min-h-[140px] flex-col items-center justify-center p-8 text-center">
             <CheckCircle2 className="h-8 w-8 text-emerald-500/65 dark:text-fuchsia-300/65" />
-            <p className="mt-3 font-bold text-[#29473f] dark:text-[#d6bfe3]">Bekleyen sipariş yok.</p>
+            <p className="mt-3 font-bold text-[color:var(--qc-ink2)]">Bekleyen sipariş yok.</p>
           </div>
         ) : (
           <div className="divide-y divide-emerald-950/10 dark:divide-fuchsia-300/15">
@@ -1873,9 +1873,9 @@ export default function TedarikciSiparisPanel() {
               <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-extrabold text-[#29473f] dark:text-[#d6bfe3]">{order.markaAdi}</span>
+                    <span className="font-extrabold text-[color:var(--qc-ink2)]">{order.markaAdi}</span>
                     <span className="rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/15 dark:text-amber-200">Bekliyor</span>
-                    <span className="text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">{order.donem}</span>
+                    <span className="text-xs font-semibold text-[color:var(--qc-ink3)]">{order.donem}</span>
                     {order.mailStatus === 'sent' && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"><Mail className="h-3 w-3" />mail gönderildi</span>
                     )}
@@ -1886,7 +1886,7 @@ export default function TedarikciSiparisPanel() {
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400"><MailWarning className="h-3 w-3" />mail adresi yok</span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                  <p className="mt-1 text-xs font-semibold text-[color:var(--qc-ink3)]">
                     {order.toplamKalem} kalem · {order.toplamAdet} adet · {order.anaDepoAdi}
                     {toDate(order.createdAt) && ` · ${toDate(order.createdAt)!.toLocaleString('tr-TR')}`}
                   </p>
@@ -1920,13 +1920,13 @@ export default function TedarikciSiparisPanel() {
       {completedOrders.length > 0 && (
         <section className={`${PANEL_CLASS} overflow-hidden`}>
           <div className="border-b border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15">
-            <h2 className="text-lg font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">Tamamlanan Siparişler</h2>
+            <h2 className="text-lg font-extrabold text-[color:var(--qc-ink1)]">Tamamlanan Siparişler</h2>
           </div>
           <div className="divide-y divide-emerald-950/10 dark:divide-fuchsia-300/15">
             {completedOrders.slice(0, 30).map(order => (
               <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-[#29473f] dark:text-[#d6bfe3]">{order.markaAdi}</span>
+                  <span className="font-bold text-[color:var(--qc-ink2)]">{order.markaAdi}</span>
                   <span className="rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/15 dark:text-emerald-200">Tamamlandı</span>
                   {order.autoCompleted && (
                     <span
@@ -1936,9 +1936,9 @@ export default function TedarikciSiparisPanel() {
                       Otomatik
                     </span>
                   )}
-                  <span className="text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">{order.donem}</span>
+                  <span className="text-xs font-semibold text-[color:var(--qc-ink3)]">{order.donem}</span>
                 </div>
-                <span className="text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                <span className="text-xs font-semibold text-[color:var(--qc-ink3)]">
                   {order.toplamKalem} kalem · {order.toplamAdet} adet
                   {toDate(order.completedAt) && ` · ${toDate(order.completedAt)!.toLocaleDateString('tr-TR')}`}
                 </span>
