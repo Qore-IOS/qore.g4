@@ -435,7 +435,7 @@ export const ProductFormatModal: FC<ProductFormatModalProps> = ({
                       key={lg}
                       className={cn(
                         'flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm transition-colors',
-                        selected ? 'bg-[var(--device-accent-weak)] text-[var(--device-accent)] font-semibold' : 'hover:bg-[var(--dashboard-surface)]'
+                        selected ? 'bg-[var(--device-accent-weak)] text-[color:var(--device-accent-ink)] font-semibold' : 'hover:bg-[var(--dashboard-surface)]'
                       )}
                     >
                       <input
@@ -639,7 +639,7 @@ export const ProductFormatModal: FC<ProductFormatModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-bold text-[var(--dashboard-text)] flex items-center gap-2">
-                      <GitBranch className="h-4 w-4 text-[var(--device-accent)]" />
+                      <GitBranch className="h-4 w-4 text-[color:var(--device-accent-ink)]" />
                       Versiyon Değişikliği
                     </h3>
                     <p className="text-[10px] text-[var(--dashboard-muted)] mt-0.5">Bu işlem yeni bir versiyon oluşturur</p>
@@ -665,7 +665,7 @@ export const ProductFormatModal: FC<ProductFormatModalProps> = ({
                 </div>
 
                 <div className="flex items-center justify-center">
-                  <ArrowRight className="h-5 w-5 text-[var(--device-accent)]" />
+                  <ArrowRight className="h-5 w-5 text-[color:var(--device-accent-ink)]" />
                 </div>
 
                 {/* New version fields */}

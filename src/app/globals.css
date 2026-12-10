@@ -74,7 +74,10 @@
     --device-border: var(--qc-line);
     --device-text: var(--qc-ink1);
     --device-muted: var(--qc-ink2);
-    --device-accent: #F59E0B;
+    /* Dolgu (beyaz etiket ≥5:1) ve metin mürekkebi ayrı: #F59E0B beyaz
+       etiketle 2.2:1, açık camda metin olarak 2:1 kalıyordu. */
+    --device-accent: #B45309;
+    --device-accent-ink: var(--qc-warn-ink);
     --device-accent-weak: rgba(245, 158, 11, 0.18);
     --device-success: #16A34A;
     --device-danger: #B91C1C;
@@ -138,7 +141,10 @@
     --device-border: var(--qc-line);
     --device-text: var(--qc-ink1);
     --device-muted: var(--qc-ink2);
-    --device-accent: #F59E0B;
+    /* Dolgu (beyaz etiket ≥5:1) ve metin mürekkebi ayrı: #F59E0B beyaz
+       etiketle 2.2:1, açık camda metin olarak 2:1 kalıyordu. */
+    --device-accent: #B45309;
+    --device-accent-ink: var(--qc-warn-ink);
     --device-accent-weak: rgba(245, 158, 11, 0.18);
     --device-success: #22C55E;
     --device-danger: #EF4444;
@@ -2490,9 +2496,10 @@
     .neu-btn-universal:hover { background: var(--qc-fill-2); }
   }
   .neu-btn-universal[data-state="on"] { background: var(--qc-surface); box-shadow: var(--qc-clay-flat); }
-  .neu-text-primary { color: var(--qc-accent-fill); font-weight: 600; }
-  .dark .neu-text-primary { color: var(--qc-accent); }
-  .neu-text-destructive { color: var(--qc-danger); font-weight: 600; }
+  /* Metin her iki temada mürekkep tokenini kullanır; dolgu tonları cam üstünde
+     metin olarak 4.5:1'in altında kalıyordu. */
+  .neu-text-primary { color: var(--qc-accent); font-weight: 600; }
+  .neu-text-destructive { color: var(--qc-danger-ink); font-weight: 600; }
   .neu-btn-universal:focus-visible {
     outline: 3px solid var(--qc-focus);
     outline-offset: 2px;

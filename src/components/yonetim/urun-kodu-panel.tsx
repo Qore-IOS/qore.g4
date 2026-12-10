@@ -279,7 +279,7 @@ const ProductCard: React.FC<{
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <span className="font-mono text-xs text-[var(--dashboard-muted)]">{product.stokKodu}</span>
             {product.marka && (
-              <span className="px-2 py-0.5 rounded-full bg-[var(--device-accent-weak)] text-[var(--device-accent)] text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-[var(--device-accent-weak)] text-[color:var(--device-accent-ink)] text-[10px] font-bold">
                 {product.marka}
               </span>
             )}
@@ -824,7 +824,7 @@ export default function UrunKoduPanel() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-[var(--dashboard-text)] flex items-center gap-2">
-              <Barcode className="h-6 w-6 text-[var(--device-accent)]" />
+              <Barcode className="h-6 w-6 text-[color:var(--device-accent-ink)]" />
               Ürün Kodu Yönetimi
             </h1>
             <p className="text-xs sm:text-sm text-[var(--dashboard-muted)] mt-0.5">
@@ -958,7 +958,7 @@ export default function UrunKoduPanel() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs text-[var(--dashboard-muted)]">Aktif:</span>
                 {activeFilters.map(f => (
-                  <span key={`${f.group}-${f.value}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--device-accent-weak)] text-[var(--device-accent)] text-xs font-semibold">
+                  <span key={`${f.group}-${f.value}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--device-accent-weak)] text-[color:var(--device-accent-ink)] text-xs font-semibold">
                     {f.value}
                     <button onClick={() => setActiveFilters(prev => prev.filter(pf => !(pf.group === f.group && pf.value === f.value)))}>
                       <X className="h-3 w-3" />
@@ -972,7 +972,7 @@ export default function UrunKoduPanel() {
             {/* Bulk Actions Bar */}
             {selectedProductIds.size > 0 && (
               <div className="flex items-center gap-2 flex-wrap p-2.5 rounded-xl bg-[var(--device-accent-weak)] border border-[var(--device-accent)]/20">
-                <span className="text-xs font-semibold text-[var(--device-accent)]">{selectedProductIds.size} ürün seçili</span>
+                <span className="text-xs font-semibold text-[color:var(--device-accent-ink)]">{selectedProductIds.size} ürün seçili</span>
                 <div className="flex-1" />
                 <div className="flex items-center gap-2">
                   <Select value={bulkTrackingMode} onValueChange={(v) => setBulkTrackingMode(v as TrackingMode)}>
@@ -1030,7 +1030,7 @@ export default function UrunKoduPanel() {
           {/* ── Table (Desktop) ── */}
           {isLoading ? (
             <div className="cihaz-card flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-[var(--device-accent)]" />
+              <Loader2 className="h-6 w-6 animate-spin text-[color:var(--device-accent-ink)]" />
               <span className="ml-2 text-sm text-[var(--dashboard-muted)]">Yükleniyor...</span>
             </div>
           ) : filteredProductCodes.length === 0 ? (
@@ -1162,7 +1162,7 @@ export default function UrunKoduPanel() {
           <div className="cihaz-card-strong p-4 sm:p-5 space-y-4">
             <div>
               <h2 className="text-base font-bold text-[var(--dashboard-text)] flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-[var(--device-accent)]" />
+                <Calendar className="h-5 w-5 text-[color:var(--device-accent-ink)]" />
                 Maliyet Checkpoint Kaydet
               </h2>
               <p className="text-xs text-[var(--dashboard-muted)] mt-1">
@@ -1173,7 +1173,7 @@ export default function UrunKoduPanel() {
             {/* Info banner */}
             <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--dashboard-surface-2)] shadow-[var(--dashboard-pressed)]">
               <div className="w-10 h-10 rounded-xl bg-[var(--device-accent-weak)] flex items-center justify-center flex-shrink-0">
-                <Save className="h-5 w-5 text-[var(--device-accent)]" />
+                <Save className="h-5 w-5 text-[color:var(--device-accent-ink)]" />
               </div>
               <div className="text-xs text-[var(--dashboard-text)]">
                 <p className="font-semibold">{productCodes.filter(p => p.cost && p.cost > 0).length} ürünün maliyeti tanımlı</p>

@@ -508,7 +508,7 @@ export default function HakEdisPage() {
             <Badge variant="outline" className="px-4 py-2 text-base">
               {testDefs.length} test tanımı
             </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-base bg-amber-50 text-amber-700">
+            <Badge variant="outline" className="px-4 py-2 text-base bg-amber-50 text-amber-700 dark:bg-[color:color-mix(in_srgb,var(--qc-amber)_14%,var(--qc-surface-solid))] dark:text-[color:var(--qc-warn-ink)]">
               Toplam Hak Ediş: ₺{totalHakEdis.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
             </Badge>
             {exchangeRates && (
