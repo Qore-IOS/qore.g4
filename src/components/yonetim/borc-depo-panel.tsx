@@ -102,7 +102,7 @@ export default function BorcDepoPanel() {
             onClick={() => openModal()}
             size="sm"
             disabled={isLoading}
-            style={{ background: 'var(--mg-accent)', color: '#0a0a0c', border: 'none', fontWeight: 700 }}
+            style={{ fontWeight: 700 }}
           >
             <PlusCircle className="mr-2 h-4 w-4" />
             Yeni Borç Depo

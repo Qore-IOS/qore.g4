@@ -150,7 +150,7 @@ export default function FirmaPanel() {
         description="Sisteme bağlı firmaları yönetin. Sadece Süper Admin firma oluşturabilir."
         backHref="/yonetim/tanimlar"
         rightAction={
-          <Button onClick={() => openModal()} size="sm" disabled={isLoading} style={{ background: 'var(--mg-accent)', color: '#0a0a0c', border: 'none', fontWeight: 700 }}>
+          <Button onClick={() => openModal()} size="sm" disabled={isLoading} style={{ fontWeight: 700 }}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Yeni Firma
           </Button>

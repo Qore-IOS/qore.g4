@@ -2114,6 +2114,9 @@
   background: var(--dashboard-surface-2);
   border-color: var(--dashboard-stroke);
   box-shadow: var(--dashboard-raised-soft);
+  /* Açık yüzeyde varsayılan butonun beyaz etiketi kaybolur; koyu temadaki gibi
+     metin rengini yüzeyle eşle. */
+  color: var(--dashboard-text);
 }
 
 :root:not(.dark) .dashboard-neu-button:hover {
@@ -2158,10 +2161,11 @@
 }
 
 :root:not(.dark) .dashboard-kpi-mini {
-  background: var(--dashboard-surface-2);
+  /* Kart malzemesiyle aynı kalınlık: surface-2 alt metni zemine karıştırıyordu. */
+  background: var(--dashboard-surface);
   border: 1px solid var(--dashboard-stroke);
   box-shadow: var(--dashboard-raised-soft);
-  transition: transform .14s ease, box-shadow .14s ease;
+  transition: transform .14s ease;
 }
 
 :root:not(.dark) .dashboard-kpi-mini:hover {
@@ -2274,7 +2278,7 @@
 }
 
 .dark .dashboard-kpi-mini {
-  background: var(--dashboard-surface-2);
+  background: var(--dashboard-surface);
   border: 1px solid var(--dashboard-stroke);
   box-shadow: var(--dashboard-raised-soft);
 }
@@ -6825,7 +6829,7 @@ html.dark body.mg-edge-body {
   --qc-amber: #E0A860;
   --qc-amber-soft: rgba(224, 168, 96, 0.20);
   --qc-danger: #FF8178;
-  --qc-danger-ink: #FFA39B;
+  --qc-danger-ink: #FFB1AA;
   --qc-warn-ink: #F2C27A;
   --qc-success-ink: #8FD8A8;
   --qc-info-ink: #9EC5F5;

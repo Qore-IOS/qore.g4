@@ -336,7 +336,7 @@ export default function KullaniciPanel() {
                     <ShieldAlert className="mr-2 h-4 w-4" />Süper Admin Ol
                   </Button>
                 )}
-                <Button onClick={() => openModal()} size="sm" disabled={isLoading} className="dashboard-neu-button">
+                <Button onClick={() => openModal()} size="sm" disabled={isLoading}>
                   <PlusCircle className="mr-2 h-4 w-4" />Yeni Kullanıcı
                 </Button>
               </div>
