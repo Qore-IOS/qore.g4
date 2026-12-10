@@ -14,7 +14,9 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center justify-center rounded-md bg-black/20 p-1 text-muted-foreground",
+      // Segmented control (reference #seg): tinted track, raised selected segment.
+      "inline-flex h-9 items-center justify-center gap-0.5 rounded-[11px] bg-[color:var(--qc-fill)] p-[3px] text-[color:var(--qc-ink2)]",
+      "[@media(pointer:coarse)]:h-11",
       className
     )}
     {...props}
@@ -30,7 +32,13 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+      "inline-flex h-full items-center justify-center whitespace-nowrap rounded-[8px] px-3 text-[13px] font-medium tracking-[-0.005em]",
+      "transition-[background-color,color] duration-150",
+      "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[color:var(--qc-focus)]",
+      "disabled:pointer-events-none disabled:opacity-50",
+      "[@media(hover:hover)]:hover:text-[color:var(--qc-ink1)]",
+      "data-[state=active]:bg-[color:var(--qc-surface)] data-[state=active]:text-[color:var(--qc-ink1)] data-[state=active]:shadow-[0_0_0_0.5px_rgba(0,0,0,0.04),0_2px_6px_rgba(0,0,0,0.10)]",
+      "dark:data-[state=active]:bg-[#636366]",
       className
     )}
     {...props}
@@ -45,7 +53,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "mt-3 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--qc-focus)]",
       className
     )}
     {...props}

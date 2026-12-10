@@ -28,6 +28,7 @@
     "src/lib/tracking.ts",
     "src/lib/serial-ledger/core.ts",
     "src/lib/document-chunk.ts",
+    "src/lib/dock-usage.ts",
     "src/@types/**/*.d.ts",
     "src/lib/signature-canvas.ts"
   ],

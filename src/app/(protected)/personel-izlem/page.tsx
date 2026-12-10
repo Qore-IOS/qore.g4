@@ -238,15 +238,15 @@ function ListRow({ performance, mode }: { performance: PersonnelPerformance; mod
       </div>
       <div style={{ display: 'flex', gap: 14, flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>ÇÖZÜM</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>Çözüm</div>
           <div style={{ fontSize: 12.5, fontWeight: 800, color: C.ink1 }}>{formatDuration(metrics.avgResolutionTimeMinutes)}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>MÜDAHALE</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>Müdahale</div>
           <div style={{ fontSize: 12.5, fontWeight: 800, color: C.ink1 }}>{formatDuration(metrics.avgInterventionStartTimeMinutes)}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>TEKRAR</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: C.ink3 }}>Tekrar</div>
           <div style={{ fontSize: 12.5, fontWeight: 800, color: metrics.recurrenceCount > 0 ? C.danger : C.ink1 }}>{metrics.recurrenceCount}</div>
         </div>
       </div>

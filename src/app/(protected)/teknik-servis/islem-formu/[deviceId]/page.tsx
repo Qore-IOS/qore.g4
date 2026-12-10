@@ -3548,8 +3548,8 @@ export default function IslemFormuPage() {
                     <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{rowIndex + 1}. Hücre Değişimi Satırı</summary>
                     <div style={{ marginTop: '10px' }}>
                       <div className="wizard-sub-tabs" style={{ paddingLeft: 0, marginBottom: '8px' }}>
-                        <button className={`wizard-sub-tab ${row.stockSourceTab === 'personal' ? 'active' : ''}`} onClick={() => updateRow(row.id, r => ({ ...r, stockSourceTab: 'personal', selectedDepotItem: null }))}>ŞAHSİ STOK</button>
-                        <button className={`wizard-sub-tab ${row.stockSourceTab === 'depot' ? 'active' : ''}`} onClick={() => updateRow(row.id, r => ({ ...r, stockSourceTab: 'depot', selectedPersonalItem: null }))}>DEPO STOK</button>
+                        <button className={`wizard-sub-tab ${row.stockSourceTab === 'personal' ? 'active' : ''}`} onClick={() => updateRow(row.id, r => ({ ...r, stockSourceTab: 'personal', selectedDepotItem: null }))}>Şahsi stok</button>
+                        <button className={`wizard-sub-tab ${row.stockSourceTab === 'depot' ? 'active' : ''}`} onClick={() => updateRow(row.id, r => ({ ...r, stockSourceTab: 'depot', selectedPersonalItem: null }))}>Depo stok</button>
                       </div>
                       <div style={{ position: 'relative', marginBottom: '8px' }}>
                         <Search style={{ position: 'absolute', left: '12px', top: '12px', width: '16px', height: '16px', color: 'var(--wz-text-secondary)' }} />

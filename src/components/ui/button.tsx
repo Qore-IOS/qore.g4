@@ -1,38 +1,45 @@
-
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// REFACTOR: Light mode uses 'neu-btn-universal' + text colors.
-// Dark mode uses Liquid Glass styling via CSS (globals.css)
-// Mobile-optimized: responsive sizing and touch-friendly targets
+// Apple-style pill buttons. Colours come only from --qc-* / shadcn tokens, so
+// light and dark share one definition. Press feedback is instant on
+// pointer-down (global `scale` on :active in globals.css); hover tints are
+// gated to precise pointers; touch gets a 44px minimum hit area.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 neu-btn-universal touch-target",
+  [
+    "inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium",
+    "text-[14px] leading-none tracking-[-0.01em] select-none",
+    "transition-[background-color,color,opacity] duration-150",
+    "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--qc-focus)]",
+    "disabled:pointer-events-none disabled:opacity-40",
+    "[&_svg]:shrink-0",
+    "[@media(pointer:coarse)]:min-h-[44px]",
+  ].join(" "),
   {
     variants: {
       variant: {
-        // Dark mode styles handled by .dark .neu-btn-universal in globals.css
         default:
-          "neu-text-primary dark:text-primary-foreground",
+          "bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.12)] [@media(hover:hover)]:hover:bg-[color-mix(in_srgb,var(--qc-accent-fill)_88%,#fff)]",
         destructive:
-          "neu-text-destructive dark:text-destructive-foreground",
+          "bg-destructive text-destructive-foreground [@media(hover:hover)]:hover:bg-destructive/90",
         outline:
-          "dark:text-foreground",
+          "border-[0.5px] border-[color:var(--qc-line)] bg-[color:var(--qc-surface)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)] [@media(hover:hover)]:hover:bg-[color:var(--qc-surface2)]",
         secondary:
-          "dark:text-secondary-foreground",
-        ghost: "dark:text-foreground dark:hover:bg-white/5",
-        link: "text-primary underline-offset-4 hover:underline dark:text-primary",
+          "bg-[color:var(--qc-fill)] text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-fill-2)]",
+        ghost:
+          "bg-transparent text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-fill-2)]",
+        link: "rounded-md text-[color:var(--qc-accent-fill)] underline-offset-4 hover:underline dark:text-[color:var(--qc-accent)]",
       },
       size: {
-        // Responsive sizes: mobile-first approach
-        default: "h-9 sm:h-10 px-3 sm:px-4 py-2 text-xs sm:text-sm",
-        sm: "h-8 sm:h-9 rounded-md px-2.5 sm:px-3 text-xs",
-        lg: "h-10 sm:h-11 rounded-md px-6 sm:px-8 text-sm sm:text-base",
-        icon: "h-9 w-9 sm:h-10 sm:w-10",
-        // Mobile-specific: icon-only button that shows text on larger screens
-        "icon-mobile": "h-9 w-9 sm:h-10 sm:w-auto sm:px-4 sm:py-2",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-[13px]",
+        lg: "h-11 px-6 text-[15px]",
+        icon: "h-9 w-9 [@media(pointer:coarse)]:min-w-[44px]",
+        // Icon-only on phones, icon + label from `sm` up.
+        "icon-mobile": "h-9 w-9 sm:w-auto sm:px-4 [@media(pointer:coarse)]:min-w-[44px]",
       },
     },
     defaultVariants: {

@@ -307,7 +307,7 @@ export default function MasrafYonetimiPanel() {
                   <TableHeader>
                     <TableRow className="bg-muted/40">
                       <TableHead className="min-w-[120px]">Tarih</TableHead>
-                      <TableHead className="min-w-[120px]">FİŞ NO</TableHead>
+                      <TableHead className="min-w-[120px]">Fiş no</TableHead>
                       <TableHead className="min-w-[90px]">KDV (%)</TableHead>
                       <TableHead className="min-w-[220px]">Açıklama</TableHead>
                       <TableHead className="min-w-[180px]">Kategori</TableHead>

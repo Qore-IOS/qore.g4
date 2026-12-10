@@ -272,7 +272,7 @@ export default function WizardFormShell({
           <button className="wizard-back-button" onClick={navigateToList} aria-label="Geri dön">
             <ArrowLeft size={22} />
           </button>
-          <span className="wizard-detail-title">KAYDET</span>
+          <span className="wizard-detail-title">Kaydet</span>
         </div>
         <div className="wizard-detail-body">
           {renderSaveConfirm(navigateToList)}

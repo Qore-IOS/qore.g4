@@ -101,7 +101,7 @@ export function MkClayStyles() {
       @media (prefers-reduced-motion: reduce) {
         .clay-shell *, .mk-shell * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
       }
-      .mk-shell { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+      .mk-shell { font-family: var(--qc-font); background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; -webkit-font-smoothing: antialiased; }
       .mk-grid-kpi { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 14px; }
       @media (max-width: 1079px) { .mk-grid-kpi { grid-template-columns: 1fr; } }
     `}</style>
@@ -154,7 +154,7 @@ export function MkTopStepper({ active }: { active: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0,
-                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-fill)' : C.surface2,
                 boxShadow: done
                   ? '0 5px 14px -5px rgba(111,181,133,0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
                   : cur
@@ -191,7 +191,7 @@ export function MkSoftBtn({ icon, children, onClick, disabled, badge, accentIcon
       {icon && <span style={{ color: accentIcon ? C.accent : C.ink2, display: 'inline-flex' }}>{icon}</span>}
       {children}
       {badge != null && badge > 0 && (
-        <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 4px 9px -3px rgba(192,121,106,0.7)' }}>{badge}</span>
+        <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 4px 9px -3px rgba(192,121,106,0.7)' }}>{badge}</span>
       )}
     </button>
   );
@@ -380,7 +380,7 @@ export function MkAddTile({ icon, label, onClick, disabled, highlight, badge, ac
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box', position: 'relative',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '14px 6px',
         borderRadius: C.radiusSm,
-        background: hl ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
+        background: hl ? 'var(--qc-accent-fill)' : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
         boxShadow: pressed ? C.clayPress : (hl ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -9px ${C.accentGlow}` : C.clayFlat),
         color: disabled ? C.ink3 : hl ? '#fff' : C.ink1, opacity: disabled ? 0.5 : 1,
         transition: 'transform 200ms ease, box-shadow 200ms ease', transform: p ? 'translateY(1px) scale(0.97)' : 'none', textAlign: 'center',
@@ -388,7 +388,7 @@ export function MkAddTile({ icon, label, onClick, disabled, highlight, badge, ac
       <span style={{ color: disabled ? C.ink3 : hl ? '#fff' : C.accent, display: 'inline-flex' }}>{icon}</span>
       <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</span>
       {badge != null && badge > 0 && (
-        <span style={{ position: 'absolute', top: 6, right: 6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 11, fontWeight: 800 }}>{badge}</span>
+        <span style={{ position: 'absolute', top: 6, right: 6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 11, fontWeight: 800 }}>{badge}</span>
       )}
     </button>
   );
@@ -493,12 +493,12 @@ export function MkEmptyState({ ready, onSerial, onIrsaliye, onAI, irsaliyeBadge 
       </div>
       {ready && (
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
+          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: 'var(--qc-accent-fill)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
             <Camera size={19} /> Seri Tarama Başlat
           </button>
           <button onClick={onIrsaliye} style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`, boxShadow: C.clay, color: C.ink1, fontWeight: 700, fontSize: 14.5 }}>
             <span style={{ color: C.accent, display: 'inline-flex' }}><FileText size={19} /></span> PDF İrsaliye Yükle
-            {irsaliyeBadge != null && irsaliyeBadge > 0 && <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 11, fontWeight: 800 }}>{irsaliyeBadge}</span>}
+            {irsaliyeBadge != null && irsaliyeBadge > 0 && <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 11, fontWeight: 800 }}>{irsaliyeBadge}</span>}
           </button>
           <button onClick={onAI} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`, boxShadow: C.clay, color: C.ink1, fontWeight: 700, fontSize: 14.5 }}>
             <span style={{ color: C.accent, display: 'inline-flex' }}><Search size={18} /></span> AI Toplu Barkod Tara

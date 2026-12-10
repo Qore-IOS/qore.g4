@@ -414,7 +414,7 @@ function DTStepper({ steps }: { steps: { label: string; done: boolean }[] }) {
             <div className="dt-step" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800,
-                background: s.done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+                background: s.done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-fill)' : C.surface2,
                 boxShadow: (s.done || cur) ? '0 5px 11px -4px rgba(150,128,96,0.4)' : C.clayInset,
                 color: (s.done || cur) ? '#fff' : C.ink3, transition: 'all 320ms ease',
               }}>
@@ -459,7 +459,7 @@ function DTTransferBtn({ enabled, onClick, loading }: { enabled: boolean; onClic
         all: 'unset', cursor: (enabled && !loading) ? 'pointer' : 'not-allowed',
         display: 'inline-flex', alignItems: 'center', gap: 10, height: 48, padding: '0 24px',
         borderRadius: C.radiusSm,
-        background: enabled ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+        background: enabled ? 'var(--qc-accent-fill)' : C.surface2,
         boxShadow: enabled ? (pressed ? 'inset 0 3px 7px rgba(120,80,30,0.3)' : `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`) : C.clayInset,
         color: enabled ? '#fff' : C.ink3, fontWeight: 800, fontSize: 15,
         transition: 'all 240ms ease', transform: pressed ? 'translateY(1px) scale(0.99)' : 'none',
@@ -511,7 +511,7 @@ function DTProductRow({ group, wide, available, meta, onQtyChange, onRemove, onR
       />
       <button onClick={() => onQtyChange(group.key, String(group.adet + 1))} style={{
         all: 'unset', cursor: 'pointer', width: 36, height: 36, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center',
-        background: `radial-gradient(120% 120% at 30% 25%, ${C.accent2}, ${C.accent})`,
+        background: 'var(--qc-accent-fill)',
         boxShadow: `inset 0 1px 1px rgba(255,255,255,0.4), 0 5px 11px -4px ${C.accentGlow}`,
         color: '#fff',
       }}><Plus size={16} /></button>
@@ -633,7 +633,7 @@ function DTEmptyState({ ready, onScan, onManual }: { ready: boolean; onScan: () 
         <button onClick={ready ? onScan : undefined} disabled={!ready} style={{
           all: 'unset', cursor: ready ? 'pointer' : 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px',
           borderRadius: C.radiusSm, opacity: ready ? 1 : 0.5,
-          background: ready ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+          background: ready ? 'var(--qc-accent-fill)' : C.surface2,
           boxShadow: ready ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}` : C.clayInset,
           color: ready ? '#fff' : C.ink3, fontWeight: 800, fontSize: 14.5,
         }}><Camera size={19} /> Seri Tarama Başlat</button>
@@ -1578,7 +1578,7 @@ export default function DirektTransferPanel() {
         @keyframes dtSpin { to { transform: rotate(360deg); } }
         @keyframes dtPopIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @keyframes dtRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
-        .dt-shell { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; padding: 14px 24px 22px; -webkit-font-smoothing: antialiased; }
+        .dt-shell { font-family: var(--qc-font); background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; padding: 14px 24px 22px; -webkit-font-smoothing: antialiased; }
         /* Mobil: adım göstergesi kompaktlaşır — etiketler gizlenir, yalnızca
            numaralı daireler ve kısa bağlayıcılar kalır. Böylece başlık dar
            ekranda kırpılmadan tek satırda durur. */
@@ -1843,7 +1843,7 @@ export default function DirektTransferPanel() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', color: C.ink1, whiteSpace: 'nowrap' }}>Transfer Listesi</h1>
                   {stepperState.totalKalem > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 11px', borderRadius: C.radiusPill, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `0 5px 12px -4px ${C.accentGlow}`, fontSize: 13.5, fontWeight: 800, color: '#fff' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 11px', borderRadius: C.radiusPill, background: 'var(--qc-accent-fill)', boxShadow: `0 5px 12px -4px ${C.accentGlow}`, fontSize: 13.5, fontWeight: 800, color: '#fff' }}>
                       {stepperState.totalKalem}
                     </span>
                   )}

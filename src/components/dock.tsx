@@ -17,7 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { ChevronRight, Calendar } from 'lucide-react';
+import { ChevronRight, Calendar, MoreHorizontal } from 'lucide-react';
 import NotificationsBell from '@/components/notifications/NotificationsBell';
 import type { DockItemData } from '@/hooks/use-dock';
 import { useAuth } from '@/contexts/auth-context';
@@ -26,6 +26,23 @@ import { useRouter } from 'next/navigation';
 import { CalendarDockPanel } from '@/components/dock/CalendarDockPanel';
 import Image from 'next/image';
 import { useIconMappings, getIconSrc } from '@/hooks/useIconMappings';
+import { spring } from '@/lib/motion';
+import { recordDockVisit, selectDockKeys } from '@/lib/dock-usage';
+
+/** Enter/Space on a focusable non-button element behaves like a click. */
+const activateOnKey = (handler: () => void) => (e: React.KeyboardEvent) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    handler();
+  }
+};
+
+/**
+ * Fare/dokunmayla basınca odak dock öğesine geçmez; klavye kullanıcısı Tab ile yine ulaşır.
+ * Aksi halde tıklanan öğe odakta kalır ve HID barkod okuyucunun sonlandırıcı Enter'ı
+ * aynı dock eylemini yeniden tetikler (ör. tema değiştirme).
+ */
+const keepFocusOnPointer = (e: React.MouseEvent) => e.preventDefault();
 
 // Apple-like colorful icon colors - applied directly to the icon SVG via CSS gradient text
 // Each icon gets a unique vibrant color pair for a 3D gradient feel
@@ -276,8 +293,8 @@ const DockItem = ({
   // Alt menü kabuğu: ürün kullanım KPI kartlarıyla aynı prensipte sade yüzey; backdrop/canvas yok.
   const submenuSurface = "qdock-menu-surface";
 
-  // Fast spring for snappy animations
-  const fastSpring = { type: 'spring' as const, stiffness: 600, damping: 25 };
+  // Shared preset (apple-design implementation.md §1) — no per-component numbers.
+  const fastSpring = spring.snappy;
 
   // For items with submenus, use a different structure
   // Tooltip wraps only the icon, not the submenu
@@ -296,11 +313,12 @@ const DockItem = ({
               initial={{ opacity: 0, y: 8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
-              transition={{ duration: 0.12 }}
+              transition={spring.snappy}
               className={cn("absolute bottom-full flex flex-col items-stretch gap-0.5 p-1.5 rounded-2xl", submenuSurface)}
               style={{
                 bottom: 'calc(100% + 24px)',
                 marginBottom: '0',
+                transformOrigin: 'bottom center',
                 zIndex: 'var(--z-float)',
                 whiteSpace: 'nowrap',
                 willChange: 'auto',
@@ -318,7 +336,7 @@ const DockItem = ({
                     onMouseLeave={handleSubMenuLeave}
                   >
                     <button
-                      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-medium hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors text-left"
+                      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-medium [@media(hover:hover)]:hover:bg-[color:var(--qc-fill)] focus-visible:bg-[color:var(--qc-fill)] transition-colors text-left"
                       onClick={(e) => handleNavigate(e, sub.href)}
                     >
                       <sub.icon className="w-4 h-4 flex-shrink-0" style={{ color: subColors[0] }} />
@@ -333,9 +351,10 @@ const DockItem = ({
                           initial={{ opacity: 0, scale: 0.97 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.97 }}
-                          transition={{ duration: 0.1 }}
+                          transition={spring.snappy}
                           className={cn("absolute left-full top-0 ml-1 flex flex-col items-stretch gap-0.5 p-1.5 rounded-xl", submenuSurface)}
                           style={{
+                            transformOrigin: 'left top',
                             zIndex: 'var(--z-float)',
                             whiteSpace: 'nowrap',
                             willChange: 'auto',
@@ -348,7 +367,7 @@ const DockItem = ({
                             return (
                               <button
                                 key={nestedSub.key}
-                                className="relative flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-medium hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors text-left"
+                                className="relative flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-medium [@media(hover:hover)]:hover:bg-[color:var(--qc-fill)] focus-visible:bg-[color:var(--qc-fill)] transition-colors text-left"
                                 onClick={(e) => handleNavigate(e, nestedSub.href)}
                               >
                                 <nestedSub.icon className="w-4 h-4 flex-shrink-0" style={{ color: nestedColors[0] }} />
@@ -371,13 +390,19 @@ const DockItem = ({
           <TooltipTrigger asChild>
             <motion.div
               ref={(el) => { if (onRefSet) onRefSet(el); (iconRef as React.MutableRefObject<HTMLDivElement | null>).current = el; }}
-              animate={{ scale: magnification, y: magnification > 1 ? -(magnification - 1) * 34 : 0 }}
+              animate={{ scale: magnification, y: magnification > 1 ? -(magnification - 1) * 40 : 0 }}
               className={cn(
                 'dock-item-wrapper flex items-center justify-center cursor-pointer',
                 isActive && item.type === 'nav' && 'active',
                 isLiquidMode && isLiquidHovered && 'z-20'
               )}
               transition={fastSpring}
+              role="button"
+              tabIndex={0}
+              onMouseDown={keepFocusOnPointer}
+              aria-label={item.label}
+              aria-current={isActive && item.type === 'nav' ? 'page' : undefined}
+              onKeyDown={activateOnKey(() => (item.href ? router.push(item.href) : item.onClick?.()))}
               onClick={(e) => handleNavigate(e, item.href)}
             >
               {customIcon ? (
@@ -414,13 +439,19 @@ const DockItem = ({
       onMouseLeave={handleMouseLeave}
     >
       <motion.div
-        animate={{ scale: magnification, y: magnification > 1 ? -(magnification - 1) * 34 : 0 }}
+        animate={{ scale: magnification, y: magnification > 1 ? -(magnification - 1) * 40 : 0 }}
         className={cn(
           'dock-item-wrapper flex items-center justify-center cursor-pointer',
           isActive && item.type === 'nav' && 'active',
           isLiquidMode && isLiquidHovered && 'z-20'
         )}
         transition={fastSpring}
+        role="button"
+        tabIndex={0}
+        onMouseDown={keepFocusOnPointer}
+        aria-label={item.label}
+        aria-current={isActive && item.type === 'nav' ? 'page' : undefined}
+        onKeyDown={activateOnKey(() => (item.href ? router.push(item.href) : item.onClick?.()))}
         onClick={(e) => handleNavigate(e, item.href)}
       >
         {customIcon ? (
@@ -475,16 +506,16 @@ const DockLogo = () => {
     <Tooltip open={isOpen ? false : tooltipOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>
         <motion.button
-          whileTap={{ scale: 0.98 }}
-          transition={{ type: 'spring', stiffness: 600, damping: 25 }}
+          transition={spring.snappy}
           onClick={toggle}
-          aria-label="Başlat"
+          onMouseDown={keepFocusOnPointer}
+          aria-label="Başlat · tüm paneller"
           aria-expanded={isOpen}
           className={cn(
-            'relative flex items-center justify-center h-11 w-11 cursor-pointer rounded-2xl text-white transition-shadow',
-            'bg-gradient-to-br from-[#f99a52] to-[#f06f2c]',
-            'shadow-[0_8px_16px_-5px_rgba(240,111,44,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)]',
-            isOpen && 'ring-2 ring-orange-300/70'
+            'relative flex items-center justify-center h-11 w-11 cursor-pointer rounded-[14px] text-white',
+            'bg-[color:var(--qc-accent-fill)]',
+            'shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.14)]',
+            isOpen && 'outline outline-[3px] outline-offset-2 outline-[color:var(--qc-focus)]'
           )}
         >
           <DockBrandMark />
@@ -492,7 +523,7 @@ const DockLogo = () => {
       </TooltipTrigger>
       <TooltipPrimitive.Portal>
         <TooltipContent side="top" align="center" sideOffset={30} className="dock-tooltip" style={{ zIndex: 'var(--z-float)' } as React.CSSProperties}>
-          <p>Başlat</p>
+          <p>Başlat · tüm paneller</p>
         </TooltipContent>
       </TooltipPrimitive.Portal>
     </Tooltip>
@@ -513,9 +544,13 @@ const CalendarDockButton = ({ open, onToggle, customIcon }: { open: boolean; onT
     <Tooltip open={open ? false : tooltipOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>
         <motion.div
-          transition={{ type: 'spring', stiffness: 600, damping: 25 }}
+          transition={spring.snappy}
           className={cn('dock-item-wrapper flex items-center justify-center cursor-pointer', open && 'active')}
           onClick={onToggle}
+          onKeyDown={activateOnKey(onToggle)}
+          role="button"
+          tabIndex={0}
+          onMouseDown={keepFocusOnPointer}
           aria-label="Takvim"
           aria-expanded={open}
         >
@@ -529,6 +564,35 @@ const CalendarDockButton = ({ open, onToggle, customIcon }: { open: boolean; onT
       <TooltipPrimitive.Portal>
         <TooltipContent side="top" align="center" sideOffset={30} className="dock-tooltip" style={{ zIndex: 'var(--z-float)' } as React.CSSProperties}>
           <p>Takvim · Planlama</p>
+        </TooltipContent>
+      </TooltipPrimitive.Portal>
+    </Tooltip>
+  );
+};
+
+// Taşan panelleri gösteren sakin bir "•••" düğmesi; Başlat menüsünü açar.
+const DockOverflowButton = ({ hiddenCount }: { hiddenCount: number }) => {
+  const { toggle, isOpen } = useStartMenu();
+  const label = `${hiddenCount} panel daha · tümünü göster`;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          role="button"
+          tabIndex={0}
+          onMouseDown={keepFocusOnPointer}
+          aria-label={label}
+          aria-expanded={isOpen}
+          onClick={toggle}
+          onKeyDown={activateOnKey(toggle)}
+          className="dock-item-wrapper flex items-center justify-center cursor-pointer text-[color:var(--qc-ink2)]"
+        >
+          <MoreHorizontal className="h-5 w-5" />
+        </div>
+      </TooltipTrigger>
+      <TooltipPrimitive.Portal>
+        <TooltipContent side="top" align="center" sideOffset={30} className="dock-tooltip" style={{ zIndex: 'var(--z-float)' } as React.CSSProperties}>
+          <p>{label}</p>
         </TooltipContent>
       </TooltipPrimitive.Portal>
     </Tooltip>
@@ -576,8 +640,24 @@ export function Dock({ items, currentView, className, setTheme, isVisible }: Doc
   // Start menu's logout. The theme toggle moved to the Start menu entirely.
   const role = currentUserProfile?.role;
   const showDockLogout = role === 'user';
-  const mainItems = items.filter((i) => i.key !== 'logout');
   const logoutItem = items.find((i) => i.key === 'logout');
+
+  // Sade dock: en çok kullanılan paneller + açık panel; gerisi Başlat menüsünde.
+  // Kullanım bu cihazda öğrenilir (src/lib/dock-usage.ts), sıra katalog sırasıdır.
+  useEffect(() => { recordDockVisit(currentView); }, [currentView]);
+  const navItems = items.filter((i) => i.type === 'nav');
+  const actionItems = items.filter((i) => i.type !== 'nav' && i.key !== 'logout');
+  // Dock yalnızca istemcide çizilir (AppLayout oturum yüklenene dek null döner),
+  // bu yüzden ilk çizimde localStorage okunabilir; tam listeden daralma titremesi olmaz.
+  const navSignature = navItems.map((i) => i.key).join('|');
+  const [dockKeys, setDockKeys] = useState<string[]>(() => selectDockKeys(navItems.map((i) => i.key), currentView));
+  useEffect(() => {
+    setDockKeys(selectDockKeys(navSignature ? navSignature.split('|') : [], currentView));
+  }, [navSignature, currentView]);
+  const dockKeySet = new Set(dockKeys);
+  const visibleNav = navItems.filter((i) => dockKeySet.has(i.key));
+  const hiddenCount = navItems.length - visibleNav.length;
+  const mainItems = [...visibleNav, ...actionItems];
 
   // Recompute auto-fit on mount, on resize, and when the item set changes.
   useLayoutEffect(() => { recomputeFit(); }, [recomputeFit, mainItems.length, showDockLogout]);
@@ -612,10 +692,12 @@ export function Dock({ items, currentView, className, setTheme, isVisible }: Doc
                 isLiquidHovered={false}
                 onRefSet={(el) => setItemRef(item.key, el)}
                 customIcon={dockIcons[item.key]}
-                magnification={hoveredIndex === null ? 1 : index === hoveredIndex ? 1.48 : Math.abs(index - hoveredIndex) === 1 ? 1.2 : 1}
+                magnification={hoveredIndex === null ? 1 : index === hoveredIndex ? 1.1 : Math.abs(index - hoveredIndex) === 1 ? 1.03 : 1}
                 onHoverChange={(hovered) => setHoveredIndex(hovered ? index : (current) => current === index ? null : current)}
               />
             ))}
+
+            {hiddenCount > 0 && <DockOverflowButton hiddenCount={hiddenCount} />}
 
             <div className="qdock-sep" />
             <CalendarDockButton open={calendarOpen} onToggle={() => setCalendarOpen((o) => !o)} customIcon={dockIcons['calendar']} />

@@ -92,7 +92,7 @@ function SearchBar({ value, onChange, onSubmit, onClear, busy }: {
           {value && (
             <button type="button" onClick={onClear} aria-label="Temizle" style={{ all: 'unset', cursor: 'pointer', width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', color: C.ink3, background: C.surface2, boxShadow: C.clayInset }}><X size={15} /></button>
           )}
-          <button type="submit" aria-label="Ara" style={{ all: 'unset', cursor: 'pointer', height: 46, padding: '0 22px', borderRadius: C.radiusPill, display: 'inline-flex', alignItems: 'center', gap: 8, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 16px -7px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
+          <button type="submit" aria-label="Ara" style={{ all: 'unset', cursor: 'pointer', height: 46, padding: '0 22px', borderRadius: C.radiusPill, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--qc-accent-fill)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 16px -7px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
             Ara
           </button>
         </div>
@@ -149,7 +149,7 @@ function Pager({ page, pages, onPrev, onNext }: { page: number; pages: number; o
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <button onClick={page > 1 ? onPrev : undefined} style={btn(page > 1)}><ChevronRight size={14} style={{ transform: 'rotate(180deg)' }} /> Önceki</button>
-      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 44, padding: '0 12px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `0 6px 12px -5px ${C.accentGlow}`, color: '#fff', fontSize: 14.5, fontWeight: 800 }}>{page}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 44, padding: '0 12px', borderRadius: C.radiusSm, background: 'var(--qc-accent-fill)', boxShadow: `0 6px 12px -5px ${C.accentGlow}`, color: '#fff', fontSize: 14.5, fontWeight: 800 }}>{page}</span>
       <button onClick={page < pages ? onNext : undefined} style={btn(page < pages)}>Sonraki <ArrowRight size={14} /></button>
     </div>
   );
@@ -395,7 +395,7 @@ function MatchRow({ p, onPick, i }: { p: ProductMatch; onPick: () => void; i: nu
         <div style={{ fontSize: 17, fontWeight: 800, color: C.ink1, letterSpacing: '-0.01em' }}>{p.stokAdi}</div>
         <div style={{ fontSize: 13, color: C.ink2, fontWeight: 600, fontFamily: 'ui-monospace, monospace', marginTop: 3 }}>{p.stokKodu}{p.anaBirim ? ` · ${p.anaBirim}` : ''}</div>
       </div>
-      <span style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: `radial-gradient(120% 120% at 30% 25%, ${C.accent2}, ${C.accent})`, boxShadow: `0 6px 12px -4px ${C.accentGlow}` }}><ArrowRight size={19} /></span>
+      <span style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-fill)', boxShadow: `0 6px 12px -4px ${C.accentGlow}` }}><ArrowRight size={19} /></span>
     </button>
   );
 }

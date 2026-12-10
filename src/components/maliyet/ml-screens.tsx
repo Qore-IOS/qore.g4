@@ -245,7 +245,7 @@ export const MlGecmis = ({ ac = AC, mode, onBack, onOpen, fire }: any) => {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 <div onClick={() => onOpen?.(h.id)} style={{ flex: 1, minWidth: 0, cursor: onOpen ? 'pointer' : 'default' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
-                    <MlPill tone={h.kind === 'depot' ? 'accent' : 'blue'}>{h.kind === 'depot' ? <><MLIco.building s={12} /> DEPO</> : <><MLIco.flask s={12} /> LAB</>}</MlPill>
+                    <MlPill tone={h.kind === 'depot' ? 'accent' : 'blue'}>{h.kind === 'depot' ? <><MLIco.building s={12} /> Depo</> : <><MLIco.flask s={12} /> Lab</>}</MlPill>
                     <span style={{ fontSize: mobile ? 15 : 16.5, fontWeight: 800, color: 'var(--ink-1)', letterSpacing: '-0.01em' }}>{h.loc}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 9, flexWrap: 'wrap', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-2)' }}>

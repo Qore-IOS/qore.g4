@@ -2006,12 +2006,12 @@ export default function FaultDetailPage() {
               {fault.labName || '-'} · {faultTypeLabel} arızası
             </CardDescription>
             <div className="fault-hero-meta">
-              <div><span>AÇAN</span><strong>{fault.openedByName || '-'}</strong></div>
-              <div><span>TARİH</span><strong>{fault.openedAt ? format(fault.openedAt, 'dd.MM.yyyy HH:mm', { locale: tr }) : '-'}</strong></div>
-              <div><span>TİP</span><strong>{faultTypeLabel}</strong></div>
-              <div><span>AÇIKLAMA</span><strong>{fault.description || '-'}</strong></div>
+              <div><span>Açan</span><strong>{fault.openedByName || '-'}</strong></div>
+              <div><span>Tarih</span><strong>{fault.openedAt ? format(fault.openedAt, 'dd.MM.yyyy HH:mm', { locale: tr }) : '-'}</strong></div>
+              <div><span>Tip</span><strong>{faultTypeLabel}</strong></div>
+              <div><span>Açıklama</span><strong>{fault.description || '-'}</strong></div>
               {fault.status === 'closed' && (
-                <div><span>KAPATAN</span><strong>{fault.closedByName || '-'}</strong></div>
+                <div><span>Kapatan</span><strong>{fault.closedByName || '-'}</strong></div>
               )}
             </div>
           </div>

@@ -220,7 +220,7 @@ export default function LojistikTerminalShell({ children }: { children: React.Re
         </div>
 
         {!collapsed && (
-          <div className="lt-sidebar__section-label">MENÜ</div>
+          <div className="lt-sidebar__section-label">Menü</div>
         )}
 
         <nav className="lt-sidebar__nav" aria-label="Lojistik terminal navigasyon">

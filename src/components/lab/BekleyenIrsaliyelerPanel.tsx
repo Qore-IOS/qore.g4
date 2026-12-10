@@ -51,7 +51,7 @@ const clayPortalStyle: React.CSSProperties & Record<`--${string}`, string> = {
   '--radius-pill': '999px',
   '--clay': 'inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -3px 7px rgba(178,160,128,0.14), 0 10px 24px -12px rgba(150,128,96,0.34), 0 2px 6px -2px rgba(150,128,96,0.16)',
   '--clay-flat': 'inset 0 1px 1px rgba(255,255,255,0.85), 0 4px 12px -7px rgba(150,128,96,0.28)',
-  fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+  fontFamily: "var(--qc-font)",
 };
 
 export default function BekleyenIrsaliyelerPanel({

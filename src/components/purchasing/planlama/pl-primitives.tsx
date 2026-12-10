@@ -235,7 +235,7 @@ export const PL_CSS = `
   --clay-flat: inset 0 1px 1px rgba(255,255,255,0.85), 0 4px 12px -7px rgba(150,128,96,0.28);
   --ease-fluid: cubic-bezier(.22, 1, .36, 1);
 
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--qc-font);
   color: var(--ink-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;

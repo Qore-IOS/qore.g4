@@ -47,6 +47,8 @@ import {
 import { useCompanyStats } from '@/hooks/useCompanyStats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
+import { selectDockKeys } from '@/lib/dock-usage';
+import { useStartMenu } from '@/contexts/start-menu-context';
 
 // ── clay dashboard sub-components (count-up animated) ─────────────────────────
 // Flash key bumps on every value change → number pulses to grab attention.
@@ -114,7 +116,7 @@ function MiniCalendar({ month, selected, taskDays, onSelectDay, onPrevMonth, onN
               style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', position: 'relative', aspectRatio: '1 / 1', minWidth: 0, minHeight: coarse ? 38 : 0, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: coarse ? 13 : 11.5, fontWeight: sel || today ? 800 : 600,
                 fontVariantNumeric: 'tabular-nums',
                 color: sel ? HOME_C.onBrown : inMonth ? HOME_C.ink1 : HOME_C.ink3,
-                background: sel ? `linear-gradient(180deg, ${HOME_C.accent2}, ${HOME_C.accent})` : 'transparent',
+                background: sel ? 'var(--qc-accent-fill)' : 'transparent',
                 boxShadow: sel ? `0 5px 11px -5px ${HOME_C.accentGlow}` : today ? `inset 0 0 0 1.5px ${HOME_C.accent}` : 'none',
                 opacity: inMonth ? 1 : 0.55 }}>
               {format(day, 'd')}
@@ -823,10 +825,22 @@ export default function DashboardV2({
     setTrendDate(current => fns[trendPeriod][direction](current, 1));
   };
   
-  const visiblePanels = useMemo(() => {
+  const accessiblePanels = useMemo(() => {
     const allowed = new Set(currentUserProfile?.accessibleViews ?? []);
     return VIEWS.filter((view) => view.type === 'nav' && !!view.href && allowed.has(view.key) && view.key !== 'dashboard');
   }, [currentUserProfile?.accessibleViews]);
+  // Gerçekten sık kullanılanlar: dock ile aynı cihaz-içi kullanım sinyali
+  // (src/lib/dock-usage.ts). Tüm katalog Başlat menüsünde / mobil menüde kalır.
+  const [favoriteKeys, setFavoriteKeys] = useState<string[] | null>(null);
+  useEffect(() => {
+    setFavoriteKeys(selectDockKeys(accessiblePanels.map((v) => v.key), null, undefined, isMobile ? 6 : 8));
+  }, [accessiblePanels, isMobile]);
+  const visiblePanels = useMemo(() => {
+    if (!favoriteKeys) return accessiblePanels.slice(0, isMobile ? 6 : 8);
+    const keep = new Set(favoriteKeys);
+    return accessiblePanels.filter((v) => keep.has(v.key));
+  }, [accessiblePanels, favoriteKeys, isMobile]);
+  const { toggle: toggleStartMenu } = useStartMenu();
 
   const faultStatusCards = [
     {
@@ -924,7 +938,7 @@ export default function DashboardV2({
 
           {/* Header */}
           <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 16, flexWrap: 'wrap', animation: `mkRise 520ms ${HOME_C.ease} both` }}>
-            <div style={{ width: isMobile ? 42 : 46, height: isMobile ? 42 : 46, borderRadius: 15, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: `radial-gradient(circle at 32% 28%, ${HOME_C.accent2}, ${HOME_C.accent})`, boxShadow: `inset 0 1px 1px ${HOME_C.hi}, 0 10px 20px -8px ${HOME_C.accentGlow}`, fontSize: isMobile ? 16 : 19, fontWeight: 800 }}>{initials}</div>
+            <div style={{ width: isMobile ? 42 : 46, height: isMobile ? 42 : 46, borderRadius: 15, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-fill)', boxShadow: `inset 0 1px 1px ${HOME_C.hi}, 0 10px 20px -8px ${HOME_C.accentGlow}`, fontSize: isMobile ? 16 : 19, fontWeight: 800 }}>{initials}</div>
             <div style={{ minWidth: 0 }}>
               <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 23, fontWeight: 800, letterSpacing: '-0.02em', color: HOME_C.ink1 }}>{userName}</h1>
               <div style={{ fontSize: 13, fontWeight: 600, color: HOME_C.ink2 }}>Hoş geldin · genel bakış</div>
@@ -996,7 +1010,7 @@ export default function DashboardV2({
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 9, padding: '9px 13px', borderRadius: HOME_C.radiusSm, background: HOME_C.dangerA12, boxShadow: `inset 0 0 0 1px ${HOME_C.dangerA18}` }}>
                   <span style={{ color: HOME_C.danger, display: 'inline-flex' }}><AlertTriangle size={16} /></span>
-                  <span style={{ fontSize: 12.5, fontWeight: 800, color: HOME_C.danger, letterSpacing: '0.02em' }}>RİSKLİ STOK</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 800, color: HOME_C.danger, letterSpacing: '-0.003em' }}>Riskli stok</span>
                   <span style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 800, color: HOME_C.danger, fontVariantNumeric: 'tabular-nums' }}>{riskyCost !== null ? fmtTL(riskyCost) : '…'}</span>
                 </div>
               </div>
@@ -1075,8 +1089,13 @@ export default function DashboardV2({
 
           {/* Sık Kullanılanlar — kalan alanı doldurur, tüm butonlar kaydırmasız sığar */}
           <div style={{ flex: '0 0 auto', minHeight: wide ? 126 : 0, display: 'flex', animation: `mkRise 560ms ${HOME_C.ease} 240ms both` }}>
-          <ClayCard tone="brown" pad={isMobile ? 14 : 16} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            <CardHead ico={<Search size={18} />} title="Sık Kullanılanlar" onLight right={<Pill onLight>{visiblePanels.length}</Pill>} />
+          <ClayCard pad={isMobile ? 14 : 16} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+            <CardHead ico={<Search size={18} />} title="Sık Kullanılanlar" right={!isMobile && accessiblePanels.length > visiblePanels.length ? (
+              <button type="button" onClick={toggleStartMenu} className="clay-focusable clay-touch-target" aria-label={`Tüm panelleri göster (${accessiblePanels.length})`}
+                style={{ all: 'unset', cursor: 'pointer', padding: '5px 12px', borderRadius: 999, background: 'var(--qc-fill)', color: 'var(--qc-ink1)', fontSize: 13, fontWeight: 600 }}>
+                Tümü · {accessiblePanels.length}
+              </button>
+            ) : <Pill>{visiblePanels.length}</Pill>} />
             {/* Geniş ekranda tüm kısayollar tek sırada: sütun sayısı = kısayol sayısı */}
             <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: `repeat(${isMobile ? 3 : tablet ? 5 : Math.max(1, visiblePanels.length)}, minmax(0, 1fr))`, gridAutoRows: wide ? 'minmax(82px, 1fr)' : 'auto', alignContent: 'center', gap: isMobile ? 10 : 7, marginTop: 12 }}>
               {visiblePanels.map((panel, i) => <ShortcutTile key={panel.key} panel={panel} i={i} dense={wide} compact={wide} />)}

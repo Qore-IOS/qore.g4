@@ -25,7 +25,8 @@ export default function RootLayout({
       <head>
         <title>Qore</title>
         <meta name="description" content="Advanced Inventory Management" />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F4F2" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0C" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
@@ -42,7 +43,7 @@ export default function RootLayout({
           href="/A0D5B407-8ADE-4410-B97B-520A830DA0FF.PNG"
         />
       </head>
-      <body className={urbanist.className}>
+      <body className="font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

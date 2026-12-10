@@ -807,7 +807,7 @@ export default function SiparislerPanel() {
               }}>
                 {/* Laboratuvar seçici */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>LABORATUVAR</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Laboratuvar</label>
                   <select
                     value={filterKurum}
                     onChange={e => setFilterKurum(e.target.value)}
@@ -828,7 +828,7 @@ export default function SiparislerPanel() {
                 </div>
                 {/* Başlangıç tarihi */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>BAŞLANGIÇ</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Başlangıç</label>
                   <input
                     type="date"
                     value={filterDateFrom}
@@ -844,7 +844,7 @@ export default function SiparislerPanel() {
                 </div>
                 {/* Bitiş tarihi */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>BİTİŞ</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Bitiş</label>
                   <input
                     type="date"
                     value={filterDateTo}

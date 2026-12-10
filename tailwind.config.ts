@@ -19,17 +19,22 @@ const config = {
     },
     extend: {
       fontFamily: {
+        // Platformun sistem fontu önce (apple-design §15): Apple'da SF Pro,
+        // Windows'ta Segoe UI, Android'de Roboto — optik boyut ve aralık
+        // tabloları hazır gelir. Urbanist yalnızca `font-brand` ile kullanılır.
         sans: [
-          'var(--font-urbanist)',
-          'Urbanist',
-          'ui-sans-serif',
-          'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
-          'Segoe UI',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          'Inter',
+          '"Segoe UI"',
           'Roboto',
+          '"Helvetica Neue"',
+          'system-ui',
           'sans-serif',
         ],
+        brand: ['var(--font-urbanist)', 'Urbanist', 'system-ui', 'sans-serif'],
       },
       colors: {
         brand: {
@@ -86,9 +91,12 @@ const config = {
         "pill": "999px",
       },
       boxShadow: {
-        "neumo-1": "-6px -6px 14px rgba(255,255,255,.75), 6px 6px 14px rgba(120,120,120,.14)",
-        "neumo-2": "-10px -10px 22px rgba(255,255,255,.85), 10px 10px 22px rgba(120,120,120,.16)",
-        "neumo-inset": "inset -8px -8px 16px rgba(255,255,255,.80), inset 8px 8px 16px rgba(120,120,120,.16)",
+        // Eski neumorfik adlar korunur, değerleri Apple yükseltisine bağlıdır.
+        "neumo-1": "var(--qc-clay-flat)",
+        "neumo-2": "var(--qc-clay)",
+        "neumo-inset": "var(--qc-clay-inset)",
+        "material": "var(--qc-clay)",
+        "pop": "var(--qc-shadow-pop)",
       },
       keyframes: {
         "accordion-down": {

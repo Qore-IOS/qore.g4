@@ -463,7 +463,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           <button key={o.v} type="button" role="tab" aria-selected={on} aria-label={o.title} title={o.title}
             className="clay-focusable clay-touch-target"
             onClick={(e) => { e.stopPropagation(); if (coarse) haptic(); onChange(o.v); }}
-            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', background: on ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : 'transparent', boxShadow: on ? `0 5px 11px -4px ${C.accentGlow}` : 'none', color: on ? C.onBrown : C.ink2, fontSize: 13, fontWeight: 800, transition: `background 200ms ${HOME_C.ease}, color 200ms ${HOME_C.ease}, box-shadow 200ms ${HOME_C.ease}` }}>
+            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', background: on ? 'var(--qc-accent-fill)' : 'transparent', boxShadow: on ? `0 5px 11px -4px ${C.accentGlow}` : 'none', color: on ? C.onBrown : C.ink2, fontSize: 13, fontWeight: 800, transition: `background 200ms ${HOME_C.ease}, color 200ms ${HOME_C.ease}, box-shadow 200ms ${HOME_C.ease}` }}>
             {o.l}
           </button>
         );

@@ -621,7 +621,7 @@ export default function TuketimIstatistikleriPanel({
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.ink1 }}>
               Tüketim Kayıtları <span style={{ color: C.ink3 }}>({sortedData.length})</span>
             </h3>
-            {showAll && <Pill tone="amber">TÜMÜ GÖSTERİLİYOR</Pill>}
+            {showAll && <Pill tone="amber">Tümü gösteriliyor</Pill>}
             {!isDataFetched && <Pill>Son 500 kayıt gösteriliyor</Pill>}
             {isDataFetched && <Pill tone="ok">Tarih aralığı yüklendi ({activeData.length} kayıt)</Pill>}
             {isFetching && (

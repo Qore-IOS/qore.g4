@@ -218,7 +218,7 @@ export const ML_CSS = `
   --clay-inset: inset 0 2px 5px rgba(178,160,128,0.30), inset 0 -1px 0 rgba(255,255,255,0.55);
   --clay-flat: inset 0 1px 1px rgba(255,255,255,0.85), 0 4px 12px -7px rgba(150,128,96,0.28);
   --ease-fluid: cubic-bezier(.22, 1, .36, 1);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--qc-font);
   color: var(--ink-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
