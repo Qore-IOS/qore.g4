@@ -353,13 +353,13 @@ export default function KullaniciPanel() {
                 />
               </div>
               <Card className="dashboard-kpi-mini border-border/50">
-                <CardContent className="p-3">
+                <CardContent className="p-3 sm:p-3 md:p-3">
                   <p className="text-xs text-muted-foreground">Toplam Kullanıcı</p>
                   <p className="text-xl font-semibold">{users.length}</p>
                 </CardContent>
               </Card>
               <Card className="dashboard-kpi-mini border-border/50">
-                <CardContent className="p-3">
+                <CardContent className="p-3 sm:p-3 md:p-3">
                   <p className="text-xs text-muted-foreground">Filtrelenen Sonuç</p>
                   <p className="text-xl font-semibold">{filteredUsers.length}</p>
                 </CardContent>
