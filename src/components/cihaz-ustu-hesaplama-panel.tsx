@@ -38,6 +38,7 @@ import {
   C, AC, useMode, ClayPage, RaporHead, Card, SoftBtn, PrimaryBtn,
   Dropdown, FieldLabel, UploadZone, EmptyBlock,
 } from '@/components/raporlama/rapor-kit';
+import { accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -476,7 +477,7 @@ export default function CihazUstuHesaplamaPanel() {
           {pendingDocs.length > 0 && (
             card(
               <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', alignItems: mobile ? 'stretch' : 'center', gap: 12 }}>
-                <span style={{ display: 'inline-flex', flexShrink: 0, color: '#9A6F1E' }}><FileText size={18} /></span>
+                <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--qc-warn-ink)' }}><FileText size={18} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 800, color: C.ink1 }}>Sayım ekranından gelen bekleyen dosya var</div>
                   <div style={{ fontSize: 13, fontWeight: 500, color: C.ink2, marginTop: 3, lineHeight: 1.45 }}>
@@ -531,7 +532,7 @@ export default function CihazUstuHesaplamaPanel() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
               {files.map((file, i) => (
                 <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 13px', borderRadius: 999, background: C.surface2, boxShadow: C.clayInset, fontSize: 13, fontWeight: 600, color: C.ink1, maxWidth: '100%' }}>
-                  <FileText size={15} style={{ color: AC.primary, flexShrink: 0 }} />
+                  <FileText size={15} style={{ color: accentInk(AC), flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>{file.name}</span>
                   <button type="button" onClick={() => removeFile(i)} aria-label="Kaldır" style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: C.ink3, flexShrink: 0 }}>
                     <X size={14} />
@@ -679,7 +680,7 @@ export default function CihazUstuHesaplamaPanel() {
                             <td style={tdStyle()}>{r.stokAdi}</td>
                             <td style={tdStyle()}>{r.testAdi || '—'}</td>
                             <td style={{ ...tdStyle(), color: C.ink3 }}>{r.matchedTests.join(', ') || '—'}</td>
-                            <td style={{ ...tdStyle('right'), fontWeight: 800, color: AC.primary }}>{r.available}</td>
+                            <td style={{ ...tdStyle('right'), fontWeight: 800, color: accentInk(AC) }}>{r.available}</td>
                             <td style={tdStyle('right')}>
                               {isAnchor && (
                                 <div style={{ display: 'inline-flex', gap: 6 }}>

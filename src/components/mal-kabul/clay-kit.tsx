@@ -160,7 +160,7 @@ export function MkTopStepper({ active }: { active: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0,
-                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
+                background: done ? 'var(--qc-success-glass)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
                 boxShadow: done
                   ? '0 5px 14px -5px rgba(111,181,133,0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
                   : cur
@@ -286,7 +286,7 @@ function MkReadyView({ lastItem, lotCount, unitCount, pulse, onReload, feedback 
                 <span style={{ fontSize: 12, fontWeight: 600, color: C.ink2 }}>Bu üründen</span>
                 <span key={lastItem.qty} style={{
                   display: 'inline-flex', alignItems: 'baseline', gap: 4, padding: '5px 12px', borderRadius: C.radiusPill,
-                  background: 'linear-gradient(180deg, #8FD3A6, #6FB585)',
+                  background: 'var(--qc-success-glass)',
                   boxShadow: '0 5px 11px -5px rgba(111,181,133,0.7), inset 0 1px 0 rgba(255,255,255,0.4)',
                   color: '#fff', animation: pulse ? 'mkCountPop 480ms ease' : 'none',
                 }}>
@@ -363,7 +363,7 @@ function MkPreparingView({ stage, pct, onReload }: { stage: number; pct: number;
               }}>
                 {done ? <Check size={14} /> : loading ? <span style={{ display: 'inline-flex', animation: 'mkSpin 1s linear infinite' }}><RefreshCw size={13} /></span> : <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.ink3 }} />}
               </span>
-              <span style={{ fontSize: 11.5, fontWeight: 700, color: done ? C.waterDeep : loading ? '#9A6F1E' : C.ink2, lineHeight: 1.2 }}>{label}</span>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: done ? C.waterDeep : loading ? 'var(--qc-warn-ink)' : C.ink2, lineHeight: 1.2 }}>{label}</span>
             </div>
           );
         })}
@@ -409,7 +409,7 @@ export function MkAddPanel({ ready, onTekli, onSeri, onManual, onIrsaliye, onDep
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <span style={{ fontSize: 11.5, fontWeight: 700, color: C.ink3, letterSpacing: '0.07em', textTransform: 'uppercase' }}>Ürün Ekle</span>
         {!ready && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: '#9A6F1E', fontSize: 11, fontWeight: 700 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 11, fontWeight: 700 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.amber }} /> Hazırlanıyor
           </span>
         )}
@@ -452,7 +452,7 @@ export function MkAcceptBtn({ count, onClick, disabled, loading, label }: { coun
       style={{
         all: 'unset', cursor: (on && !loading) ? 'pointer' : 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: 10, height: 50, padding: '0 26px',
         borderRadius: C.radiusSm,
-        background: on ? 'linear-gradient(180deg, #8FD3A6 0%, #6FB585 100%)' : C.surface2,
+        background: on ? 'var(--qc-success-glass)' : C.surface2,
         boxShadow: on
           ? (p
               ? 'inset 0 3px 8px rgba(40,110,70,0.35), 0 2px 6px -4px rgba(111,181,133,0.3)'
@@ -478,7 +478,7 @@ export function MkAcceptBtn({ count, onClick, disabled, loading, label }: { coun
 
 // ── Small chips for product rows ─────────────────────────────────────────────
 export function MkWarnChip({ children }: { children: React.ReactNode }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: C.radiusPill, background: C.amberSoft, color: '#9A6F1E', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>;
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: C.radiusPill, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>;
 }
 export function MkGoodChip({ children, mono }: { children: React.ReactNode; mono?: boolean }) {
   return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: C.radiusPill, background: C.surface2, boxShadow: C.clayInset, color: C.ink1, fontSize: 12.5, fontWeight: 700, fontFamily: mono ? 'ui-monospace, monospace' : 'inherit', whiteSpace: 'nowrap' }}>{children}</span>;

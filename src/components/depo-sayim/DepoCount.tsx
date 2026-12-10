@@ -16,6 +16,7 @@ import {
   type LabGroup, type ProductGroup, type CountState, emptyCount,
   countedOf, isCountedRow, saveDepoCount, type SaveSummary,
 } from './depo-logic';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 interface Props {
   ac?: Accent; mode: Mode;
@@ -325,7 +326,7 @@ export default function DepoCount({ ac = AC, mode, depot, groups, productCodes, 
               <span style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-3)', display: 'inline-flex' }}><MLIco.search s={17} /></span>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün ara…" style={{ width: '100%', boxSizing: 'border-box', height: 46, padding: '0 16px 0 42px', borderRadius: 'var(--radius-pill)', border: 'none', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', color: 'var(--ink-1)', fontSize: 14.5, fontWeight: 500, fontFamily: 'inherit', outline: 'none' }} />
             </div>
-            <button onClick={() => setOnlyEmpty(v => !v)} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, height: 46, padding: '0 16px', borderRadius: 'var(--radius-pill)', background: onlyEmpty ? `${ac.primary}16` : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: onlyEmpty ? `inset 0 0 0 1.5px ${ac.primary}66` : 'var(--clay)', color: onlyEmpty ? ac.primary : 'var(--ink-2)', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap' }}><MLIco.filter s={15} /> Sadece Sayılmayanlar</button>
+            <button onClick={() => setOnlyEmpty(v => !v)} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, height: 46, padding: '0 16px', borderRadius: 'var(--radius-pill)', background: onlyEmpty ? `${tint(ac.primary, 0x16)}` : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: onlyEmpty ? `inset 0 0 0 1.5px ${tint(ac.primary, 0x66)}` : 'var(--clay)', color: onlyEmpty ? ac.primary : 'var(--ink-2)', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap' }}><MLIco.filter s={15} /> Sadece Sayılmayanlar</button>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -400,7 +401,7 @@ const LabRail = ({ groups, active, setActive, ac, labStat, bare }: any) => {
       {groups.map((g: LabGroup) => {
         const s = labStat(g), on = g.labId === active, full = s.pct === 100;
         return (
-          <button key={g.labId} onClick={() => setActive(g.labId)} style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 13px', borderRadius: 'var(--radius)', background: on ? `linear-gradient(180deg, ${ac.accent}22, ${ac.primary}18)` : 'transparent', boxShadow: on ? `inset 0 0 0 1.5px ${ac.primary}66` : 'none', transition: 'all 200ms var(--ease-fluid)' }}>
+          <button key={g.labId} onClick={() => setActive(g.labId)} style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 13px', borderRadius: 'var(--radius)', background: on ? `linear-gradient(180deg, ${tint(ac.accent, 0x22)}, ${tint(ac.primary, 0x18)})` : 'transparent', boxShadow: on ? `inset 0 0 0 1.5px ${tint(ac.primary, 0x66)}` : 'none', transition: 'all 200ms var(--ease-fluid)' }}>
             <MlRing pct={s.pct} size={38} thickness={5} color={full ? 'var(--water-solid)' : (on ? ac.primary : undefined)} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: on ? 'var(--ink-1)' : 'var(--ink-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.labName}</div>
@@ -446,10 +447,10 @@ const ProductRow = ({ p, i, ac, mobile, state, expanded, onToggleExpand, onManua
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink-3)', fontFamily: 'ui-monospace, monospace' }}>{p.stokKodu}</span>
               {grup && <span style={{ padding: '2px 9px', borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', fontSize: 11, fontWeight: 700, color: 'var(--ink-2)' }}>{grup}</span>}
-              {p.serial && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 9px', borderRadius: 'var(--radius-pill)', background: `${ac.primary}14`, color: ac.primary, fontSize: 11, fontWeight: 800 }}><MLIco.tag s={12} /> Seri No</span>}
+              {p.serial && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 9px', borderRadius: 'var(--radius-pill)', background: `${tint(ac.primary, 0x14)}`, color: accentInk(ac), fontSize: 11, fontWeight: 800 }}><MLIco.tag s={12} /> Seri No</span>}
             </div>
           </div>
-          <button onClick={onComplete} aria-label="Satırı tamamla" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: isC ? '#fff' : 'var(--ink-3)', background: isC ? 'radial-gradient(circle at 32% 28%, #8FD3A6, var(--water-solid))' : 'var(--surface-2)', boxShadow: isC ? '0 6px 13px -4px rgba(111,181,133,0.6)' : 'var(--clay-inset)', border: isC ? 'none' : '2px solid var(--ink-3)', boxSizing: 'border-box', transition: 'all 240ms var(--ease-fluid)' }}><MLIco.check s={19} /></button>
+          <button onClick={onComplete} aria-label="Satırı tamamla" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: isC ? '#fff' : 'var(--ink-3)', background: isC ? 'var(--qc-success-glass)' : 'var(--surface-2)', boxShadow: isC ? '0 6px 13px -4px rgba(111,181,133,0.6)' : 'var(--clay-inset)', border: isC ? 'none' : '2px solid var(--ink-3)', boxSizing: 'border-box', transition: 'all 240ms var(--ease-fluid)' }}><MLIco.check s={19} /></button>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: mobile ? '1fr 1fr' : '1fr 1fr 1.3fr', gap: 10, alignItems: 'stretch' }}>
@@ -466,7 +467,7 @@ const ProductRow = ({ p, i, ac, mobile, state, expanded, onToggleExpand, onManua
               style={{ width: '100%', boxSizing: 'border-box', border: 'none', background: 'transparent', outline: 'none', fontSize: 26, fontWeight: 800, color: 'var(--ink-1)', fontFamily: 'inherit', marginTop: 2, letterSpacing: '-0.01em' }} />
           </div>
           {/* fark / result */}
-          <div style={{ gridColumn: mobile ? '1 / -1' : 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 18px', borderRadius: 'var(--radius)', background: isC ? (diff === 0 ? 'linear-gradient(135deg, #8FD3A6, var(--water-solid))' : `linear-gradient(135deg, ${ac.accent}, ${ac.primary})`) : 'var(--surface-2)', boxShadow: isC ? `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -8px ${ac.glow}` : 'var(--clay-inset)', transition: 'all 300ms var(--ease-fluid)' }}>
+          <div style={{ gridColumn: mobile ? '1 / -1' : 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 18px', borderRadius: 'var(--radius)', background: isC ? (diff === 0 ? 'var(--qc-success-glass)' : `linear-gradient(135deg, ${ac.accent}, ${ac.primary})`) : 'var(--surface-2)', boxShadow: isC ? `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -8px ${ac.glow}` : 'var(--clay-inset)', transition: 'all 300ms var(--ease-fluid)' }}>
             <div>
               <div style={{ fontSize: 10.5, fontWeight: 700, color: isC ? 'rgba(255,255,255,0.85)' : 'var(--ink-3)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Fark</div>
               <div style={{ fontSize: mobile ? 26 : 30, fontWeight: 800, color: isC ? '#fff' : 'var(--ink-1)', letterSpacing: '-0.02em' }}>{diff > 0 ? '+' : ''}{diff}</div>
@@ -487,7 +488,7 @@ const ProductRow = ({ p, i, ac, mobile, state, expanded, onToggleExpand, onManua
               {p.serials.map((sn: string) => {
                 const on = scanned.has(sn);
                 return (
-                  <button key={sn} onClick={() => onToggleSerial(sn)} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 'var(--radius-pill)', fontFamily: 'ui-monospace, monospace', fontSize: 12, fontWeight: 700, color: on ? '#fff' : 'var(--ink-2)', background: on ? 'radial-gradient(circle at 32% 28%, #8FD3A6, var(--water-solid))' : 'var(--surface-hi)', boxShadow: on ? '0 4px 10px -4px rgba(111,181,133,0.6)' : 'var(--clay-flat)' }}>
+                  <button key={sn} onClick={() => onToggleSerial(sn)} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 'var(--radius-pill)', fontFamily: 'ui-monospace, monospace', fontSize: 12, fontWeight: 700, color: on ? '#fff' : 'var(--ink-2)', background: on ? 'var(--qc-success-glass)' : 'var(--surface-hi)', boxShadow: on ? '0 4px 10px -4px rgba(111,181,133,0.6)' : 'var(--clay-flat)' }}>
                     {on && <MLIco.check s={12} />}{sn}
                   </button>
                 );

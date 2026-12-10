@@ -128,7 +128,7 @@ function GreenBtn({
         height: 52, padding: '0 24px', borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, #8FD3A6 0%, ${C.waterSolid} 100%)`,
+          : 'var(--qc-success-glass)',
         boxShadow: disabled ? C.clayInset : pressed
           ? 'inset 0 3px 7px rgba(30,100,60,0.28)'
           : 'inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px rgba(111,181,133,0.5)',

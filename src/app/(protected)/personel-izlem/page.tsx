@@ -25,6 +25,7 @@ import {
   ClayPage, PageHead, Card, CardHead, KpiTile, Pill, GhostBtn, Segmented,
   RoleChip, ClayLoader, C, AC, PAL, useMode, fmtInt,
 } from '@/components/cihaz-yonetimi/clay-kit';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -53,7 +54,7 @@ function ClayScoreRing({ score, size = 96 }: { score: number; size?: number }) {
         <defs>
           <linearGradient id={`csr${uid}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={color} />
-            <stop offset="100%" stopColor={color + 'aa'} />
+            <stop offset="100%" stopColor={tint(color, 0xaa)} />
           </linearGradient>
         </defs>
         <circle cx={cx} cy={cx} r={r} fill="none" stroke={C.surface2} strokeWidth={sw} />
@@ -104,7 +105,7 @@ function MetricTile({
     }}>
       <span style={{
         width: 30, height: 30, flexShrink: 0, borderRadius: 9, display: 'grid', placeItems: 'center',
-        color: emphasize ? C.danger : AC.primary, background: emphasize ? 'rgba(192,121,106,0.14)' : AC.primary + '16',
+        color: emphasize ? C.danger : AC.primary, background: emphasize ? 'rgba(192,121,106,0.14)' : tint(AC.primary, 0x16),
         boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)',
       }}>
         <Icon size={15} />
@@ -127,7 +128,7 @@ function roleChipKey(role: string): 'tech' | 'app' | 'admin' {
 function PenaltyStrip({ icon: Icon, label, detail, score, tone = 'danger' }: {
   icon: React.ElementType; label: string; detail: string; score: number; tone?: 'danger' | 'amber';
 }) {
-  const c = tone === 'danger' ? C.danger : '#9A6F1E';
+  const c = tone === 'danger' ? C.danger : 'var(--qc-warn-ink)';
   const bg = tone === 'danger' ? 'rgba(192,121,106,0.10)' : C.amberSoft;
   return (
     <div style={{
@@ -270,7 +271,7 @@ function DetailedMetricRow({
     }}>
       <span style={{
         width: 38, height: 38, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center',
-        color: isNegative ? C.danger : AC.primary, background: isNegative ? 'rgba(192,121,106,0.14)' : AC.primary + '16',
+        color: isNegative ? C.danger : AC.primary, background: isNegative ? 'rgba(192,121,106,0.14)' : tint(AC.primary, 0x16),
         boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)',
       }}>
         <Icon size={19} />
@@ -280,7 +281,7 @@ function DetailedMetricRow({
           <span style={{ fontSize: 12.5, fontWeight: 700, color: C.ink2 }}>{label}</span>
           <span style={{
             flexShrink: 0, padding: '2px 9px', borderRadius: C.radiusPill, fontSize: 12, fontWeight: 800, fontVariantNumeric: 'tabular-nums',
-            color: isNegative ? C.danger : barCol, background: isNegative ? 'rgba(192,121,106,0.14)' : barCol + '22',
+            color: isNegative ? C.danger : barCol, background: isNegative ? 'rgba(192,121,106,0.14)' : tint(barCol, 0x22),
           }}>
             {isNegative ? score : `+${score.toFixed(1)}`} / {maxScore}
           </span>
@@ -289,7 +290,7 @@ function DetailedMetricRow({
         {subValue && <div style={{ fontSize: 11.5, fontWeight: 600, color: C.ink3 }}>{subValue}</div>}
         {!isNegative && (
           <div style={{ marginTop: 8, height: 8, borderRadius: 99, background: C.surface, boxShadow: C.clayInset, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${percentage}%`, borderRadius: 99, background: `linear-gradient(90deg, ${barCol}cc, ${barCol})` }} />
+            <div style={{ height: '100%', width: `${percentage}%`, borderRadius: 99, background: `linear-gradient(90deg, ${tint(barCol, 0xcc)}, ${barCol})` }} />
           </div>
         )}
       </div>
@@ -387,7 +388,7 @@ function ComparisonMetricRow({
   const chip = (s: number) => {
     const c = isNegative ? C.danger : s >= Math.abs(maxScore) * 0.7 ? PAL.ready : s >= Math.abs(maxScore) * 0.4 ? PAL.tech : C.amber;
     return (
-      <span style={{ padding: '2px 9px', borderRadius: C.radiusPill, fontSize: 11.5, fontWeight: 800, color: c, background: c + '22', fontVariantNumeric: 'tabular-nums' }}>
+      <span style={{ padding: '2px 9px', borderRadius: C.radiusPill, fontSize: 11.5, fontWeight: 800, color: c, background: tint(c, 0x22), fontVariantNumeric: 'tabular-nums' }}>
         {isNegative ? s : `+${s.toFixed(1)}`}
       </span>
     );
@@ -402,7 +403,7 @@ function ComparisonMetricRow({
         <div style={{ marginTop: 3 }}>{chip(score1)}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-        <span style={{ width: 32, height: 32, borderRadius: 10, display: 'grid', placeItems: 'center', color: AC.primary, background: AC.primary + '16', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}>
+        <span style={{ width: 32, height: 32, borderRadius: 10, display: 'grid', placeItems: 'center', color: accentInk(AC), background: tint(AC.primary, 0x16), boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}>
           <Icon size={16} />
         </span>
         <span style={{ fontSize: 10.5, fontWeight: 700, color: C.ink3, textAlign: 'center', maxWidth: 90 }}>{label}</span>
@@ -876,10 +877,10 @@ export default function PersonelIzlemPage() {
 
         {/* Compare mode selector */}
         {selectedPersonnel && isCompareMode && (
-          <div style={{ marginTop: 14, padding: 12, borderRadius: C.radiusSm, background: AC.primary + '0f', boxShadow: `inset 0 0 0 1.5px ${AC.primary}33` }}>
+          <div style={{ marginTop: 14, padding: 12, borderRadius: C.radiusSm, background: tint(AC.primary, 0x0f), boxShadow: `inset 0 0 0 1.5px ${tint(AC.primary, 0x33)}` }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: C.ink1 }}>
-                <GitCompare size={15} style={{ color: AC.primary }} /> Karşılaştırılacak personeli seçin:
+                <GitCompare size={15} style={{ color: accentInk(AC) }} /> Karşılaştırılacak personeli seçin:
               </span>
               <div style={{ flex: 1, minWidth: 180 }}>
                 <ClaySelect id="compare" value={comparePersonnelId} onChange={setComparePersonnelId}>

@@ -2760,7 +2760,7 @@ export default function AnaPanel(props: AnaPanelProps) {
               <strong style={{ color: MK_C.accent }}>{totalScannedQuantity}</strong>
             </span>
             {scannedItems.some(i => !i.isProcessed && (!i.rafAdresi || !i.irsaliyeNumarasi)) && (
-              <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: MK_C.radiusPill, background: MK_C.amberSoft, fontSize: 13, fontWeight: 700, color: '#9A6F1E' }}>
+              <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: MK_C.radiusPill, background: MK_C.amberSoft, fontSize: 13, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>
                 <AlertTriangle className="h-3.5 w-3.5" /> Bazı ürünlerde adres / irsaliye eksik
               </span>
             )}

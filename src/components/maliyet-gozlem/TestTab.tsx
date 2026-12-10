@@ -48,6 +48,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { TabExportHandlers } from './MaliyetGozlemMerkezi';
 import { Loader2, ChevronDown, ChevronsUpDown, Search, Check, X } from 'lucide-react';
 import { LabSelector } from '@/components/common/LabSelector';
+import { tint } from '@/lib/accent-fill';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Filtre satırı (lab + tek/çoklu seçim)
@@ -893,7 +894,7 @@ function TestRow({ result, expanded, onToggle, maxTotal, stockLabel = 'Stok (anl
           </div>
         </div>
         {expanded && (
-          <div style={{ background: 'var(--mg-surface-2)', borderRadius: 12, padding: '12px 14px 14px', marginTop: -4, marginBottom: 8, border: `1px solid ${c}33` }}>
+          <div style={{ background: 'var(--mg-surface-2)', borderRadius: 12, padding: '12px 14px 14px', marginTop: -4, marginBottom: 8, border: `1px solid ${tint(c, 0x33)}` }}>
             <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--mg-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>
               Test Maliyeti (Yalnız Ürün Stoğu)
             </div>
@@ -1029,7 +1030,7 @@ function TestRow({ result, expanded, onToggle, maxTotal, stockLabel = 'Stok (anl
                 width: `${totalPct}%`,
                 background: c,
                 borderRadius: 2,
-                boxShadow: `0 0 8px ${c}80`,
+                boxShadow: `0 0 8px ${tint(c, 0x80)}`,
                 transition: 'width 0.7s',
               }}
             />
@@ -1075,7 +1076,7 @@ function TestRow({ result, expanded, onToggle, maxTotal, stockLabel = 'Stok (anl
             padding: '20px 22px 22px',
             marginTop: -6,
             marginBottom: 6,
-            border: `1px solid ${c}33`,
+            border: `1px solid ${tint(c, 0x33)}`,
             animation: 'mg-fadeInDown 0.3s ease',
           }}
         >
@@ -1188,7 +1189,7 @@ function TestRow({ result, expanded, onToggle, maxTotal, stockLabel = 'Stok (anl
                   </div>
                   <div style={{ fontSize: 10, color: 'var(--mg-muted)', marginTop: 4 }}>test (teorik)</div>
                 </div>
-                <div style={{ background: 'var(--mg-surface)', padding: '12px 14px', borderRadius: 10, border: `1px solid ${c}55`, gridColumn: 'span 2' }}>
+                <div style={{ background: 'var(--mg-surface)', padding: '12px 14px', borderRadius: 10, border: `1px solid ${tint(c, 0x55)}`, gridColumn: 'span 2' }}>
                   <div
                     style={{
                       fontSize: 10,

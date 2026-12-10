@@ -3348,7 +3348,7 @@ export default function YedekParcaTransferPage() {
                     </div>
                     <span className="text-xs font-bold" style={{ color: 'var(--dashboard-text)' }}>x{row.quantity} {row.anaBirim ? row.anaBirim.toLocaleLowerCase('tr-TR') : 'adet'}</span>
                     <span className="text-[10px]" style={{ color: 'var(--dashboard-muted)' }}>→ {row.targetName}</span>
-                    <button onClick={() => removeTransferRow(row.id)} className="p-1 rounded-lg hover:bg-black/5"><Trash2 className="w-3 h-3" style={{ color: '#B91C1C' }} /></button>
+                    <button onClick={() => removeTransferRow(row.id)} className="p-1 rounded-lg hover:bg-black/5"><Trash2 className="w-3 h-3" style={{ color: 'var(--qc-danger-ink)' }} /></button>
                   </div>
                 ))}
               </div>
@@ -3387,7 +3387,7 @@ export default function YedekParcaTransferPage() {
                     <button onClick={() => approveBorrowedPart(item)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-white transition-all hover:opacity-90 active:scale-95" style={{ background: '#16A34A' }}><CheckCircle className="w-3 h-3" /> Onayla</button>
                     <button onClick={() => rejectBorrowedPart(item)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-white transition-all hover:opacity-90 active:scale-95" style={{ background: '#B91C1C' }}><XCircle className="w-3 h-3" /> Reddet</button>
                     <button onClick={() => deleteBorrowedPart(item)} className="p-1.5 rounded-lg hover:bg-black/5 transition-all active:scale-95" title="Borç Kaydını Sil">
-                      <Trash2 className="w-3.5 h-3.5" style={{ color: '#B91C1C' }} />
+                      <Trash2 className="w-3.5 h-3.5" style={{ color: 'var(--qc-danger-ink)' }} />
                     </button>
                   </>
                 )}
@@ -3719,7 +3719,7 @@ export default function YedekParcaTransferPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="text-xs font-semibold truncate" style={{ color: 'var(--dashboard-text)' }}>{group.stokAdi}</p>
-                        {group.cihazGrubu && <span className="inline-flex px-1.5 py-0.5 rounded text-[9px] font-medium flex-shrink-0" style={{ background: 'rgba(245,158,11,.10)', color: '#B45309' }}>{group.cihazGrubu}</span>}
+                        {group.cihazGrubu && <span className="inline-flex px-1.5 py-0.5 rounded text-[9px] font-medium flex-shrink-0" style={{ background: 'rgba(245,158,11,.10)', color: 'var(--qc-warn-ink)' }}>{group.cihazGrubu}</span>}
                       </div>
                       <p className="text-[10px] font-mono" style={{ color: 'var(--dashboard-muted)' }}>{group.stokKodu} · {format(group.earliestDate, 'dd.MM.yyyy', { locale: tr })}</p>
                       <p className="text-[10px]" style={{ color: 'var(--dashboard-muted)' }}>Adres: {(group.entries[0]?.address || '').trim() || '—'}</p>
@@ -3728,7 +3728,7 @@ export default function YedekParcaTransferPage() {
                       <span className="cihaz-pressed px-2 py-0.5 text-xs font-bold" style={{ borderRadius: 8, color: 'var(--dashboard-text)' }}>{group.totalQuantity}</span>
                       <button onClick={(e) => { e.stopPropagation(); openDepoQuantityEditor(group); }} className="p-1 rounded-lg hover:bg-black/5 transition" title="Düzenle"><Pencil className="w-3 h-3" style={{ color: 'var(--dashboard-muted)' }} /></button>
                       {isAdmin && (
-                        <button onClick={(e) => { e.stopPropagation(); deleteDepotStockGroup(group); }} className="p-1 rounded-lg hover:bg-red-50 transition" title="Stok satırını sil"><Trash2 className="w-3 h-3" style={{ color: '#B91C1C' }} /></button>
+                        <button onClick={(e) => { e.stopPropagation(); deleteDepotStockGroup(group); }} className="p-1 rounded-lg hover:bg-red-50 transition" title="Stok satırını sil"><Trash2 className="w-3 h-3" style={{ color: 'var(--qc-danger-ink)' }} /></button>
                       )}
                       {group.serialNumbers.length > 0 ? (
                         isExpanded ? <ChevronUp className="w-3.5 h-3.5" style={{ color: 'var(--dashboard-muted)' }} /> : <div className="flex items-center gap-0.5"><Hash className="w-2.5 h-2.5" style={{ color: 'var(--dashboard-muted)' }} /><span className="text-[10px]" style={{ color: 'var(--dashboard-muted)' }}>{group.serialNumbers.length}</span><ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--dashboard-muted)' }} /></div>
@@ -3749,7 +3749,7 @@ export default function YedekParcaTransferPage() {
                                 {sn.hucreNumarasi ? <span style={{ color: '#7C3AED', fontWeight: 600 }}>H:{sn.hucreNumarasi}</span> : null}
                                 <span style={{ color: 'var(--dashboard-muted)' }}>({format(sn.createdAt, 'dd.MM.yy', { locale: tr })})</span>
                                 {sn.address ? <span style={{ color: 'var(--dashboard-muted)' }}>[{sn.address}]</span> : null}
-                                <button onClick={(e) => { e.stopPropagation(); deleteSerialFromDepot(group, sn); }} className="ml-0.5 p-0.5 rounded hover:bg-black/5"><Trash2 className="w-2.5 h-2.5" style={{ color: '#B91C1C' }} /></button>
+                                <button onClick={(e) => { e.stopPropagation(); deleteSerialFromDepot(group, sn); }} className="ml-0.5 p-0.5 rounded hover:bg-black/5"><Trash2 className="w-2.5 h-2.5" style={{ color: 'var(--qc-danger-ink)' }} /></button>
                               </span>
                             ))}
                           </div>
@@ -4066,7 +4066,7 @@ export default function YedekParcaTransferPage() {
                                     <button
                                       onClick={(e) => { e.stopPropagation(); rejectTransfer(item); }}
                                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95 hover:bg-red-50"
-                                      style={{ color: '#B91C1C' }}
+                                      style={{ color: 'var(--qc-danger-ink)' }}
                                     >
                                       <XCircle className="w-3.5 h-3.5" /> Reddet
                                     </button>
@@ -4075,7 +4075,7 @@ export default function YedekParcaTransferPage() {
                                   <button
                                     onClick={(e) => { e.stopPropagation(); deletePersonnelStockItem(item); }}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all active:scale-95 hover:bg-red-50"
-                                    style={{ color: '#B91C1C' }}
+                                    style={{ color: 'var(--qc-danger-ink)' }}
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                     Stok Sil
@@ -4207,7 +4207,7 @@ export default function YedekParcaTransferPage() {
                           <button
                             onClick={() => rejectTransfer(item)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded-lg transition-all active:scale-95 hover:bg-red-50"
-                            style={{ color: '#B91C1C' }}
+                            style={{ color: 'var(--qc-danger-ink)' }}
                           >
                             <XCircle className="w-3 h-3" /> Reddet
                           </button>
@@ -4216,7 +4216,7 @@ export default function YedekParcaTransferPage() {
                         <button
                           onClick={() => deletePersonnelStockItem(item)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium rounded-lg transition-all active:scale-95 hover:bg-red-50"
-                          style={{ color: '#B91C1C' }}
+                          style={{ color: 'var(--qc-danger-ink)' }}
                         >
                           <Trash2 className="h-3 w-3" />
                           Stok Sil
@@ -4473,7 +4473,7 @@ export default function YedekParcaTransferPage() {
                             <button
                               onClick={() => deletePoolStockItem(item)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all active:scale-95 hover:bg-red-50"
-                              style={{ color: '#B91C1C' }}
+                              style={{ color: 'var(--qc-danger-ink)' }}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               Stok Sil
@@ -4550,7 +4550,7 @@ export default function YedekParcaTransferPage() {
                         <button
                           onClick={() => deletePoolStockItem(item)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-medium rounded-lg transition-all active:scale-95 hover:bg-red-50"
-                          style={{ color: '#B91C1C' }}
+                          style={{ color: 'var(--qc-danger-ink)' }}
                         >
                           <Trash2 className="h-3 w-3" />
                           Stok Sil
@@ -5035,7 +5035,7 @@ export default function YedekParcaTransferPage() {
     return (
       <div className="cihaz-shell flex items-center justify-center" style={{ minHeight: '100dvh' }}>
         <div className="cihaz-card-strong p-8 text-center space-y-3">
-          <h2 className="text-lg font-bold" style={{ color: '#B91C1C' }}>Yetkisiz Erişim</h2>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--qc-danger-ink)' }}>Yetkisiz Erişim</h2>
           <p className="text-sm" style={{ color: 'var(--dashboard-muted)' }}>Bu sayfaya erişim yetkiniz bulunmamaktadır.</p>
           <button onClick={() => router.back()} className="cihaz-tool-item px-4 py-2 text-sm font-medium" style={{ color: 'var(--dashboard-muted)' }}>Geri Dön</button>
         </div>
@@ -5165,7 +5165,7 @@ export default function YedekParcaTransferPage() {
                 <p className="text-sm font-semibold" style={{ color: 'var(--dashboard-text)' }}>{editingDepoGroup.stokAdi}</p>
                 <p className="text-xs font-mono" style={{ color: 'var(--dashboard-muted)' }}>{editingDepoGroup.stokKodu}</p>
                 {editingDepoGroup.serialNumbers.length > 0 && (
-                  <p className="text-xs mt-1" style={{ color: '#D97706' }}>Seri numaralı. Min adet: {editingDepoGroup.serialNumbers.length}</p>
+                  <p className="text-xs mt-1" style={{ color: 'var(--qc-warn-ink)' }}>Seri numaralı. Min adet: {editingDepoGroup.serialNumbers.length}</p>
                 )}
               </div>
               <div className="space-y-1.5">
@@ -5213,7 +5213,7 @@ export default function YedekParcaTransferPage() {
                   {pTransferTargetUid ? (
                     <div className="flex items-center justify-between px-3 py-2 rounded-xl border" style={{ background: 'var(--dashboard-pressed)', borderColor: 'var(--dashboard-stroke)' }}>
                       <span className="text-sm font-medium" style={{ color: 'var(--dashboard-text)' }}>{pTransferTargetName}</span>
-                      <button onClick={() => { setPTransferTargetUid(''); setPTransferTargetName(''); setPTransferSearchQuery(''); }} className="text-xs px-2 py-0.5 rounded-lg transition-all active:scale-95 hover:bg-black/5" style={{ color: '#B91C1C' }}>Değiştir</button>
+                      <button onClick={() => { setPTransferTargetUid(''); setPTransferTargetName(''); setPTransferSearchQuery(''); }} className="text-xs px-2 py-0.5 rounded-lg transition-all active:scale-95 hover:bg-black/5" style={{ color: 'var(--qc-danger-ink)' }}>Değiştir</button>
                     </div>
                   ) : (
                     <div className="rounded-xl border overflow-hidden" style={{ borderColor: 'var(--dashboard-stroke)' }}>
@@ -5317,9 +5317,9 @@ export default function YedekParcaTransferPage() {
                 <label className="text-xs font-semibold uppercase" style={{ color: 'var(--dashboard-muted)' }}>Parça Durumu</label>
                 <div className="grid grid-cols-3 gap-2">
                   {([
-                    { value: 'iyi', label: 'İyi', color: '#16A34A', bg: 'rgba(22,163,74,.1)' },
-                    { value: 'miad_gecmis', label: 'Miadı Geçmiş', color: '#D97706', bg: 'rgba(217,119,6,.1)' },
-                    { value: 'arizali', label: 'Arızalı', color: '#B91C1C', bg: 'rgba(185,28,28,.1)' },
+                    { value: 'iyi', label: 'İyi', color: 'var(--qc-success-ink)', bg: 'rgba(22,163,74,.1)' },
+                    { value: 'miad_gecmis', label: 'Miadı Geçmiş', color: 'var(--qc-warn-ink)', bg: 'rgba(217,119,6,.1)' },
+                    { value: 'arizali', label: 'Arızalı', color: 'var(--qc-danger-ink)', bg: 'rgba(185,28,28,.1)' },
                   ] as const).map(opt => (
                     <button
                       key={opt.value}
@@ -5340,7 +5340,7 @@ export default function YedekParcaTransferPage() {
                 <label className="text-xs font-semibold uppercase flex items-center gap-1" style={{ color: 'var(--dashboard-muted)' }}>
                   {returnCondition === 'arizali' ? 'Arıza Açıklaması' : returnCondition === 'miad_gecmis' ? 'Açıklama' : 'Açıklama (Opsiyonel)'}
                   {(returnCondition === 'arizali' || returnCondition === 'miad_gecmis') && (
-                    <span className="text-[10px] font-bold" style={{ color: '#B91C1C' }}>*</span>
+                    <span className="text-[10px] font-bold" style={{ color: 'var(--qc-danger-ink)' }}>*</span>
                   )}
                 </label>
                 <textarea
@@ -5413,7 +5413,7 @@ export default function YedekParcaTransferPage() {
                   <Input type="number" min={1} value={row.quantity} onChange={(e) => updateManualStockRow(row.id, 'quantity', Number(e.target.value))} disabled={!!row.serialNumber.trim()} className="!border-0 !ring-0 h-9 text-xs bg-white" style={{ borderRadius: 10 }} />
                 </div>
                 <div className="md:col-span-1 flex items-end">
-                  <button onClick={() => removeManualStockRow(row.id)} disabled={manualStockRows.length === 1} className="p-2 rounded-lg hover:bg-black/5 transition disabled:opacity-30"><Trash2 className="w-3.5 h-3.5" style={{ color: '#B91C1C' }} /></button>
+                  <button onClick={() => removeManualStockRow(row.id)} disabled={manualStockRows.length === 1} className="p-2 rounded-lg hover:bg-black/5 transition disabled:opacity-30"><Trash2 className="w-3.5 h-3.5" style={{ color: 'var(--qc-danger-ink)' }} /></button>
                 </div>
               </div>
             ))}

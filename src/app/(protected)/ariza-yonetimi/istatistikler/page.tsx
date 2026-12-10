@@ -39,6 +39,7 @@ import {
   useMode,
   fmtInt,
 } from '@/components/cihaz-yonetimi/clay-kit';
+import { tint } from '@/lib/accent-fill';
 
 // Fault definition type
 interface FaultDefinition {
@@ -741,7 +742,7 @@ export default function ArizaIstatistikleriPage() {
             unit="arıza"
             foot={
               <>
-                <span style={{ color: '#9A6F1E' }}>{fmtInt(stats.openFaults)} açık</span>
+                <span style={{ color: 'var(--qc-warn-ink)' }}>{fmtInt(stats.openFaults)} açık</span>
                 <span style={{ color: C.ink3 }}>·</span>
                 <span style={{ color: C.waterDeep }}>{fmtInt(stats.closedFaults)} çözüldü</span>
               </>
@@ -761,7 +762,7 @@ export default function ArizaIstatistikleriPage() {
               <span style={{ fontSize: 13, fontWeight: 600, color: C.ink3 }}>dakika</span>
             </div>
             <div style={{ height: 9, borderRadius: 99, background: C.surface2, boxShadow: C.clayInset, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${avgFillPct}%`, borderRadius: 99, background: `linear-gradient(90deg, ${avgBarColor}cc, ${avgBarColor})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)', transition: `width 500ms ${EASE}` }} />
+              <div style={{ height: '100%', width: `${avgFillPct}%`, borderRadius: 99, background: `linear-gradient(90deg, ${tint(avgBarColor, 0xcc)}, ${avgBarColor})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)', transition: `width 500ms ${EASE}` }} />
             </div>
             <div style={{ fontSize: 12, fontWeight: 700, color: performanceData.isOver ? C.danger : C.waterDeep }}>
               {performanceData.isOver
@@ -811,8 +812,8 @@ export default function ArizaIstatistikleriPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 7 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 800, color: highlight ? '#9A6F1E' : C.ink1 }}>{item.label}</span>
-                      <span style={{ fontSize: 15, fontWeight: 800, color: highlight ? '#9A6F1E' : C.ink1, fontVariantNumeric: 'tabular-nums' }}>{fmtInt(cnt)}</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 800, color: highlight ? 'var(--qc-warn-ink)' : C.ink1 }}>{item.label}</span>
+                      <span style={{ fontSize: 15, fontWeight: 800, color: highlight ? 'var(--qc-warn-ink)' : C.ink1, fontVariantNumeric: 'tabular-nums' }}>{fmtInt(cnt)}</span>
                     </div>
                     <div style={{ height: 14, borderRadius: 99, background: C.surface2, boxShadow: C.clayInset, overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: highlight ? `linear-gradient(90deg, ${C.amberA27}, ${C.amber})` : `linear-gradient(90deg, ${C.ink3A40}, ${C.ink3})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)' }} />

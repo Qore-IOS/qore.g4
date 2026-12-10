@@ -162,7 +162,7 @@ const CalendarConnect: React.FC<Props> = ({ ac, compact, refreshSignal, onConnec
                 {connected ? (
                   <button
                     onClick={() => disconnect(p)} disabled={busy === p} aria-label="Bağlantıyı kaldır"
-                    style={{ all: 'unset', cursor: busy === p ? 'default' : 'pointer', width: 36, height: 36, borderRadius: 10, display: 'grid', placeItems: 'center', color: 'var(--danger)', background: 'var(--surface-hi)', boxShadow: 'var(--clay-flat)', flexShrink: 0 }}
+                    style={{ all: 'unset', cursor: busy === p ? 'default' : 'pointer', width: 36, height: 36, borderRadius: 10, display: 'grid', placeItems: 'center', color: 'var(--qc-danger-ink)', background: 'var(--surface-hi)', boxShadow: 'var(--clay-flat)', flexShrink: 0 }}
                   >
                     {busy === p ? <Loader2 size={16} className="pl-spin" /> : <Unplug size={16} />}
                   </button>

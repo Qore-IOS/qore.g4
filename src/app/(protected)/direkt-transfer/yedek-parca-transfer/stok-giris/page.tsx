@@ -867,7 +867,7 @@ export default function YedekParcaStokGirisPage() {
     return (
       <div className="cihaz-shell flex items-center justify-center" style={{ minHeight: '100dvh' }}>
         <div className="cihaz-card-strong p-8 text-center space-y-3">
-          <h2 className="text-lg font-bold" style={{ color: '#B91C1C' }}>Yetkisiz Erişim</h2>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--qc-danger-ink)' }}>Yetkisiz Erişim</h2>
           <p className="text-sm" style={{ color: 'var(--dashboard-muted)' }}>Bu sayfaya erişim yetkiniz bulunmamaktadır.</p>
           <button onClick={() => router.back()} className="cihaz-tool-item px-4 py-2 text-sm font-medium" style={{ color: 'var(--dashboard-muted)' }}>Geri Dön</button>
         </div>
@@ -1060,7 +1060,7 @@ export default function YedekParcaStokGirisPage() {
                 style={{ borderRadius: 12 }}
               />
               {hucreNumarasi && !validateHucreNumarasi(hucreNumarasi) && (
-                <p className="text-[10px]" style={{ color: '#B91C1C' }}>1 harf + 4 rakam (örn: A1234)</p>
+                <p className="text-[10px]" style={{ color: 'var(--qc-danger-ink)' }}>1 harf + 4 rakam (örn: A1234)</p>
               )}
             </div>
 
@@ -1148,7 +1148,7 @@ export default function YedekParcaStokGirisPage() {
               {excelNotFoundProducts.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {excelNotFoundProducts.map((code, i) => (
-                    <span key={i} className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-medium" style={{ background: 'rgba(185,28,28,.10)', color: '#B91C1C' }}>{code}</span>
+                    <span key={i} className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-medium" style={{ background: 'rgba(185,28,28,.10)', color: 'var(--qc-danger-ink)' }}>{code}</span>
                   ))}
                 </div>
               )}
@@ -1168,8 +1168,8 @@ export default function YedekParcaStokGirisPage() {
             <div className="cihaz-card overflow-hidden" style={{ borderLeft: '3px solid #16A34A' }}>
               <div className="flex items-center justify-between p-3" style={{ background: 'rgba(22,163,74,.06)' }}>
                 <div className="flex items-center gap-1.5">
-                  <CheckCircle className="w-4 h-4" style={{ color: '#16A34A' }} />
-                  <span className="text-xs font-semibold" style={{ color: '#16A34A' }}>
+                  <CheckCircle className="w-4 h-4" style={{ color: 'var(--qc-success-ink)' }} />
+                  <span className="text-xs font-semibold" style={{ color: 'var(--qc-success-ink)' }}>
                     {excelRows.length} satır okundu ({excelRows.reduce((s, r) => s + r.quantity, 0)} adet)
                   </span>
                 </div>
@@ -1333,7 +1333,7 @@ export default function YedekParcaStokGirisPage() {
                     <td className="px-3 py-2.5" style={{ color: 'var(--dashboard-text)' }}>{row.stokAdi}</td>
                     <td className="px-3 py-2.5 hidden sm:table-cell">
                       {row.cihazGrubu ? (
-                        <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(245,158,11,.10)', color: '#B45309' }}>{row.cihazGrubu}</span>
+                        <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(245,158,11,.10)', color: 'var(--qc-warn-ink)' }}>{row.cihazGrubu}</span>
                       ) : <span style={{ color: 'var(--dashboard-muted)' }}>—</span>}
                     </td>
                     <td className="px-3 py-2.5 font-mono" style={{ color: row.serialNumber ? 'var(--dashboard-text)' : 'var(--dashboard-muted)' }}>
@@ -1345,7 +1345,7 @@ export default function YedekParcaStokGirisPage() {
                     <td className="px-3 py-2.5 text-right font-mono font-semibold" style={{ color: 'var(--dashboard-text)' }}>{row.quantity} {row.anaBirim ? row.anaBirim.toLocaleLowerCase('tr-TR') : 'adet'}</td>
                     <td className="px-2 py-2.5">
                       <button onClick={() => removeRow(row.id)} className="p-1 rounded-lg hover:bg-black/5 transition" title="Kaldır">
-                        <Trash2 className="w-3.5 h-3.5" style={{ color: '#B91C1C' }} />
+                        <Trash2 className="w-3.5 h-3.5" style={{ color: 'var(--qc-danger-ink)' }} />
                       </button>
                     </td>
                   </tr>

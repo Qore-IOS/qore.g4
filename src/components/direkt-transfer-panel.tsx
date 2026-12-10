@@ -250,9 +250,9 @@ function DTPreparingView({ stage, pct, onReload, loadError }: { stage: number; p
                   : loading ? <div style={{ display: 'inline-flex', animation: 'dtSpin 1s linear infinite' }}><RefreshCw size={13} /></div>
                   : <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.ink3 }} />}
               </span>
-              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: done ? C.waterDeep : loading ? '#9A6F1E' : C.ink2 }}>{s.label}</span>
+              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: done ? C.waterDeep : loading ? 'var(--qc-warn-ink)' : C.ink2 }}>{s.label}</span>
               {done && <span style={{ fontSize: 11.5, fontWeight: 700, color: C.waterDeep }}>Hazır</span>}
-              {loading && <span style={{ fontSize: 11.5, fontWeight: 700, color: '#9A6F1E' }}>Yükleniyor</span>}
+              {loading && <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>Yükleniyor</span>}
             </div>
           );
         })}
@@ -306,7 +306,7 @@ function DTScanStatusView({ lastItem, itemCount, totalAdet, pulse, onReload }: {
             <span key={lastItem.qty} style={{
               display: 'inline-flex', alignItems: 'baseline', gap: 4,
               padding: '6px 14px', borderRadius: C.radiusPill,
-              background: 'linear-gradient(180deg, #8FD3A6, #6FB585)',
+              background: 'var(--qc-success-glass)',
               boxShadow: '0 6px 12px -5px rgba(111,181,133,0.7), inset 0 1px 0 rgba(255,255,255,0.4)',
               color: '#fff', animation: pulse ? 'dtCountPop 480ms ease' : 'none',
             }}>
@@ -414,7 +414,7 @@ function DTStepper({ steps }: { steps: { label: string; done: boolean }[] }) {
             <div className="dt-step" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800,
-                background: s.done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
+                background: s.done ? 'var(--qc-success-glass)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
                 boxShadow: (s.done || cur) ? '0 5px 11px -4px rgba(150,128,96,0.4)' : C.clayInset,
                 color: (s.done || cur) ? '#fff' : C.ink3, transition: 'all 320ms ease',
               }}>
@@ -1759,7 +1759,7 @@ export default function DirektTransferPanel() {
 
             {/* Ürün Ekle */}
             <DTPanel title="Ürün Ekle" badge={!transferDataReady ? (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: '#9A6F1E', fontSize: 11, fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 11, fontWeight: 700 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.amber }} /> Hazırlanıyor
               </span>
             ) : undefined}>
@@ -1915,7 +1915,7 @@ export default function DirektTransferPanel() {
                     <strong style={{ color: C.accent }}>{stepperState.totalAdet}</strong>
                   </span>
                   {!isBorcMode && !selectedLabId && (
-                    <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: C.radiusPill, background: C.amberSoft, fontSize: 13, fontWeight: 700, color: '#9A6F1E' }}>
+                    <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: C.radiusPill, background: C.amberSoft, fontSize: 13, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>
                       <AlertTriangle size={13} /> Hedef laboratuvar seçin
                     </span>
                   )}

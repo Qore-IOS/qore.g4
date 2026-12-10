@@ -34,17 +34,18 @@ interface BekleyenIrsaliyelerPanelProps {
 }
 
 const clayPortalStyle: React.CSSProperties & Record<`--${string}`, string> = {
-  '--surface': '#FCFAF5',
-  '--surface-2': '#F5F1E8',
-  '--surface-hi': '#FFFFFF',
-  '--ink-1': '#3D382F',
-  '--ink-2': '#908872',
-  '--ink-3': '#BBB2A0',
-  '--line': 'rgba(90,72,40,0.07)',
-  '--accent': '#C98A57',
-  '--danger': '#C0796A',
+  // Portal (modal/sheet) opak yüzey ister; tema tokenleri iki temada da okunur.
+  '--surface': 'var(--qc-surface-solid)',
+  '--surface-2': 'var(--qc-surface-opaque)',
+  '--surface-hi': 'var(--qc-surface-solid)',
+  '--ink-1': 'var(--qc-ink1)',
+  '--ink-2': 'var(--qc-ink2)',
+  '--ink-3': 'var(--qc-ink3)',
+  '--line': 'var(--qc-line)',
+  '--accent': 'var(--qc-accent)',
+  '--danger': 'var(--qc-danger)',
   '--water-solid': '#6FB585',
-  '--water-deep': '#4E9E6B',
+  '--water-deep': 'var(--qc-water-deep)',
   '--radius': '24px',
   '--radius-sm': '16px',
   '--radius-lg': '32px',
@@ -290,12 +291,12 @@ export default function BekleyenIrsaliyelerPanel({
             display: grid;
             place-items: center;
             padding: 0;
-            color: #908872;
-            background: linear-gradient(180deg, #fff, #f5f1e8);
+            color: var(--qc-ink2);
+            background: linear-gradient(180deg, var(--qc-surface-solid), var(--qc-surface-opaque));
             box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 8px 18px -9px rgba(150,128,96,.42);
           }
           .lab-pending-trigger[data-has-items="true"] {
-            background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(124,168,222,.13)) !important;
+            background: linear-gradient(180deg, var(--surface-hi), color-mix(in srgb, #7CA8DE 13%, var(--surface-2))) !important;
           }
           .lab-pending-trigger[data-has-items="true"] .lab-pending-badge {
             animation: labPendingPulse 1.9s ease-in-out infinite;
@@ -342,7 +343,7 @@ export default function BekleyenIrsaliyelerPanel({
             minHeight: 44,
             padding: '0 16px',
             borderRadius: 'var(--radius-pill)',
-            color: items.length > 0 ? '#4E76B0' : 'var(--ink-2)',
+            color: items.length > 0 ? 'var(--qc-info-ink)' : 'var(--ink-2)',
             background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
             boxShadow: 'var(--clay)',
             fontSize: 13.5,
@@ -360,7 +361,7 @@ export default function BekleyenIrsaliyelerPanel({
             placeItems: 'center',
             borderRadius: 999,
             color: '#fff',
-            background: '#4E76B0',
+            background: '#3F65A0',
             fontSize: 12,
           }}>
             {loading ? '…' : items.length}
@@ -432,7 +433,7 @@ export default function BekleyenIrsaliyelerPanel({
                       }}
                     >
                       <span
-                        className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[12px] text-[#4E76B0]"
+                        className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[12px] text-[color:var(--qc-info-ink)]"
                         style={{ background: 'rgba(124,168,222,.16)' }}
                       >
                         <FileText size={21} />
@@ -533,7 +534,7 @@ export default function BekleyenIrsaliyelerPanel({
                   onClick={() => selectedIrsaliye && handleCancel(selectedIrsaliye)}
                   disabled={deleting === selectedIrsaliye?.id || transferring === selectedIrsaliye?.id}
                   className="rounded-2xl border-0"
-                  style={{ color: 'var(--danger)', background: 'var(--surface-2)', boxShadow: 'var(--clay)' }}
+                  style={{ color: 'var(--qc-danger-ink)', background: 'var(--surface-2)', boxShadow: 'var(--clay)' }}
                 >
                   {deleting === selectedIrsaliye?.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />}
                   İptal Et
@@ -542,7 +543,7 @@ export default function BekleyenIrsaliyelerPanel({
                   onClick={() => selectedIrsaliye && handleTransfer(selectedIrsaliye)}
                   disabled={transferring === selectedIrsaliye?.id || deleting === selectedIrsaliye?.id}
                   className="rounded-2xl border-0 text-white"
-                  style={{ background: 'linear-gradient(180deg, #8FD3A6, var(--water-solid))', boxShadow: '0 10px 18px -8px rgba(111,181,133,.6)' }}
+                  style={{ background: 'var(--qc-success-glass)', boxShadow: '0 10px 18px -8px rgba(31,97,57,.5)' }}
                 >
                   {transferring === selectedIrsaliye?.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-1 h-4 w-4" />}
                   Stoğa Aktar

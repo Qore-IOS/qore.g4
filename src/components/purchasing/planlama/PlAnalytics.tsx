@@ -6,6 +6,7 @@ import {
   plToday, plParse, isoOffset,
   type Task, type Mode, type Accent,
 } from './pl-primitives';
+import { tint } from '@/lib/accent-fill';
 
 interface Props {
   ac: Accent; mode: Mode; open: boolean; tasks: Task[]; onClose: () => void;
@@ -59,7 +60,7 @@ const PlAnalytics: React.FC<Props> = ({ ac, mode, open, tasks, onClose }) => {
               <div key={x.pk} style={{ display: 'grid', gridTemplateColumns: '70px 1fr 42px', gap: 12, alignItems: 'center' }}>
                 <span style={{ fontSize: 13, fontWeight: 700, color: x.p.ink }}>{x.p.label}</span>
                 <div style={{ height: 14, borderRadius: 99, background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${(x.n / maxPri) * 100}%`, borderRadius: 99, background: `linear-gradient(90deg, ${x.p.solid}, ${x.p.solid}cc)`, animation: `plGrowW 1000ms ${i * 130}ms var(--ease-fluid)` }} />
+                  <div style={{ height: '100%', width: `${(x.n / maxPri) * 100}%`, borderRadius: 99, background: `linear-gradient(90deg, ${x.p.solid}, ${tint(x.p.solid, 0xcc)})`, animation: `plGrowW 1000ms ${i * 130}ms var(--ease-fluid)` }} />
                 </div>
                 <span style={{ textAlign: 'right', fontSize: 15, fontWeight: 800, color: 'var(--ink-1)' }}>{x.n}</span>
               </div>

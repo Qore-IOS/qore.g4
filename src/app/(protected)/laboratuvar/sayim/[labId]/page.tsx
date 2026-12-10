@@ -49,7 +49,7 @@ import {
   productTotalTests,
   type CostByCurrency,
 } from '@/components/maliyet/ml-logic';
-import { accentFill } from '@/lib/accent-fill';
+import { accentFill, tint } from '@/lib/accent-fill';
 
 // ============================================================================
 // TYPES
@@ -161,7 +161,7 @@ interface LabToolChipProps {
 
 function LabToolChip({ ico, label, onClick, live, tone, compact, disabled }: LabToolChipProps) {
   const Icon = MLIco[ico];
-  const liveColor = tone === 'red' ? 'var(--danger)' : 'var(--water-deep)';
+  const liveColor = tone === 'red' ? 'var(--qc-danger-ink)' : 'var(--water-deep)';
   const liveBackground = tone === 'red' ? 'rgba(192,121,106,0.16)' : 'rgba(111,181,133,0.16)';
   return (
     <button
@@ -281,8 +281,8 @@ function ClayGroupRail({
                 gap: 11,
                 padding: '11px 12px',
                 borderRadius: 'var(--radius)',
-                background: selected ? `linear-gradient(180deg, ${ac.accent}22, ${ac.primary}18)` : 'transparent',
-                boxShadow: selected ? `inset 0 0 0 1.5px ${ac.primary}66` : 'none',
+                background: selected ? `linear-gradient(180deg, ${tint(ac.accent, 0x22)}, ${tint(ac.primary, 0x18)})` : 'transparent',
+                boxShadow: selected ? `inset 0 0 0 1.5px ${tint(ac.primary, 0x66)}` : 'none',
                 transition: 'all 200ms var(--ease-fluid)',
               }}
             >
@@ -408,14 +408,14 @@ function ClayLotCard({
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-3)', fontFamily: 'ui-monospace, monospace' }}>{product.stokKodu}</span>
               <MlPill style={{ padding: '3px 9px', fontSize: 10.5 }}>{lot.lot ? `Lot ${lot.lot}` : 'Lot —'} · {lot.miad || 'Miad —'}</MlPill>
               {urgent && (
-                <MlPill style={{ padding: '3px 9px', fontSize: 10.5, color: miadInfo.days < 0 || miadInfo.days <= 3 ? 'var(--danger)' : '#9A6F1E' }}>
+                <MlPill style={{ padding: '3px 9px', fontSize: 10.5, color: miadInfo.days < 0 || miadInfo.days <= 3 ? 'var(--qc-danger-ink)' : 'var(--qc-warn-ink)' }}>
                   {miadInfo.days < 0 ? 'Süresi geçmiş' : `${miadInfo.days} gün kaldı`}
                 </MlPill>
               )}
               {product.urunGrubu && <MlPill style={{ padding: '3px 9px', fontSize: 10.5 }}>{formatUrunGrubu(product.urunGrubu)}</MlPill>}
               {product.marka && <MlPill tone="accent" style={{ padding: '3px 9px', fontSize: 10.5 }}>{product.marka}</MlPill>}
               <MlPill tone="blue" style={{ padding: '3px 9px', fontSize: 10.5 }}><MLIco.box s={12} /> Kutu ×{packageValue}</MlPill>
-              {isOutOfStock && <MlPill style={{ padding: '3px 9px', fontSize: 10.5, color: 'var(--danger)' }}><PackageX size={12} /> Stokta Yok</MlPill>}
+              {isOutOfStock && <MlPill style={{ padding: '3px 9px', fontSize: 10.5, color: 'var(--qc-danger-ink)' }}><PackageX size={12} /> Stokta Yok</MlPill>}
             </div>
           </div>
           <button
@@ -433,7 +433,7 @@ function ClayLotCard({
               display: 'grid',
               placeItems: 'center',
               color: lot.counted ? '#fff' : 'var(--ink-3)',
-              background: lot.counted ? 'radial-gradient(circle at 32% 28%, #8FD3A6, var(--water-solid))' : 'var(--surface-2)',
+              background: lot.counted ? 'var(--qc-success-glass)' : 'var(--surface-2)',
               boxShadow: lot.counted ? '0 6px 13px -4px rgba(111,181,133,0.6)' : 'var(--clay-inset)',
               border: lot.counted ? 'none' : '2px solid var(--ink-3)',
               boxSizing: 'border-box',
@@ -1770,8 +1770,8 @@ export default function LaboratuvarSayimPage() {
                     height: 46,
                     padding: '0 16px',
                     borderRadius: 'var(--radius-pill)',
-                    background: showOnlyUncounted ? `${AC.primary}16` : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
-                    boxShadow: showOnlyUncounted ? `inset 0 0 0 1.5px ${AC.primary}66` : 'var(--clay)',
+                    background: showOnlyUncounted ? `${tint(AC.primary, 0x16)}` : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
+                    boxShadow: showOnlyUncounted ? `inset 0 0 0 1.5px ${tint(AC.primary, 0x66)}` : 'var(--clay)',
                     color: showOnlyUncounted ? AC.primary : 'var(--ink-2)',
                     fontSize: 13,
                     fontWeight: 700,

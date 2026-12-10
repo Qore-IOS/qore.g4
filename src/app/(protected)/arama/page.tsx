@@ -12,6 +12,7 @@ import {
 import { searchProductLedger, type LedgerRow, type StockSummary, type SearchResult, type ProductMatch, type SerialLedgerSummary } from '@/actions/searchActions';
 import { useAuth } from '@/contexts/auth-context';
 import { MK_C, MkClayStyles } from '@/components/mal-kabul/clay-kit';
+import { tint } from '@/lib/accent-fill';
 
 // ── Extra tones for transaction-type badges (cream-clay palette) ──────────────
 const C = MK_C;
@@ -317,7 +318,7 @@ function DetailView({ prod, stock, txns, serialLedger, onBack, wide }: {
                   ? `linear-gradient(135deg, rgba(143,211,166,0.28) 0%, rgba(111,181,133,0.14) 100%)`
                   : `linear-gradient(135deg, rgba(160,192,230,0.28) 0%, rgba(124,168,222,0.14) 100%)`;
               return (
-                <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderRadius: C.radius, background: gradBg, boxShadow: `inset 0 1px 1px rgba(255,255,255,0.8), 0 6px 14px -8px ${col}44`, animation: `mkPopIn ${280 + i * 60}ms ease` }}>
+                <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderRadius: C.radius, background: gradBg, boxShadow: `inset 0 1px 1px rgba(255,255,255,0.8), 0 6px 14px -8px ${tint(col, 0x44)}`, animation: `mkPopIn ${280 + i * 60}ms ease` }}>
                   <span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', color: col, background: 'rgba(255,255,255,0.7)', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.9)' }}>{isBorc ? <HandCoins size={18} /> : isLab ? <Building2 size={18} /> : <Warehouse size={18} />}</span>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 700, color: col, textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.8 }}>{isBorc ? 'Borç' : isLab ? 'Laboratuvar' : 'Depo'}</div>

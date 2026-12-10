@@ -5,7 +5,7 @@ import {
   Search, X, Plus, ChevronLeft, ChevronRight, Check, Calendar, List,
   Clock, Zap, CornerDownRight, Pencil, Trash2, BarChart2, Inbox, Info,
 } from 'lucide-react';
-import { accentFill } from '@/lib/accent-fill';
+import { accentFill, accentInk, tint } from '@/lib/accent-fill';
 
 /* ─────────────────────────── types ─────────────────────────── */
 export type Priority = 'high' | 'mid' | 'low';
@@ -116,7 +116,7 @@ export const PlCheck = ({ done, onClick, color, size = 26 }: { done: boolean; on
       all: 'unset', cursor: 'pointer', width: size, height: size, minWidth: size, minHeight: size, aspectRatio: '1 / 1', borderRadius: '50%', flexShrink: 0,
       display: 'grid', placeItems: 'center', boxSizing: 'border-box',
       background: done ? (color || 'var(--water-solid)') : 'var(--surface-hi)',
-      border: done ? 'none' : `2px solid ${color ? color + '88' : 'var(--ink-3)'}`,
+      border: done ? 'none' : `2px solid ${color ? tint(color, 0x88) : 'var(--ink-3)'}`,
       boxShadow: done ? `0 5px 12px -5px ${(color || '#6FB585')}99` : 'var(--clay-flat)',
       color: '#fff', transition: 'all 220ms var(--ease-fluid)',
     }}
@@ -195,7 +195,7 @@ export const PlModalHead = ({ ico, title, onClose, ac }: any) => {
   const I = PLIco[ico] || PLIco.plus;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 18px 16px', borderBottom: '1px solid var(--line)' }}>
-      <span style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', color: ac.primary, background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}><I s={20} /></span>
+      <span style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}><I s={20} /></span>
       <h3 style={{ margin: 0, flex: 1, fontSize: 20, fontWeight: 800, color: 'var(--ink-1)' }}>{title}</h3>
       <button onClick={onClose} aria-label="Kapat" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', color: 'var(--ink-2)', background: 'var(--surface-hi)', boxShadow: 'var(--clay)' }}><X size={18} /></button>
     </div>
@@ -225,7 +225,7 @@ export const PL_CSS = `
   --line: rgba(90,72,40,0.07);
   --accent: var(--qc-accent); --accent-2: var(--qc-accent2); --accent-glow: rgba(201,138,87,0.24);
   --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: #4E9E6B;
+  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: var(--qc-water-deep);
   --amber: #E0A33E; --amber-soft: rgba(224,163,62,0.16); --amber-glow: rgba(224,163,62,0.45);
   --ready: #6FB585; --ready-glow: rgba(111,181,133,0.5);
   --danger: #C0796A; --violet: #9B86D6; --sky: #7CA8DE;

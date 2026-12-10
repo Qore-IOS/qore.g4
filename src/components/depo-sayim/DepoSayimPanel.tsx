@@ -14,6 +14,7 @@ import {
 } from '@/components/maliyet/ml-primitives';
 import { buildStokToHospitals, buildLabGroups, resolveDepotLabs } from './depo-logic';
 import DepoCount from './DepoCount';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 const nameOf = (x: any) => x?.name || x?.ad || '—';
 
@@ -104,7 +105,7 @@ export default function DepoSayimPanel() {
           <button
             type="button"
             onClick={() => router.push('/depo-sayim/gecmis')}
-            style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', minHeight: 46, marginBottom: 14, borderRadius: 'var(--radius-pill)', background: `${AC.primary}16`, color: AC.primary, fontSize: 14, fontWeight: 800 }}
+            style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: '100%', minHeight: 46, marginBottom: 14, borderRadius: 'var(--radius-pill)', background: `${tint(AC.primary, 0x16)}`, color: accentInk(AC), fontSize: 14, fontWeight: 800 }}
           >
             <MLIco.history s={18} /> Sayım Geçmişini Görüntüle
           </button>
@@ -120,7 +121,7 @@ export default function DepoSayimPanel() {
                 <button key={d.id} onClick={() => setSelectedDepot(d)}
                   style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 14, padding: '15px 18px', borderRadius: 'var(--radius)', background: 'linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%)', boxShadow: 'var(--clay)', animation: `mlPopIn ${180 + Math.min(i, 12) * 40}ms var(--ease-fluid)`, transition: 'transform 160ms var(--ease-fluid)' }}
                   onPointerDown={(e) => (e.currentTarget.style.transform = 'scale(0.99)')} onPointerUp={(e) => (e.currentTarget.style.transform = '')} onPointerLeave={(e) => (e.currentTarget.style.transform = '')}>
-                  <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: AC.primary, background: `${AC.primary}16` }}><MLIco.building s={20} /></span>
+                  <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: accentInk(AC), background: `${tint(AC.primary, 0x16)}` }}><MLIco.building s={20} /></span>
                   <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink-1)' }}>{nameOf(d)}</span>
                   <MLIco.chevR s={18} />
                 </button>

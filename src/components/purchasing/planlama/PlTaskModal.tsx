@@ -6,6 +6,7 @@ import {
   plToday, plAddMin, plToMin, plDurLabel, plWorkMinutes, isoOffset,
   type Task, type Mode, type Accent, type Priority, type TaskInvite,
 } from './pl-primitives';
+import { tint } from '@/lib/accent-fill';
 
 type LaboratoryOption = { id: string; name: string; lat?: number; lng?: number };
 type PersonnelOption = { uid: string; name: string; role: string };
@@ -106,7 +107,7 @@ const PlTaskModal: React.FC<Props> = ({ ac, mode, open, task, onClose, onSave, o
               return (
                 <button key={pk} onClick={() => setPri(pk)} style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, padding: '14px 8px', borderRadius: 'var(--radius)',
                   background: on ? p.card : 'var(--surface-hi)', boxShadow: on ? `inset 0 0 0 2px ${p.solid}, var(--clay-flat)` : 'var(--clay-flat)', transition: 'all 200ms var(--ease-fluid)', transform: on ? 'translateY(-2px)' : 'none' }}>
-                  <span style={{ width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', background: p.solid, boxShadow: `0 5px 11px -4px ${p.solid}88` }}>{pk === 'high' ? <PLIco.bolt s={15} /> : <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#fff' }} />}</span>
+                  <span style={{ width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', background: p.solid, boxShadow: `0 5px 11px -4px ${tint(p.solid, 0x88)}` }}>{pk === 'high' ? <PLIco.bolt s={15} /> : <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#fff' }} />}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: on ? p.ink : 'var(--ink-2)' }}>{p.label}</span>
                 </button>
               );
@@ -137,7 +138,7 @@ const PlTaskModal: React.FC<Props> = ({ ac, mode, open, task, onClose, onSave, o
         </div>
       </div>
       <div style={{ display: 'flex', gap: 12, padding: '16px clamp(16px,3vw,24px)', borderTop: '1px solid var(--line)' }}>
-        {editing && <button onClick={() => { onDelete(task.id); onClose(); }} aria-label="Sil" style={{ all: 'unset', cursor: 'pointer', width: 46, height: 46, borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', color: 'var(--danger)', background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: 'var(--clay)' }}><PLIco.trash s={18} /></button>}
+        {editing && <button onClick={() => { onDelete(task.id); onClose(); }} aria-label="Sil" style={{ all: 'unset', cursor: 'pointer', width: 46, height: 46, borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', color: 'var(--qc-danger-ink)', background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: 'var(--clay)' }}><PLIco.trash s={18} /></button>}
         <div style={{ flex: 1 }} />
         <PlBtn variant="ghost" ac={ac} onClick={onClose}>Vazgeç</PlBtn>
         <PlBtn variant="primary" ico="check" ac={ac} onClick={save} style={{ opacity: valid ? 1 : 0.5, pointerEvents: valid ? 'auto' : 'none' }}>{editing ? 'Kaydet' : 'Ekle'}</PlBtn>

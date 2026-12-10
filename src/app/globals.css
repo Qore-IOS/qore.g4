@@ -60,7 +60,8 @@
     --dashboard-stroke: var(--qc-line);
     --dashboard-text: var(--qc-ink1);
     --dashboard-muted: var(--qc-ink2);
-    --dashboard-accent: #F2994A;
+    /* Hem dolgu (beyaz etiket 4.7:1) hem metin (camda ≥4.5:1) olarak geçerli. */
+    --dashboard-accent: var(--qc-accent-fill);
     --dashboard-focus-glow: rgba(185, 182, 214, .55);
     --dashboard-raised: var(--qc-clay);
     --dashboard-raised-soft: var(--qc-clay-flat);
@@ -122,7 +123,9 @@
     --dashboard-stroke: var(--qc-line);
     --dashboard-text: var(--qc-ink1);
     --dashboard-muted: var(--qc-ink2);
-    --dashboard-accent: #F2994A;
+    /* Koyu temada metin/ikon vurgusu; beyaz etiketli dolgular aşağıda
+       (ANLAMSAL TON METNİ bloğu) --qc-accent-fill'e çekilir. */
+    --dashboard-accent: var(--qc-accent);
     --dashboard-focus-glow: rgba(245, 158, 11, 0.30);
     --dashboard-raised: var(--qc-clay);
     --dashboard-raised-soft: var(--qc-clay-flat);
@@ -540,14 +543,16 @@
        Scope: .maliyet-clay wrapper. Mirrors the cream claymorphism
        reference used by dashboard/sipariş/direct-transfer panels.
        ============================================================ */
+    /* Nötrler uygulama tokenlerine bağlı: krem kâğıt iki temada da boyanıyor,
+       koyu temada açık zemin üstünde açık metin 1.2:1'e düşüyordu. */
     .maliyet-clay {
-      --dashboard-bg: #EFEAE0;
-      --dashboard-surface: #FCFAF5;
-      --dashboard-surface-2: #F5F1E8;
-      --dashboard-stroke: rgba(90, 72, 40, 0.10);
-      --dashboard-text: #3D382F;
-      --dashboard-muted: #908872;
-      --dashboard-accent: #C98A57;
+      --dashboard-bg: transparent;
+      --dashboard-surface: var(--qc-surface);
+      --dashboard-surface-2: var(--qc-surface2);
+      --dashboard-stroke: var(--qc-line);
+      --dashboard-text: var(--qc-ink1);
+      --dashboard-muted: var(--qc-ink2);
+      --dashboard-accent: var(--qc-accent-fill);
       --dashboard-accent-2: #E0B776;
       --dashboard-accent-glow: rgba(201, 138, 87, 0.24);
       --dashboard-focus-glow: rgba(201, 138, 87, 0.28);
@@ -573,19 +578,13 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    html:has(.maliyet-clay),
-    body:has(.maliyet-clay),
-    body:has(.maliyet-clay) main,
-    body:has(.maliyet-clay) .page-shell {
-      background: #EFEAE0 !important;
-    }
 
     .maliyet-clay .cihaz-card,
     .maliyet-clay .cihaz-card-strong,
     .maliyet-clay .cihaz-tool-item,
     .maliyet-clay .cihaz-action-tile {
       border: 0 !important;
-      background: linear-gradient(180deg, #FCFAF5 0%, #F5F1E8 100%) !important;
+      background: var(--qc-surface) !important;
       box-shadow: var(--dashboard-raised) !important;
       border-radius: 32px !important;
     }
@@ -606,7 +605,7 @@
 
     .maliyet-clay .cihaz-pressed {
       border: 0 !important;
-      background: #F5F1E8 !important;
+      background: var(--qc-surface2) !important;
       box-shadow: var(--dashboard-pressed) !important;
       border-radius: 999px !important;
     }
@@ -616,7 +615,7 @@
     .maliyet-clay textarea,
     .maliyet-clay [role="combobox"] {
       border: 0 !important;
-      background: #F5F1E8 !important;
+      background: var(--qc-glass-control) !important;
       box-shadow: var(--dashboard-pressed) !important;
       color: var(--dashboard-text) !important;
       border-radius: 16px !important;
@@ -625,7 +624,7 @@
 
     .maliyet-clay input::placeholder,
     .maliyet-clay textarea::placeholder {
-      color: #908872 !important;
+      color: var(--qc-ink3) !important;
       opacity: .85;
     }
 
@@ -641,12 +640,12 @@
 
     .maliyet-clay .bg-\[var\(--dashboard-accent\)\],
     .maliyet-clay button.bg-\[var\(--dashboard-accent\)\] {
-      background: linear-gradient(180deg, #E0B776, #C98A57) !important;
+      background: var(--qc-accent-glass) !important;
       box-shadow: 0 12px 22px -10px var(--dashboard-accent-glow), inset 0 1px 0 rgba(255,255,255,.35) !important;
     }
 
     .maliyet-clay .text-\[var\(--dashboard-accent\)\] {
-      color: #C98A57 !important;
+      color: var(--qc-accent) !important;
     }
 
     .maliyet-clay .border-\[var\(--dashboard-stroke\)\],
@@ -4059,8 +4058,8 @@ html.qt-active { color: var(--qt-text); }
 
 /* Profile status button (ana-panel mobile row) */
 .qt-status-btn--profile {
-  background: linear-gradient(135deg, #0EA5E9, #6366F1);
-  box-shadow: 0 12px 24px -12px rgba(14, 165, 233, 0.55), 0 4px 10px -4px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, #0369A1, #4338CA);
+  box-shadow: 0 12px 24px -12px rgba(3, 105, 161, 0.5);
 }
 
 /* Mobile header */
@@ -4568,29 +4567,30 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--qt-accent), var(--qt-accent-2));
-  box-shadow: 0 12px 24px -12px rgba(124, 58, 237, 0.55), 0 4px 10px -4px rgba(6, 182, 212, 0.35);
-  transition: transform 160ms ease, box-shadow 180ms ease, filter 180ms ease;
+  /* Durum düğmeleri ton kimliğini korur ama -700 tonlarıyla: beyaz etiket
+     gradyanın her iki ucunda ≥4.5:1 (eski -400/-500 uçları 2.1–3.7:1). */
+  background: linear-gradient(135deg, #6D28D9, #0E7490);
+  box-shadow: 0 12px 24px -12px rgba(109, 40, 217, 0.5);
+  transition: transform 160ms ease;
 }
 
 .qt-status-btn--training {
-  background: linear-gradient(135deg, #F59E0B, #EF4444);
-  box-shadow: 0 12px 24px -12px rgba(245, 158, 11, 0.55), 0 4px 10px -4px rgba(239, 68, 68, 0.35);
+  background: linear-gradient(135deg, #B45309, #B91C1C);
+  box-shadow: 0 12px 24px -12px rgba(180, 83, 9, 0.5);
 }
 
 .qt-status-btn--ai {
-  background: linear-gradient(135deg, #8B5CF6, #EC4899);
-  box-shadow: 0 12px 24px -12px rgba(139, 92, 246, 0.55);
+  background: linear-gradient(135deg, #6D28D9, #BE185D);
+  box-shadow: 0 12px 24px -12px rgba(109, 40, 217, 0.5);
 }
 
 .qt-status-btn--stats {
-  background: linear-gradient(135deg, #06B6D4, #2563EB);
-  box-shadow: 0 12px 24px -12px rgba(37, 99, 235, 0.55), 0 4px 10px -4px rgba(6, 182, 212, 0.35);
+  background: linear-gradient(135deg, #0E7490, #1D4ED8);
+  box-shadow: 0 12px 24px -12px rgba(29, 78, 216, 0.5);
 }
 
 .qt-status-btn:hover {
   transform: translateY(-1px);
-  filter: brightness(1.04);
 }
 
 .qt-status-btn:active {
@@ -4599,8 +4599,8 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
 
 /* Notifications button gradient */
 .qt-status-btn--notifications {
-  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
-  box-shadow: 0 12px 24px -12px rgba(59, 130, 246, 0.55), 0 4px 10px -4px rgba(139, 92, 246, 0.35);
+  background: linear-gradient(135deg, #1D4ED8, #6D28D9);
+  box-shadow: 0 12px 24px -12px rgba(29, 78, 216, 0.5);
   position: relative;
 }
 
@@ -5067,7 +5067,8 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: transform 160ms ease, box-shadow 180ms ease, filter 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+  /* Yalnızca transform + ayrık ton geçişleri; gölge/filtre canlandırılmaz. */
+  transition: transform 160ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 .qt-icon-btn {
@@ -5081,9 +5082,8 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
 }
 
 .qt-icon-btn:hover:not(:disabled) {
-  color: var(--qt-accent);
+  color: var(--qc-accent);
   transform: translateY(-1px);
-  box-shadow: var(--qt-elev-md);
 }
 
 .qt-icon-btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -5097,23 +5097,22 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
 
 .qt-ghost-btn:hover {
   background: var(--qt-surface-strong);
-  border-color: rgba(124, 58, 237, 0.28);
-  color: var(--qt-accent);
+  border-color: var(--qc-accent-glow);
+  color: var(--qc-accent);
   transform: translateY(-1px);
-  box-shadow: var(--qt-elev-md);
 }
 
+/* Birincil eylem: uygulamanın vurgu camı. Eski mor→camgöbeği gradyanında
+   beyaz etiket camgöbeği ucunda 2.4:1 kalıyordu; --qc-accent-glass ≥4.5:1. */
 .qt-primary-btn {
-  background: linear-gradient(135deg, var(--qt-accent), var(--qt-accent-2));
-  color: #fff;
+  background: var(--qc-accent-glass);
+  color: var(--qc-on-accent);
   border: 1px solid transparent;
-  box-shadow: 0 10px 22px -12px rgba(124, 58, 237, 0.55), 0 3px 8px -4px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 10px 22px -12px var(--qc-accent-glow);
 }
 
 .qt-primary-btn:hover {
   transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow: 0 14px 28px -12px rgba(124, 58, 237, 0.6), 0 4px 10px -4px rgba(6, 182, 212, 0.4);
 }
 
 .qt-primary-btn:active { transform: translateY(0); }
@@ -5142,7 +5141,8 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
   --dashboard-text: var(--qt-text);
   --dashboard-muted: var(--qt-muted);
   --dashboard-stroke: var(--qt-stroke);
-  --dashboard-accent: var(--qt-accent);
+  /* --dashboard-accent kökten (tema başına token) miras alınır; mor
+     --qt-accent koyu camda metin olarak 3.0:1 kalıyordu. */
   --dashboard-focus-glow: rgba(124, 58, 237, 0.35);
   --dashboard-raised: var(--qt-elev-sm);
   --dashboard-raised-soft: var(--qt-elev-sm);
@@ -5268,7 +5268,7 @@ body:has(.yonetim-clay-scope) :is([role="dialog"], [role="menu"], [role="listbox
 }
 
 .qt-content .text-primary {
-  color: var(--qt-accent) !important;
+  color: var(--qc-accent) !important;
 }
 
 .qt-content .border {
@@ -6546,9 +6546,10 @@ html.dark body.mg-edge-body {
 @layer base {
   /* Cari Ödeme — zümrüt vurgu iki temada da geçerli. */
   .cari-shell {
-    --primary: 147 76% 36%; /* Emerald / #16a34a */
+    /* Zümrüt dolgu #14713E: beyaz etiket 6.1:1 (eski #16A255 3.1:1 kalıyordu). */
+    --primary: 147 70% 26%;
     --primary-foreground: 0 0% 100%;
-    --ring: 147 76% 36%;
+    --ring: 147 70% 26%;
   }
   /* Cari Ödeme açık tema nötrleri. Yalnızca açık temada: koyu temada bu açık
      değerler metni koyu zemine koyu yazdırıyordu (başlıklar, kur etiketleri);
@@ -6722,8 +6723,12 @@ html.dark body.mg-edge-body {
   --qc-amber-soft: rgba(224, 163, 62, 0.16);
   --qc-danger: #B42A20;
   /* Küçük kırmızı METİN (kırmızı tonlu çipin içinde bile ≥4.5:1). */
-  --qc-danger-ink: #9B1C14;
+  --qc-danger-ink: #8F1A12;
   --qc-warn-ink: #7A4A00;   /* amber uyarı metni: cam üstünde ≥4.5:1 */
+  /* Anlamsal metin mürekkepleri (başarı/bilgi/mor): cam ve ton çipi üstünde ≥4.5:1. */
+  --qc-success-ink: #1F6139;
+  --qc-info-ink: #1C4F8C;
+  --qc-violet-ink: #5A3EA8;
   --qc-sky: #7CA8DE;
   --qc-sky-deep: #5582C0;
   --qc-violet: #9B86D6;
@@ -6753,6 +6758,8 @@ html.dark body.mg-edge-body {
   /* Belirgin (prominent) cam: bronz tonlu, beyaz etiket. Üst durak tam
      --qc-accent-fill (5.7:1), alt durak daha koyu; parlama dahil her noktada ≥4.5. */
   --qc-accent-glass: linear-gradient(180deg, #9A5524 0%, #83461A 100%);
+  /* Beyaz etiketli onay (yeşil) dolgusu: üst uçta bile 5.0:1. */
+  --qc-success-glass: linear-gradient(180deg, #2E7D4F 0%, #1F6139 100%);
   --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.14), 0 1px 2px rgba(90,50,20,0.20), 0 8px 20px -8px rgba(169,98,43,0.60);
   /* Cam kontrol (ikincil buton, segment, rozet). */
   --qc-glass-control: rgba(255, 255, 255, 0.60);
@@ -6814,12 +6821,15 @@ html.dark body.mg-edge-body {
   --qc-accent-fill: #9A5524;
   --qc-on-accent: #FFFFFF;
   --qc-water-solid: #78A684;
-  --qc-water-deep: #8FBF9C;
+  --qc-water-deep: #A6D9B4;   /* ton çipi üstünde metin olarak ≥4.5:1 */
   --qc-amber: #E0A860;
   --qc-amber-soft: rgba(224, 168, 96, 0.20);
   --qc-danger: #FF8178;
   --qc-danger-ink: #FFA39B;
   --qc-warn-ink: #F2C27A;
+  --qc-success-ink: #8FD8A8;
+  --qc-info-ink: #9EC5F5;
+  --qc-violet-ink: #C7B8F5;
   --qc-sky: #7FA3CC;
   --qc-sky-deep: #9CBBE0;
   --qc-violet: #9E8FD0;
@@ -6838,6 +6848,7 @@ html.dark body.mg-edge-body {
   --qc-clay-flat: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 0.5px rgba(0,0,0,0.45), 0 1px 3px rgba(0,0,0,0.30), 0 8px 18px -10px rgba(0,0,0,0.55);
   --qc-shadow-pop: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 0.5px rgba(0,0,0,0.55), 0 30px 64px -18px rgba(0,0,0,0.80), 0 2px 8px rgba(0,0,0,0.35);
   --qc-accent-glass: linear-gradient(180deg, #9A5524 0%, #7E4318 100%);
+  --qc-success-glass: linear-gradient(180deg, #2E7D4F 0%, #1F6139 100%);
   --qc-accent-glass-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.4), 0 8px 22px -8px rgba(198,138,78,0.45);
   --qc-glass-control: rgba(255, 255, 255, 0.13);
   --qc-shell-bg: var(--qc-app-bg);
@@ -7220,6 +7231,188 @@ body > main,
 [data-theme="dark"] :is(.from-white,.to-white,.via-white):not([class*="dark:"]) {
   --tw-gradient-from: var(--qc-surface-hi) !important;
   --tw-gradient-to: var(--qc-surface2) !important;
+}
+
+/* ==========================================================================
+   ANLAMSAL TON METNİ → TOKEN. Modüller durum rengini Tailwind tonlarıyla
+   yazıyor (text-emerald-600, text-red-500 …). Bu tonlar beyaz kâğıt için
+   seçilmişti: cam üstünde açık temada 3.0–3.9:1, koyu temada 2.1–3.6:1
+   ölçüldü (piksel taraması, 140 rota). Ton ailesi korunur (yeşil yeşil
+   kalır); yalnızca açıklık, her temada ≥4.5:1 verecek şekilde tokenden gelir.
+   - Kendi `dark:text-` varyantı olan öğeye koyu temada dokunulmaz.
+   - SVG ikonlar hariç: grafik tonu (yıldız, durum noktası) korunur.
+   - Kendi hover:/focus:text- varyantı olan öğe o durumdayken hariç
+     (ör. hover:bg-red-500 hover:text-white düğme).
+   - Dolu ton zemin (bg-X-200…900) + aynı öğede ton metni kaynakta yalnızca
+     `dark:text-` varyantıyla geçiyor (taranarak doğrulandı), ayrıca
+     dışlanması gerekmiyor.
+   ========================================================================== */
+html:not(.dark) :is(.text-emerald-500,.text-emerald-600,.text-green-500,.text-green-600,.text-teal-500,.text-teal-600,.text-lime-500,.text-lime-600):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-success-ink) !important;
+}
+html:not(.dark) :is(.text-red-500,.text-red-600,.text-rose-500,.text-rose-600):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-danger-ink) !important;
+}
+html:not(.dark) :is(.text-amber-500,.text-amber-600,.text-orange-500,.text-orange-600,.text-yellow-500,.text-yellow-600):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-warn-ink) !important;
+}
+html:not(.dark) :is(.text-blue-500,.text-blue-600,.text-sky-500,.text-sky-600,.text-indigo-500,.text-indigo-600,.text-cyan-500,.text-cyan-600):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-info-ink) !important;
+}
+html:not(.dark) :is(.text-violet-500,.text-violet-600,.text-purple-500,.text-purple-600):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-violet-ink) !important;
+}
+/* Nötr 400 (#A1A1AA) açık temada beyazda bile 2.6:1, koyu camda 4.3:1 —
+   iki temada da üçüncül mürekkebe. */
+:is(.text-zinc-400,.text-gray-400,.text-slate-400,.text-neutral-400,.text-stone-400):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-ink3) !important;
+}
+/* Koyu temada pastel çip zeminleri (bg-X-50/100) camı delen açık lekeler
+   oluşturuyordu; aynı tonun saydam karışımına çekilir. */
+.dark :is(.bg-emerald-50,.bg-emerald-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-emerald-50,.bg-emerald-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #10B981 16%, transparent) !important;
+}
+.dark :is(.bg-green-50,.bg-green-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-green-50,.bg-green-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #22C55E 16%, transparent) !important;
+}
+.dark :is(.bg-teal-50,.bg-teal-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-teal-50,.bg-teal-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #14B8A6 16%, transparent) !important;
+}
+.dark :is(.bg-lime-50,.bg-lime-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-lime-50,.bg-lime-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #84CC16 16%, transparent) !important;
+}
+.dark :is(.bg-red-50,.bg-red-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-red-50,.bg-red-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #EF4444 16%, transparent) !important;
+}
+.dark :is(.bg-rose-50,.bg-rose-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-rose-50,.bg-rose-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #F43F5E 16%, transparent) !important;
+}
+.dark :is(.bg-amber-50,.bg-amber-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-amber-50,.bg-amber-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #F59E0B 16%, transparent) !important;
+}
+.dark :is(.bg-orange-50,.bg-orange-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-orange-50,.bg-orange-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #F97316 16%, transparent) !important;
+}
+.dark :is(.bg-yellow-50,.bg-yellow-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-yellow-50,.bg-yellow-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #EAB308 16%, transparent) !important;
+}
+.dark :is(.bg-blue-50,.bg-blue-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-blue-50,.bg-blue-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #3B82F6 16%, transparent) !important;
+}
+.dark :is(.bg-sky-50,.bg-sky-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-sky-50,.bg-sky-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #0EA5E9 16%, transparent) !important;
+}
+.dark :is(.bg-indigo-50,.bg-indigo-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-indigo-50,.bg-indigo-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #6366F1 16%, transparent) !important;
+}
+.dark :is(.bg-cyan-50,.bg-cyan-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-cyan-50,.bg-cyan-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #06B6D4 16%, transparent) !important;
+}
+.dark :is(.bg-violet-50,.bg-violet-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-violet-50,.bg-violet-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #8B5CF6 16%, transparent) !important;
+}
+.dark :is(.bg-purple-50,.bg-purple-100):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-purple-50,.bg-purple-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in srgb, #A855F7 16%, transparent) !important;
+}
+.dark :is(.text-emerald-500,.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-500,.text-green-600,.text-green-700,.text-green-800,.text-green-900,.text-teal-500,.text-teal-600,.text-teal-700,.text-teal-800,.text-teal-900,.text-lime-500,.text-lime-600,.text-lime-700,.text-lime-800,.text-lime-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]),
+[data-theme="dark"] :is(.text-emerald-500,.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-500,.text-green-600,.text-green-700,.text-green-800,.text-green-900,.text-teal-500,.text-teal-600,.text-teal-700,.text-teal-800,.text-teal-900,.text-lime-500,.text-lime-600,.text-lime-700,.text-lime-800,.text-lime-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-success-ink) !important;
+}
+.dark :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800,.text-red-900,.text-rose-500,.text-rose-600,.text-rose-700,.text-rose-800,.text-rose-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]),
+[data-theme="dark"] :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800,.text-red-900,.text-rose-500,.text-rose-600,.text-rose-700,.text-rose-800,.text-rose-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-danger-ink) !important;
+}
+.dark :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.text-orange-500,.text-orange-600,.text-orange-700,.text-orange-800,.text-orange-900,.text-yellow-500,.text-yellow-600,.text-yellow-700,.text-yellow-800,.text-yellow-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]),
+[data-theme="dark"] :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.text-orange-500,.text-orange-600,.text-orange-700,.text-orange-800,.text-orange-900,.text-yellow-500,.text-yellow-600,.text-yellow-700,.text-yellow-800,.text-yellow-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-warn-ink) !important;
+}
+.dark :is(.text-blue-500,.text-blue-600,.text-blue-700,.text-blue-800,.text-blue-900,.text-sky-500,.text-sky-600,.text-sky-700,.text-sky-800,.text-sky-900,.text-indigo-500,.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-cyan-500,.text-cyan-600,.text-cyan-700,.text-cyan-800,.text-cyan-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]),
+[data-theme="dark"] :is(.text-blue-500,.text-blue-600,.text-blue-700,.text-blue-800,.text-blue-900,.text-sky-500,.text-sky-600,.text-sky-700,.text-sky-800,.text-sky-900,.text-indigo-500,.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-cyan-500,.text-cyan-600,.text-cyan-700,.text-cyan-800,.text-cyan-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-info-ink) !important;
+}
+.dark :is(.text-violet-500,.text-violet-600,.text-violet-700,.text-violet-800,.text-violet-900,.text-purple-500,.text-purple-600,.text-purple-700,.text-purple-800,.text-purple-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]),
+[data-theme="dark"] :is(.text-violet-500,.text-violet-600,.text-violet-700,.text-violet-800,.text-violet-900,.text-purple-500,.text-purple-600,.text-purple-700,.text-purple-800,.text-purple-900):not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus):not([class*="dark:text-"]) {
+  color: var(--qc-violet-ink) !important;
+}
+/* Açık tema için yazılmış yarı saydam beyaz kart/düğme zeminleri (bg-white/40…90)
+   koyu temada açık leke oluşturup beyaz metni 3.2:1'e düşürüyordu. ≤/30 olanlar
+   renkli/koyu zemin üstündeki ışık örtüsüdür, dokunulmaz. */
+.dark :is(.bg-white\/40,.bg-white\/50,.bg-white\/55,.bg-white\/60,.bg-white\/70,.bg-white\/80,.bg-white\/90):not([class*="dark:bg-"]),
+[data-theme="dark"] :is(.bg-white\/40,.bg-white\/50,.bg-white\/55,.bg-white\/60,.bg-white\/70,.bg-white\/80,.bg-white\/90):not([class*="dark:bg-"]) {
+  background-color: var(--qc-surface2) !important;
+}
+.dark :is(.hover\:bg-white\/40:hover,.hover\:bg-white\/50:hover,.hover\:bg-white\/55:hover,.hover\:bg-white\/60:hover,.hover\:bg-white\/70:hover,.hover\:bg-white\/80:hover,.hover\:bg-white\/90:hover):not([class*="dark:hover:bg-"]),
+[data-theme="dark"] :is(.hover\:bg-white\/40:hover,.hover\:bg-white\/50:hover,.hover\:bg-white\/55:hover,.hover\:bg-white\/60:hover,.hover\:bg-white\/70:hover,.hover\:bg-white\/80:hover,.hover\:bg-white\/90:hover):not([class*="dark:hover:bg-"]) {
+  background-color: var(--qc-surface-hi) !important;
+}
+/* Koyu temada --dashboard-accent açık bir mürekkeptir; beyaz etiketli dolgu
+   olarak kullanıldığı yerde dolgu tonuna çekilir (60 düğme/segment). */
+.dark [class~="bg-[var(--dashboard-accent)]"][class~="text-white"],
+.dark [class*="hover:bg-[var(--dashboard-accent)]"][class~="text-white"]:hover,
+[data-theme="dark"] [class~="bg-[var(--dashboard-accent)]"][class~="text-white"],
+[data-theme="dark"] [class*="hover:bg-[var(--dashboard-accent)]"][class~="text-white"]:hover {
+  background-color: var(--qc-accent-fill) !important;
+}
+/* --primary bir DOLGU tonudur (beyaz etiket için koyu). Koyu temada metin/ikon
+   olarak 2.6:1 kalıyordu; mürekkep olarak kullanıldığında vurgu mürekkebi. */
+.dark .text-primary:not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus),
+[data-theme="dark"] .text-primary:not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-accent) !important;
+}
+/* Cari Ödeme'nin vurgusu zümrüt: mürekkep olarak başarı tonu. */
+.cari-shell .text-primary:not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-success-ink) !important;
+}
+/* Dolu ton düğmeler (bg-emerald-500 text-white …): beyaz etiket -500/-600
+   tonlarında 1.9–4.2:1 kalıyordu. Aynı ailenin -700 tonu (≥4.9:1), üzerine
+   gelince -800. Yalnızca beyaz etiket taşıyan öğe; nokta/çubuk dolgularına
+   dokunulmaz. */
+:is(.bg-emerald-500,.bg-emerald-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #047857 !important; }
+:is(.hover\:bg-emerald-500:hover,.hover\:bg-emerald-600:hover,.hover\:bg-emerald-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #065F46 !important; }
+:is(.bg-green-500,.bg-green-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #15803D !important; }
+:is(.hover\:bg-green-500:hover,.hover\:bg-green-600:hover,.hover\:bg-green-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #166534 !important; }
+:is(.bg-teal-500,.bg-teal-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #0F766E !important; }
+:is(.hover\:bg-teal-500:hover,.hover\:bg-teal-600:hover,.hover\:bg-teal-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #115E59 !important; }
+:is(.bg-lime-500,.bg-lime-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #4D7C0F !important; }
+:is(.hover\:bg-lime-500:hover,.hover\:bg-lime-600:hover,.hover\:bg-lime-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #3F6212 !important; }
+:is(.bg-cyan-500,.bg-cyan-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #0E7490 !important; }
+:is(.hover\:bg-cyan-500:hover,.hover\:bg-cyan-600:hover,.hover\:bg-cyan-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #155E75 !important; }
+:is(.bg-sky-500,.bg-sky-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #0369A1 !important; }
+:is(.hover\:bg-sky-500:hover,.hover\:bg-sky-600:hover,.hover\:bg-sky-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #075985 !important; }
+:is(.bg-blue-500):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #1D4ED8 !important; }
+:is(.hover\:bg-blue-500:hover,.hover\:bg-blue-600:hover,.hover\:bg-blue-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #1E40AF !important; }
+:is(.bg-violet-500):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #6D28D9 !important; }
+:is(.hover\:bg-violet-500:hover,.hover\:bg-violet-600:hover,.hover\:bg-violet-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #5B21B6 !important; }
+:is(.bg-purple-500):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #7E22CE !important; }
+:is(.hover\:bg-purple-500:hover,.hover\:bg-purple-600:hover,.hover\:bg-purple-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #6B21A8 !important; }
+:is(.bg-rose-500):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #BE123C !important; }
+:is(.hover\:bg-rose-500:hover,.hover\:bg-rose-600:hover,.hover\:bg-rose-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #9F1239 !important; }
+:is(.bg-red-500):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #B91C1C !important; }
+:is(.hover\:bg-red-500:hover,.hover\:bg-red-600:hover,.hover\:bg-red-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #991B1B !important; }
+:is(.bg-orange-500,.bg-orange-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #C2410C !important; }
+:is(.hover\:bg-orange-500:hover,.hover\:bg-orange-600:hover,.hover\:bg-orange-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #9A3412 !important; }
+:is(.bg-amber-500,.bg-amber-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #B45309 !important; }
+:is(.hover\:bg-amber-500:hover,.hover\:bg-amber-600:hover,.hover\:bg-amber-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #92400E !important; }
+:is(.bg-yellow-500,.bg-yellow-600):is([class~="text-white"],[class~="text-primary-foreground"]) { background-color: #A16207 !important; }
+:is(.hover\:bg-yellow-500:hover,.hover\:bg-yellow-600:hover,.hover\:bg-yellow-700:hover):is([class~="text-white"],[class~="text-primary-foreground"],[class~="hover:text-white"]) { background-color: #854D0E !important; }
+/* Küçük hata/uyarı metni (FormMessage, tutar) — dolgu değil, mürekkep. */
+.text-destructive:not(svg):not([class*="hover:text-"]:hover):not([class*="focus:text-"]:focus) {
+  color: var(--qc-danger-ink) !important;
 }
 
 /* ==========================================================================

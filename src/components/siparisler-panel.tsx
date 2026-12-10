@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { tint } from '@/lib/accent-fill';
 
 // ─── Design tokens (exact match to demo) ─────────────────────────────────────
 const C = {
@@ -84,7 +85,7 @@ function StatusBadge({ status, label, tone }: { status: string; label: string; t
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
       padding: '5px 12px', borderRadius: C.rpill,
-      background: tone + '22', color: tone,
+      background: tint(tone, 0x22), color: tone,
       fontSize: 12, fontWeight: 700,
     }}>
       <span style={{ width: 7, height: 7, borderRadius: '50%', background: tone, display: 'inline-block' }} />
@@ -93,11 +94,12 @@ function StatusBadge({ status, label, tone }: { status: string; label: string; t
   );
 }
 
-// Returns theme-consistent gradient pair + glow for any clay button color.
-function clayGrad(color: string): { top: string; glow: string; pressedShadow: string } {
-  if (color === C.violet) return { top: C.violetLight, glow: C.violetGlow, pressedShadow: 'inset 0 3px 7px rgba(80,50,130,0.26)' };
-  if (color === C.waterSolid) return { top: '#8FD3A6', glow: 'rgba(111,181,133,0.34)', pressedShadow: 'inset 0 3px 7px rgba(30,100,60,0.26)' };
-  return { top: C.accentLight, glow: C.accentGlow, pressedShadow: 'inset 0 3px 7px rgba(120,80,30,0.28)' };
+// Beyaz etiketli clay düğme dolgusu + parıltı. Dolgular beyaz metinle iki
+// temada da ≥4.5:1 (açık -400 uçlu eski gradyanlar 1.8–3.2:1 kalıyordu).
+function clayGrad(color: string): { fill: string; glow: string; pressedShadow: string } {
+  if (color === C.violet) return { fill: 'linear-gradient(180deg, #6B55B5 0%, #58439F 100%)', glow: C.violetGlow, pressedShadow: 'inset 0 3px 7px rgba(80,50,130,0.26)' };
+  if (color === C.waterSolid) return { fill: 'var(--qc-success-glass)', glow: 'rgba(111,181,133,0.34)', pressedShadow: 'inset 0 3px 7px rgba(30,100,60,0.26)' };
+  return { fill: 'var(--qc-accent-glass)', glow: C.accentGlow, pressedShadow: 'inset 0 3px 7px rgba(120,80,30,0.28)' };
 }
 
 function PrimaryBtn({
@@ -121,7 +123,7 @@ function PrimaryBtn({
         width: '100%', height: 52, borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, ${grad.top} 0%, ${color} 100%)`,
+          : grad.fill,
         boxShadow: disabled
           ? C.clayInset
           : pressed
@@ -258,7 +260,7 @@ function OrderCard({
         {isKismi && (
           <div style={{
             flex: 1, display: 'flex', alignItems: 'center', padding: '8px 14px',
-            borderRadius: C.rsm, background: C.amber + '14', color: C.amber,
+            borderRadius: C.rsm, background: tint(C.amber, 0x14), color: C.amber,
             fontSize: 12, fontWeight: 700,
           }}>
             Kalan kalemler gösteriliyor
@@ -792,7 +794,7 @@ export default function SiparislerPanel() {
                   all: 'unset', cursor: 'pointer', flexShrink: 0, position: 'relative',
                   display: 'flex', alignItems: 'center', gap: 5,
                   padding: '5px 12px', borderRadius: C.rsm,
-                  background: filtersOpen || activeFilterCount > 0 ? C.accent + '18' : 'transparent',
+                  background: filtersOpen || activeFilterCount > 0 ? tint(C.accent, 0x18) : 'transparent',
                   color: activeFilterCount > 0 ? C.accent : C.ink2,
                   fontSize: 13, fontWeight: 700,
                 }}

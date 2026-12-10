@@ -10,6 +10,7 @@ import QRCodeLib from 'qrcode';
 import { IconSearch, IconQr, IconCheck } from './sarf-icons';
 import type { SarfTransferItem } from '@/lib/types';
 import './sarf-theme.css';
+import { tint } from '@/lib/accent-fill';
 
 export const sarfFont = localFont({
  src: [{path:'../../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2'},{path:'../../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2'}],
@@ -21,6 +22,10 @@ export const SARF_AC = {
   primary: '#C68A5E',
   accent: '#DBB36C',
   glow: 'rgba(198,138,94,0.30)',
+  /* Beyaz etiketli dolgu ve metin mürekkebi: kum tonu dolgu olarak beyazla
+     2.2:1, metin olarak açık camda 1.7:1 kalıyordu. Nokta/parıltı primary'de. */
+  fill: 'var(--qc-accent-glass)',
+  ink: 'var(--qc-accent)',
 };
 
 /* Ürün kapak renkleri — chip ve tüp ikonlarında döngüsel kullanılır */
@@ -110,7 +115,7 @@ export const PrimaryBtn = ({
         height: 52, padding: '0 24px', borderRadius: 'var(--sarf-radius-pill)',
         background: disabled
           ? 'var(--sarf-surface-2)'
-          : `radial-gradient(130% 150% at 30% 20%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 75%)`,
+          : SARF_AC.fill,
         boxShadow: disabled
           ? 'var(--sarf-clay-inset)'
           : (p
@@ -230,7 +235,7 @@ export const TabBar = ({ tabs, tab, setTab }: { tabs: SarfTab[]; tab: string; se
             <span style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               minWidth: 22, height: 22, padding: '0 7px', borderRadius: 999,
-              background: on ? SARF_AC.primary : 'rgba(150,128,96,0.18)',
+              background: on ? 'var(--qc-accent-fill)' : 'rgba(150,128,96,0.18)',
               color: on ? '#fff' : 'var(--sarf-ink-2)', fontSize: 12, fontWeight: 800,
             }}>{tb.count}</span>
           )}
@@ -243,7 +248,7 @@ export const TabBar = ({ tabs, tab, setTab }: { tabs: SarfTab[]; tab: string; se
 /* ——— Klinik kartı metriği ——— */
 export const Metric = ({ label, value, cap, mono }: { label: string; value: React.ReactNode; cap?: string; mono?: boolean }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-    {cap && <span style={{ width: 8, height: 8, borderRadius: '50%', background: cap, boxShadow: `0 0 0 3px ${cap}22`, flexShrink: 0 }} />}
+    {cap && <span style={{ width: 8, height: 8, borderRadius: '50%', background: cap, boxShadow: `0 0 0 3px ${tint(cap, 0x22)}`, flexShrink: 0 }} />}
     <span style={{ fontSize: 12.5, color: 'var(--sarf-ink-3)', fontWeight: 600 }}>{label}</span>
     <span style={{ marginLeft: 'auto', fontSize: 13.5, fontWeight: 700, color: 'var(--sarf-ink-1)', fontFamily: mono ? sarfMono : 'inherit' }}>{value}</span>
   </div>
@@ -286,7 +291,7 @@ export const PendingPill = ({ label = 'Kabul Bekliyor' }: { label?: string }) =>
   <span style={{
     display: 'inline-flex', alignItems: 'center', gap: 8,
     padding: '8px 14px', borderRadius: 'var(--sarf-radius-pill)',
-    background: 'var(--sarf-surface-2)', boxShadow: 'var(--sarf-clay-inset)', color: SARF_AC.primary,
+    background: 'var(--sarf-surface-2)', boxShadow: 'var(--sarf-clay-inset)', color: SARF_AC.ink,
     fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
   }}>
     <span style={{
@@ -325,7 +330,7 @@ export const Stepper = ({ value, onChange, max }: { value: number; onChange: (v:
           width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
           display: 'grid', placeItems: 'center',
           background: dir > 0
-            ? `radial-gradient(120% 120% at 30% 25%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 80%)`
+            ? SARF_AC.fill
             : 'linear-gradient(180deg, var(--sarf-surface-hi), var(--sarf-surface-2))',
           boxShadow: p ? 'var(--sarf-clay-press)' : (dir > 0 ? `inset 0 2px 2px rgba(255,255,255,0.45), 0 6px 12px -3px ${SARF_AC.glow}` : 'var(--sarf-clay-soft)'),
           color: dir > 0 ? '#fff' : 'var(--sarf-ink-2)',
@@ -357,7 +362,7 @@ export const Stepper = ({ value, onChange, max }: { value: number; onChange: (v:
         }}
         style={{
           width: 40, textAlign: 'center', border: 'none', background: 'transparent',
-          fontSize: 17, fontWeight: 800, color: value > 0 ? SARF_AC.primary : 'var(--sarf-ink-3)',
+          fontSize: 17, fontWeight: 800, color: value > 0 ? SARF_AC.ink : 'var(--sarf-ink-3)',
           fontFamily: 'inherit', outline: 'none',
         }}
       />
@@ -403,7 +408,7 @@ export const SarfSuccessOverlay = ({
           }} />
           <span style={{
             width: 72, height: 72, borderRadius: '50%',
-            background: 'radial-gradient(circle at 30% 30%, #B6E2A8, var(--sarf-sage))',
+            background: 'var(--qc-success-glass)',
             boxShadow: '0 0 0 8px rgba(143,166,126,0.22), 0 10px 22px -4px rgba(94,122,78,0.6)',
             display: 'grid', placeItems: 'center', color: '#fff',
           }}>

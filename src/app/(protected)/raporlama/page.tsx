@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import {
   C, AC, ClayPage, useMode, Card, FeatureCard, SoftBtn, Modal, ModalHead, ModalActionRow,
 } from '@/components/raporlama/rapor-kit';
+import { accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -139,7 +140,7 @@ export default function RaporlamaPage() {
         {/* Export all */}
         <Card style={{ animation: `cyRise 460ms ${EASE} 240ms both` }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 15, marginBottom: 18 }}>
-            <span style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: AC.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+            <span style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: accentInk(AC), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
               <Download size={24} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>

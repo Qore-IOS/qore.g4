@@ -120,20 +120,21 @@ const clayButtonStyle: React.CSSProperties = {
 };
 
 function getMiadStatus(miad: string) {
-  if (!miad) return { days: Number.POSITIVE_INFINITY, label: 'Miad yok', color: 'var(--ink-3)' };
+  if (!miad) return { days: Number.POSITIVE_INFINITY, label: 'Miad yok', color: 'var(--ink-3)', ink: 'var(--ink-3)' };
   const [day, month, year] = miad.split('.').map(Number);
   const date = new Date(year, (month || 1) - 1, day || 1);
   if (!Number.isFinite(date.getTime())) {
-    return { days: Number.POSITIVE_INFINITY, label: miad, color: 'var(--ink-3)' };
+    return { days: Number.POSITIVE_INFINITY, label: miad, color: 'var(--ink-3)', ink: 'var(--ink-3)' };
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.ceil((date.getTime() - today.getTime()) / 86_400_000);
-  if (days < 0) return { days, label: 'Süresi dolmuş', color: 'var(--danger)' };
-  if (days <= 30) return { days, label: `${days} gün kaldı`, color: 'var(--danger)' };
-  if (days < 45) return { days, label: `${days} gün kaldı`, color: 'var(--amber)' };
-  if (days < 60) return { days, label: `${days} gün kaldı`, color: '#DDAF67' };
-  return { days, label: `${days} gün kaldı`, color: 'var(--water-deep)' };
+  // color: nokta/şerit (lejantla aynı üç ton); ink: metin (cam üstünde ≥4.5:1).
+  if (days < 0) return { days, label: 'Süresi dolmuş', color: 'var(--danger)', ink: 'var(--qc-danger-ink)' };
+  if (days <= 30) return { days, label: `${days} gün kaldı`, color: 'var(--danger)', ink: 'var(--qc-danger-ink)' };
+  if (days < 45) return { days, label: `${days} gün kaldı`, color: 'var(--amber)', ink: 'var(--qc-warn-ink)' };
+  if (days < 60) return { days, label: `${days} gün kaldı`, color: '#DDAF67', ink: 'var(--qc-warn-ink)' };
+  return { days, label: `${days} gün kaldı`, color: 'var(--water-deep)', ink: 'var(--water-deep)' };
 }
 
 function getCoverage(
@@ -267,7 +268,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
       row.warningReasons.some(reason => reason.includes('1 adet')),
     );
     return [
-      { id: 'miad', title: 'Miad Uyarıları', rows: miadRows, color: 'var(--danger)', background: 'rgba(192,121,106,0.09)' },
+      { id: 'miad', title: 'Miad Uyarıları', rows: miadRows, color: 'var(--qc-danger-ink)', background: 'rgba(192,121,106,0.09)' },
       { id: 'critical', title: 'Kritik Stok Uyarıları', rows: criticalRows, color: 'var(--accent)', background: 'rgba(201,138,87,0.09)' },
       { id: 'single', title: 'Tek Kalan Ürünler', rows: singleRows, color: '#B58A39', background: 'rgba(224,163,62,0.09)' },
     ];
@@ -490,7 +491,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
               style={{
                 ...clayButtonStyle,
                 flex: (mobile || tablet) ? '1 1 160px' : undefined,
-                color: warnings.length ? 'var(--danger)' : 'var(--ink-2)',
+                color: warnings.length ? 'var(--qc-danger-ink)' : 'var(--ink-2)',
                 background: warnings.length
                   ? 'linear-gradient(180deg, rgba(255,255,255,0.9), rgba(192,121,106,0.12))'
                   : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
@@ -499,7 +500,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
             >
               <AlertTriangle size={17} />
               Stok Uyarıları
-              <span style={{ minWidth: 26, height: 26, padding: '0 7px', display: 'grid', placeItems: 'center', borderRadius: 999, color: '#fff', background: warnings.length ? 'var(--danger)' : 'var(--ink-3)', fontSize: 12 }}>
+              <span style={{ minWidth: 26, height: 26, padding: '0 7px', display: 'grid', placeItems: 'center', borderRadius: 999, color: warnings.length ? '#fff' : 'var(--ink-2)', background: warnings.length ? 'hsl(var(--destructive))' : 'var(--qc-fill)', fontSize: 12 }}>
                 {warnings.length}
               </span>
             </button>
@@ -522,7 +523,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                 animation: 'mlModalPop 250ms var(--ease-fluid)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 20px', borderBottom: '1px solid var(--line)' }}>
-                  <span style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 13, color: 'var(--danger)', background: 'rgba(192,121,106,0.12)' }}>
+                  <span style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 13, color: 'var(--qc-danger-ink)', background: 'rgba(192,121,106,0.12)' }}>
                     <AlertTriangle size={20} />
                   </span>
                   <div style={{ flex: 1 }}>
@@ -769,7 +770,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                                 <Pencil size={15} /> Adedi Düzenle
                               </button>
                             )}
-                            <button type="button" onClick={() => { onDeleteGroup(row.groupKey); setRowMenu(null); }} disabled={deletingGroupKey === row.groupKey} style={{ ...clayButtonStyle, width: '100%', minHeight: 40, justifyContent: 'flex-start', borderRadius: 13, boxShadow: 'none', background: 'transparent', color: 'var(--danger)', fontSize: 12.5 }}>
+                            <button type="button" onClick={() => { onDeleteGroup(row.groupKey); setRowMenu(null); }} disabled={deletingGroupKey === row.groupKey} style={{ ...clayButtonStyle, width: '100%', minHeight: 40, justifyContent: 'flex-start', borderRadius: 13, boxShadow: 'none', background: 'transparent', color: 'var(--qc-danger-ink)', fontSize: 12.5 }}>
                               <Trash2 size={15} /> Kaydı Sil
                             </button>
                           </div>
@@ -797,13 +798,13 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                       <div style={{ padding: 10, borderRadius: 'var(--radius-sm)', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}>
                         <div style={{ color: 'var(--ink-3)', fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase' }}>Miad</div>
                         <div style={{ marginTop: 3, fontSize: 13, fontWeight: 850 }}>{row.miad || '—'}</div>
-                        <div style={{ marginTop: 2, color: miad.color, fontSize: 11, fontWeight: 750 }}>{miad.label}</div>
+                        <div style={{ marginTop: 2, color: miad.ink, fontSize: 11, fontWeight: 750 }}>{miad.label}</div>
                       </div>
                       <div style={{ padding: 10, borderRadius: 'var(--radius-sm)', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}>
                         <div style={{ color: 'var(--ink-3)', fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase' }}>Yeterlilik</div>
-                        <div style={{ marginTop: 3, color: coverage.tone === 'danger' ? 'var(--danger)' : coverage.tone === 'amber' ? 'var(--amber)' : coverage.tone === 'good' ? 'var(--water-deep)' : 'var(--ink-2)', fontSize: 12, fontWeight: 850 }}>{coverage.label}</div>
+                        <div style={{ marginTop: 3, color: coverage.tone === 'danger' ? 'var(--qc-danger-ink)' : coverage.tone === 'amber' ? 'var(--amber)' : coverage.tone === 'good' ? 'var(--water-deep)' : 'var(--ink-2)', fontSize: 12, fontWeight: 850 }}>{coverage.label}</div>
                         <div style={{ marginTop: 2, color: 'var(--ink-3)', fontSize: 10.5, fontWeight: 650 }}>Min: {coverage.min || '—'} / Max: {coverage.max || '—'}</div>
-                        {coverage.riskyBoxes > 0 && <div style={{ marginTop: 3, color: 'var(--danger)', fontSize: 10.5, fontWeight: 750 }}>{coverage.riskyBoxes} kutu riskli</div>}
+                        {coverage.riskyBoxes > 0 && <div style={{ marginTop: 3, color: 'var(--qc-danger-ink)', fontSize: 10.5, fontWeight: 750 }}>{coverage.riskyBoxes} kutu riskli</div>}
                       </div>
                     </div>
                   </article>
@@ -841,7 +842,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                         <td onClick={() => row.firstId && onOpenDetail(row.firstId)} style={{ padding: '17px 12px', cursor: row.firstId ? 'pointer' : 'default', color: 'var(--ink-2)', font: '700 11.5px ui-monospace, monospace' }}>{row.lot || '—'}</td>
                         <td onClick={() => row.firstId && onOpenDetail(row.firstId)} style={{ padding: '12px', cursor: row.firstId ? 'pointer' : 'default' }}>
                           <div style={{ fontWeight: 850 }}>{row.miad || '—'}</div>
-                          <span style={{ display: 'inline-flex', marginTop: 4, padding: '3px 8px', borderRadius: 999, color: miad.color, background: `color-mix(in srgb, ${miad.color} 10%, transparent)`, fontSize: 10.5, fontWeight: 800 }}>{miad.label}</span>
+                          <span style={{ display: 'inline-flex', marginTop: 4, padding: '3px 8px', borderRadius: 999, color: miad.ink, background: `color-mix(in srgb, ${miad.color} 10%, transparent)`, fontSize: 10.5, fontWeight: 800 }}>{miad.label}</span>
                         </td>
                         <td style={{ padding: '12px', textAlign: 'center' }}>
                           {editing ? (
@@ -858,12 +859,12 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                           )}
                         </td>
                         <td style={{ padding: '12px' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '5px 10px', borderRadius: 999, color: coverage.tone === 'danger' ? 'var(--danger)' : coverage.tone === 'amber' ? 'var(--amber)' : coverage.tone === 'good' ? 'var(--water-deep)' : 'var(--ink-2)', background: coverage.tone === 'danger' ? 'rgba(192,121,106,0.12)' : coverage.tone === 'amber' ? 'var(--amber-soft)' : coverage.tone === 'good' ? 'rgba(111,181,133,0.13)' : 'var(--surface-2)', fontSize: 11.5, fontWeight: 850 }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '5px 10px', borderRadius: 999, color: coverage.tone === 'danger' ? 'var(--qc-danger-ink)' : coverage.tone === 'amber' ? 'var(--qc-warn-ink)' : coverage.tone === 'good' ? 'var(--water-deep)' : 'var(--ink-2)', background: coverage.tone === 'danger' ? 'rgba(192,121,106,0.12)' : coverage.tone === 'amber' ? 'var(--amber-soft)' : coverage.tone === 'good' ? 'rgba(111,181,133,0.13)' : 'var(--surface-2)', fontSize: 11.5, fontWeight: 850 }}>
                             <span style={{ width: 8, height: 8, borderRadius: 99, background: 'currentColor' }} />
                             {coverage.label}
                           </div>
                           <div style={{ marginTop: 5, color: 'var(--ink-3)', fontSize: 10.5, fontWeight: 650 }}>Min: {coverage.min || '—'} / Max: {coverage.max || '—'}</div>
-                          {coverage.riskyBoxes > 0 && <div style={{ marginTop: 3, color: 'var(--danger)', fontSize: 10.5, fontWeight: 750 }}>{coverage.riskyBoxes} kutu riskli</div>}
+                          {coverage.riskyBoxes > 0 && <div style={{ marginTop: 3, color: 'var(--qc-danger-ink)', fontSize: 10.5, fontWeight: 750 }}>{coverage.riskyBoxes} kutu riskli</div>}
                         </td>
                         <td data-row-menu-root style={{ position: 'relative', padding: '12px', textAlign: 'center' }}>
                           {editing ? (
@@ -886,7 +887,7 @@ export default function ClayLaboratoryManagementView(props: ClayLaboratoryManage
                                   <Pencil size={15} /> Adedi Düzenle
                                 </button>
                               )}
-                              <button type="button" onClick={() => { onDeleteGroup(row.groupKey); setRowMenu(null); }} disabled={deletingGroupKey === row.groupKey} style={{ ...clayButtonStyle, width: '100%', minHeight: 40, justifyContent: 'flex-start', borderRadius: 13, boxShadow: 'none', background: 'transparent', color: 'var(--danger)', fontSize: 12.5 }}>
+                              <button type="button" onClick={() => { onDeleteGroup(row.groupKey); setRowMenu(null); }} disabled={deletingGroupKey === row.groupKey} style={{ ...clayButtonStyle, width: '100%', minHeight: 40, justifyContent: 'flex-start', borderRadius: 13, boxShadow: 'none', background: 'transparent', color: 'var(--qc-danger-ink)', fontSize: 12.5 }}>
                                 <Trash2 size={15} /> Kaydı Sil
                               </button>
                             </div>

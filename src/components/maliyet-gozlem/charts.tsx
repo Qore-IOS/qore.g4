@@ -6,6 +6,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { tint } from '@/lib/accent-fill';
 
 // ────────────────────────────────────────────────────────────────────────────
 // AnimatedNumber
@@ -390,9 +391,9 @@ export function HBarList({
                   top: 0,
                   bottom: 0,
                   width: `${pct}%`,
-                  background: `linear-gradient(90deg, ${c}, ${c}dd)`,
+                  background: `linear-gradient(90deg, ${c}, ${tint(c, 0xdd)})`,
                   borderRadius: 4,
-                  boxShadow: `0 0 12px ${c}40`,
+                  boxShadow: `0 0 12px ${tint(c, 0x40)}`,
                   transition: 'width 0.7s cubic-bezier(0.34,1.56,0.64,1)',
                 }}
               />
@@ -596,7 +597,7 @@ export function LineChart({
                   height={40}
                   rx={8}
                   fill="var(--mg-surface-2)"
-                  stroke={color + '44'}
+                  stroke={tint(color, 0x44)}
                   strokeWidth="1"
                   style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.4))' }}
                 />

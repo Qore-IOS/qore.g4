@@ -22,6 +22,7 @@ import { IconPackage, IconBuilding, IconBack, IconClipboard, TubeRack } from '@/
 import {
   createSarfTransfer, hospitalMahalKodu, printSarfTransferTutanak, formatSarfDate, toDateSafe,
 } from '@/lib/sarf-transfer';
+import { tint } from '@/lib/accent-fill';
 
 const ROW_GRID = '64px minmax(0,2.4fr) 0.9fr 1fr 1.1fr 168px';
 
@@ -61,7 +62,7 @@ const ProductRow = ({
       background: active
         ? 'linear-gradient(180deg, var(--sarf-surface-hi) 0%, var(--sarf-surface-2) 100%)'
         : 'linear-gradient(180deg, var(--sarf-surface) 0%, var(--sarf-surface-2) 100%)',
-      boxShadow: active ? `var(--sarf-clay), 0 0 0 1.5px ${SARF_AC.primary}44` : 'var(--sarf-clay)',
+      boxShadow: active ? `var(--sarf-clay), 0 0 0 1.5px ${tint(SARF_AC.primary, 0x44)}` : 'var(--sarf-clay)',
       transition: 'box-shadow 220ms ease',
     }}>
       <div style={{ width: 52, height: 52 }}><TubeRack cap={cap} /></div>
@@ -108,7 +109,7 @@ const CreateBtn = ({ count, onClick, busy }: { count: number; onClick: () => voi
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box',
         display: 'inline-flex', alignItems: 'center', gap: 11,
         height: 52, padding: '0 24px', borderRadius: 'var(--sarf-radius-pill)',
-        background: disabled && !busy ? 'var(--sarf-surface-2)' : `radial-gradient(130% 150% at 30% 20%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 75%)`,
+        background: disabled && !busy ? 'var(--sarf-surface-2)' : SARF_AC.fill,
         boxShadow: disabled && !busy
           ? 'var(--sarf-clay-inset)'
           : (p ? `inset 0 3px 7px rgba(120,80,40,0.35), 0 4px 10px -4px ${SARF_AC.glow}` : `inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -6px 12px rgba(120,80,40,0.22), 0 14px 26px -8px ${SARF_AC.glow}`),
@@ -323,8 +324,8 @@ export default function SarfUrunTransferiPage() {
               <IconBack />
             </SoftBtn>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 17, fontWeight: 800, letterSpacing: '-0.01em', color: 'var(--sarf-ink-2)' }}>
-              <span style={{ width: 26, height: 26, color: SARF_AC.primary, display: 'inline-flex' }}><IconPackage /></span>
-              QORE<span style={{ color: SARF_AC.primary, fontWeight: 700, fontStyle: 'italic' }}>stock</span>
+              <span style={{ width: 26, height: 26, color: SARF_AC.ink, display: 'inline-flex' }}><IconPackage /></span>
+              QORE<span style={{ color: SARF_AC.ink, fontWeight: 700, fontStyle: 'italic' }}>stock</span>
             </div>
           </div>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--sarf-ink-3)', fontFamily: sarfMono }}>

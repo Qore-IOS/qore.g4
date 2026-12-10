@@ -120,8 +120,8 @@ export default function SarfTeslimatPage() {
         {/* üst bar */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 4px', marginBottom: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 17, fontWeight: 800, letterSpacing: '-0.01em', color: 'var(--sarf-ink-2)' }}>
-            <span style={{ width: 26, height: 26, color: SARF_AC.primary, display: 'inline-flex' }}><IconPackage /></span>
-            QORE<span style={{ color: SARF_AC.primary, fontWeight: 700, fontStyle: 'italic' }}>stock</span>
+            <span style={{ width: 26, height: 26, color: SARF_AC.ink, display: 'inline-flex' }}><IconPackage /></span>
+            QORE<span style={{ color: SARF_AC.ink, fontWeight: 700, fontStyle: 'italic' }}>stock</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{
@@ -163,7 +163,7 @@ export default function SarfTeslimatPage() {
               marginTop: 22, width: '100%', height: 76,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14,
               borderRadius: 'var(--sarf-radius)',
-              background: `radial-gradient(130% 150% at 30% 20%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 75%)`,
+              background: SARF_AC.fill,
               boxShadow: bigPressed
                 ? `inset 0 3px 7px rgba(120,80,40,0.35), 0 4px 10px -4px ${SARF_AC.glow}`
                 : `inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -8px 16px rgba(120,80,40,0.22), 0 18px 32px -10px ${SARF_AC.glow}`,

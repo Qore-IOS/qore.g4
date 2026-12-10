@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MK_C } from '@/components/mal-kabul/clay-kit';
 import { haptic } from '@/lib/haptics';
+import { tint } from '@/lib/accent-fill';
 
 const C = MK_C;
 export const HOME_C = {
@@ -342,7 +343,7 @@ export function Ring({ pct, size = 86, stroke = 10, color, track, children, dela
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track || C.surface2} strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={show ? c * (1 - pct) : c}
-          style={{ transition: `stroke-dashoffset 1100ms ${HOME_C.ease}`, filter: `drop-shadow(0 0 5px ${color}55)` }} />
+          style={{ transition: `stroke-dashoffset 1100ms ${HOME_C.ease}`, filter: `drop-shadow(0 0 5px ${tint(color, 0x55)})` }} />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>
     </div>
