@@ -7,7 +7,7 @@
  *
  *  1. **Şirket kapsamı**: bazıları `scopedQuery` kullanıyor, bazıları ham
  *     `collection(db,'depoStok')` okuyup sonucu istemcide süzüyordu.
- *  2. **`in` sınırı**: Firestore `in` sorgusu 30 değerle sınırlıdır. Havuz
+ *  2. **`in` sınırı**: `in` sorguları 30 değerlik partilerle okunur. Havuz
  *     üyeleri `slice(0, 30)` ile SESSİZCE kırpılıyordu; 30'dan çok üyeli bir
  *     havuzda kalan laboratuvarların stoğu hiç okunmuyordu.
  *  3. **"Depoda mevcut" tanımı**: kimi sorgu `where('isShipped','==',false)`
@@ -35,7 +35,7 @@ import type { DepoStokItem } from '@/lib/types';
 
 export const DEPO_STOK_COLLECTION = 'depoStok';
 
-export { chunkForIn, FIRESTORE_IN_LIMIT } from '@/lib/document-chunk';
+export { chunkForIn, IN_QUERY_CHUNK_SIZE } from '@/lib/document-chunk';
 
 export interface StockScope {
   companyId: string | null | undefined;
@@ -87,7 +87,7 @@ export interface LabStockQuery extends StockScope {
   labNames?: string[];
   /** Belirli bir ürün koduyla daraltma (tek ürün doğrulaması için). */
   stokKodu?: string;
-  /** Firestore zaman damgalarını istemci tipine çeviren dönüştürücü. */
+  /** Veri katmanı zaman damgalarını istemci tipine çeviren dönüştürücü. */
   normalizeTimestamps?: TimestampNormalizer;
 }
 
@@ -134,7 +134,7 @@ export interface DepotStockQuery extends StockScope {
 /**
  * Bir deponun fiilen elindeki stoğu okur.
  *
- * `isShipped` alanı Firestore sorgusunda KULLANILMAZ: `where('isShipped','==',false)`
+ * `isShipped` alanı veritabanı sorgusunda KULLANILMAZ: `where('isShipped','==',false)`
  * alanı hiç taşımayan eski belgeleri dışarıda bırakır ve deponun stoğu olduğundan
  * az görünür. Bunun yerine `isAvailableDepotStock` ile istemcide süzülür — kodun
  * her yerinde "sevk edilmiş sayılmak için alanın açıkça `true` olması gerekir"
@@ -158,7 +158,7 @@ export async function fetchDepotStock(params: DepotStockQuery): Promise<DepoStok
 /**
  * Seri numarasına göre tek bir laboratuvar stok satırı bulur.
  *
- * Ürün kullanım panelinin "önbellekte yok, Firestore'dan doğrula" yolu bunu
+ * Ürün kullanım panelinin "önbellekte yok, veritabanından doğrula" yolu bunu
  * kullanır; böylece doğrulama ile listeleme aynı sorguyu paylaşır ve ikisi
  * farklı sonuç veremez.
  */

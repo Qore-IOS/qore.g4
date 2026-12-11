@@ -1,5 +1,5 @@
 /**
- * Seri No Defteri — istemci (Web SDK) tarafı yazma/okuma yardımcıları.
+ * Seri No Defteri — istemci (veri katmanı) tarafı yazma/okuma yardımcıları.
  *
  * Tüm paneller (mal kabul, direkt transfer, sipariş toplama, ürün kullanım,
  * depo sayım, imha, borç) seri no olaylarını YALNIZCA buradan yazar. Böylece
@@ -35,7 +35,7 @@ import {
 export const SERIAL_LEDGER_COLLECTION = 'serialLedger';
 export const SERIAL_LEDGER_EVENTS = 'events';
 
-/** Firestore `in` sorgusu tek seferde en fazla 30 değer kabul eder. */
+/** `in` sorguları 30 değerlik partilere bölünür (IN_QUERY_CHUNK_SIZE). */
 const IN_CHUNK = 30;
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -51,7 +51,7 @@ export interface SerialLedgerWrite {
 }
 
 /**
- * Bir olayın üreteceği Firestore yazımlarını, batch'e bağımlı olmadan döndürür.
+ * Bir olayın üreteceği veritabanı yazımlarını, batch'e bağımlı olmadan döndürür.
  *
  * Mal kabul paneli 500 işlem sınırını kendi yöneten bir `BatchQueue` kullanır;
  * doğrudan `WriteBatch` alan yardımcıyı çağıramaz. Bu fonksiyon aynı yazımları
@@ -113,7 +113,7 @@ export function appendSerialEventToBatch(
     if (write.merge) batch.set(write.ref, write.data, { merge: true });
     else batch.set(write.ref, write.data);
   });
-  // Firestore'da "yoksa yaz" tek batch'te ifade edilemez. Satırın ilk görülme
+  // veritabanında "yoksa yaz" tek batch'te ifade edilemez. Satırın ilk görülme
   // anı bu yüzden olay alt-koleksiyonundan (en eski olay) ya da geriye dönük
   // doldurmadan türetilir; defter satırında yalnızca sayaç artırılır.
   return String(writes[0].data.id);

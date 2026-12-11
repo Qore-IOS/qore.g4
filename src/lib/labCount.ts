@@ -116,7 +116,7 @@ export function buildCountItemsFromStock(
 }
 
 /**
- * Persist a Lab Count Session to Firestore under hospitals/{labId}/stockCounts/{autoId}.
+ * Persist a Lab Count Session to the database under hospitals/{labId}/stockCounts/{autoId}.
  * You can provide either (items) directly or (stockItemsForLab + scannedSerials) to compute items.
  * Returns the created sessionId.
  */
@@ -174,11 +174,11 @@ export async function saveLabCountSession(opts: {
 
   const sessionRef = doc(collection(db, 'hospitals', laboratoryId, 'stockCounts'));
   
-  // Ensure payload values are Firestore-compatible (null instead of undefined)
+  // Ensure payload values are JSON-compatible (null instead of undefined)
   const payload: LabCountSession = {
     laboratoryId,
     laboratoryName,
-    startedAt: startedAt ?? null, // Use null as Firestore-safe fallback
+    startedAt: startedAt ?? null, // Use null as JSON-safe fallback
     finishedAt: finishedAt ?? new Date(),
     createdById: user.id,
     createdByName: user.name || '—',
@@ -191,17 +191,17 @@ export async function saveLabCountSession(opts: {
     kumulatifUploaded: kumulatifUploaded ?? false,
   };
 
-  // Create a version of the payload with Firestore Timestamps, safely handling nulls
-  const firestorePayload = {
+  // Create a version of the payload with Timestamps, safely handling nulls
+  const sessionPayload = {
       ...payload,
       startedAt: payload.startedAt ? Timestamp.fromDate(payload.startedAt) : null,
       finishedAt: Timestamp.fromDate(payload.finishedAt),
   };
 
   if (batch) {
-    batch.set(sessionRef, firestorePayload);
+    batch.set(sessionRef, sessionPayload);
   } else {
-    await setDoc(sessionRef, firestorePayload);
+    await setDoc(sessionRef, sessionPayload);
   }
 
   // Sayım, veriye ihtiyaç duyan panellerin tek kaynağına da işlenir.

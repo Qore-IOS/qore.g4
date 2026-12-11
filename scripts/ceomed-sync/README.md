@@ -1,13 +1,14 @@
-> Güncel altyapı: Vercel / Neon PostgreSQL. Bu belgedeki eski Firebase,
-> servis hesabı, kural yayımlama ve oturum adımları artık geçersizdir.
-> Güncel kurulum için depodaki `docs/vercel-postgresql.md` belgesini kullanın.
-> Terminal paketi `NEXT_PUBLIC_API_BASE_URL`, ERP işçileri `APP_BASE_URL` kullanır.
+> Güncel altyapı: Vercel / Neon PostgreSQL. İşçiler veriyi
+> `scripts/db/script-store.cjs` üzerinden uygulamanın `/api/data` ucuna yazar;
+> servis hesabı JSON'u veya kural yayını gerekmez. Mimari sözleşme:
+> `docs/vercel-postgresql.md`.
 
-# Ceomed → Firebase Sync Worker
+# Ceomed → Qore Sync Worker
 
-Local network'teki Ceomed ERP'den irsaliyeleri çekip Excel/PDF olarak Firebase Storage'a, metadata'yı Firestore'a yazan standalone Node worker'ı.
+Local network'teki Ceomed ERP'den irsaliyeleri çekip Qore'nin veri API'sine
+(`APP_BASE_URL` → `/api/data` → PostgreSQL) yazan standalone Node worker'ı.
 
-ERP `http://192.168.1.5:8081` üzerinde çalıştığı için bu script o ağa erişebilen bir makinede çalışmalı (Firebase Functions'tan erişilemez).
+ERP `http://192.168.1.5:8081` üzerinde çalıştığı için bu script o ağa erişebilen bir makinede çalışmalı (Vercel fonksiyonlarından erişilemez).
 
 ## Kurulum
 
@@ -48,31 +49,33 @@ node fetchOkutulanBarkod.js <ID_SEVK_MASTER>
 
 Sadece istenen alanlar dönülür: `BARKOD_SERI`, `BARKOD`, `STOK_KODU`, `LOT`, `MIYAT`, `MIKTAR`.
 
-## Adım 4 — Firestore'a Sync
+## Adım 4 — Qore'ye Sync
 
 Bağımlılıkları kur:
 ```bash
 npm install
 ```
 
-Firebase service account JSON'unu indir (Firebase Console → Project Settings → Service accounts → Generate new private key) ve yolunu `.env`'e yaz:
+`.env` dosyasına uygulama adresini ve firma etiketini yaz (`.env.example`):
 ```
+APP_BASE_URL=https://<uygulamanin-vercel-adresi>
+# VERCEL_AUTOMATION_BYPASS_SECRET=<yalnız Vercel erişim koruması açıksa>
 CEOMED_COMPANY_ID=your-company-id
 ```
 
 `CEOMED_COMPANY_ID` zorunludur — multi-tenancy katmanında yazılan tüm
-Ceomed dokümanları bu firma id'siyle tag'lenir. Firma id'sini Firestore
-`companies` koleksiyonundan veya kullanıcının `companyId` claim'inden
-alabilirsin (her tenant kendi sync kurulumunu çalıştırır).
+Ceomed dokümanları bu firma id'siyle tag'lenir. Firma id'sini `companies`
+koleksiyonundan alabilirsin; girişsiz paylaşılan çalışma alanı `__legacy__`
+kapsamını kullanır (her tenant kendi sync kurulumunu çalıştırır).
 
-Çalıştır (3 durumun hepsini çekip Firestore `pendingCeomedIrsaliye` koleksiyonuna yazar):
+Çalıştır (3 durumun hepsini çekip `pendingCeomedIrsaliye` koleksiyonuna yazar):
 ```bash
 # Tarih verilmezse aralık otomatik: son başarılı sync'ten bugüne (önerilen)
-node syncToFirestore.js
+node syncIrsaliyeler.js
 # Elle tarih aralığı:
-node syncToFirestore.js 05.05.2026 06.05.2026
+node syncIrsaliyeler.js 05.05.2026 06.05.2026
 # Sadece tek durum:
-node syncToFirestore.js 05.05.2026 06.05.2026 --status="KURUMA SEVK EDILDI"
+node syncIrsaliyeler.js 05.05.2026 06.05.2026 --status="KURUMA SEVK EDILDI"
 ```
 
 Otomatik mod son başarılı çalışma zamanını `scripts/ceomed-sync/.sync-state.json`
@@ -110,7 +113,7 @@ node backfillCompanyId.js
 `ceomedDepoStok` için önce ilgili `depots/{depotId}` dokümanının
 `companyId`'si kullanılır; depot tag'li değilse `CEOMED_COMPANY_ID`
 env'i fallback olur. Backfill bir kere çalıştırıldıktan sonra
-`syncToFirestore.js`/`syncMerkezDepo.js` artık yeni kayıtları
+`syncIrsaliyeler.js`/`syncMerkezDepo.js` artık yeni kayıtları
 otomatik tag'ler — backfill'i tekrar çalıştırmaya gerek yoktur.
 
 ## Adım 4b — Merkez depo stok sync (günlük)
@@ -142,18 +145,13 @@ Bu bat kapanırsa kendini yeniden başlatır. Kalıcı olması için Task Schedu
 - Tetikleyici: "Oturum açıldığında" (başlangıçta otomatik başlasın)
 - Program: `...\run-sevkiyat-watcher.bat`, Başlat: `...\scripts\ceomed-sync`
 
-### Firestore kuralları
+### Erişim
 
-> **DÜZELTME.** Bu bölüm eskiden "varsayılan `match /{document=**}` kuralı
-> bunları kapsar, ekstra kural gerekmez" diyordu. Bu YANLIŞTI: `firestore.rules`
-> içinde böyle bir catch-all yoktu ve Firestore, `match` bloğu olmayan
-> koleksiyonu varsayılan olarak REDDEDER. `ceomedDepoStok`,
-> `ceomedSevkiyatRequests` ve `ceomedSevkiyatResults` bu yüzden kural
-> yayınlandığında sessizce erişilemez hâle geliyordu.
-
-Bu koleksiyonların kuralları artık `firestore.rules` içinde açıkça tanımlıdır.
-Yeni bir Ceomed koleksiyonu eklerseniz kuralını da eklemeyi unutmayın —
-ayrıntı için `docs/firestore-rules-rollout.md`.
+Koleksiyon başına kural dosyası yoktur; `ceomedDepoStok`,
+`ceomedSevkiyatRequests` ve `ceomedSevkiyatResults` `/api/data` üzerinden
+okunur/yazılır. Vercel erişim koruması açıksa işçi makinesinde
+`VERCEL_AUTOMATION_BYPASS_SECRET` tanımlı olmalıdır; yoksa istekler koruma
+sayfasına takılır.
 
 ## Adım 5 — Windows Task Scheduler ile Otomasyon
 
@@ -197,7 +195,7 @@ type sync.log
 6. **Koşullar** → "Yalnızca AC güç kaynağında çalıştır" kapat (laptop için)
 7. Kaydet → şifreni iste → ver
 
-Artık her 15 dakikada bir Firestore otomatik güncelleniyor. Logu görmek için:
+Artık her 15 dakikada bir Qore verisi otomatik güncelleniyor. Logu görmek için:
 ```powershell
 type C:\Users\btuba\Desktop\qore.g4\scripts\ceomed-sync\sync.log
 ```
@@ -215,10 +213,10 @@ zamanlanmış `.bat` kurulumunun yerini alır.
 |---|---|---|
 | **irsaliye** | Yeni/durumu değişen irsaliyeleri yoklar, `pendingCeomedIrsaliye`'ye yazar. **"KURUMA SEVK EDILDI"** olan ve laboratuvarı eşleşen irsaliyenin ürünlerini elle onay beklemeden **ilgili laboratuvarın stoğuna** yazar. | 60 sn |
 | **depo** | Ceomed merkez depo listesini yoklar; **sadece gerçekten değişim olduğunda** `ceomedDepoStok/{depotId}` yazar ve `metadata/stockLastUpdated` damgasını günceller (açık paneller anında tazelenir). | 120 sn |
-| **sevkiyat** | `ceomedSevkiyatRequests` koleksiyonunu Firestore realtime listener ile dinler — yoklama yok, zaten anlık. | — |
+| **sevkiyat** | `ceomedSevkiyatRequests` koleksiyonunu dinler (`/api/data` üzerinden 15 sn'lik yoklama). | 15 sn |
 
-Qore arayüzü **kapalıyken de** çalışır: watcher Admin SDK ile doğrudan
-Firestore'a yazar, tarayıcıya bağımlı değildir.
+Qore arayüzü **kapalıyken de** çalışır: watcher `/api/data` üzerinden
+doğrudan yazar, tarayıcıya bağımlı değildir.
 
 ## "Anlık" ne demek — dürüst sınır
 
@@ -249,7 +247,7 @@ için Task Scheduler'a ekleyin:
 
 `watch.js` bu üçünün işini de yapar. Aynı anda çalışırlarsa aynı irsaliyeler
 iki kez işlenir — belge kimlikleri deterministik olduğu için mükerrer stok
-oluşmaz, ama ERP ve Firestore gereksiz yük alır:
+oluşmaz, ama ERP ve veritabanı (ve Vercel fonksiyon çağrıları) gereksiz yük alır:
 
 - `Ceomed Sync` (15 dakikada bir `run-sync.bat`) → **devre dışı**
 - `Ceomed Depo Sync` (günlük `run-depo-sync.bat`) → **devre dışı**

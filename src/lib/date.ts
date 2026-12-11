@@ -3,7 +3,7 @@ import { Timestamp } from "./data/client";
 import type { TimestampLike } from "@/lib/types";
 import { format as formatDateFns } from 'date-fns';
 
-/** Firestore Timestamp gibi toDate() sunan objeler için type guard */
+/** Timestamp gibi toDate() sunan objeler için type guard */
 function hasToDate(v: any): v is { toDate: () => Date } {
   return v && typeof v === "object" && typeof v.toDate === "function";
 }
@@ -61,7 +61,7 @@ function parseStringDate(s: string): Date | null {
 
 /**
  * Tüm olası tarih tiplerini güvenle Date'e çevirir.
- * Kabul ettiği tipler: string | number | Date | Firestore.Timestamp | null | undefined
+ * Kabul ettiği tipler: string | number | Date | Timestamp | null | undefined
  * number değerlerinde saniye/ms farkını otomatik algılar.
  */
 export function toDateSafe(input: TimestampLike | null | undefined): Date | undefined {
@@ -72,7 +72,7 @@ export function toDateSafe(input: TimestampLike | null | undefined): Date | unde
     return isNaN(input.getTime()) ? undefined : new Date(input);
   }
   
-  // Firestore Timestamp
+  // Timestamp
   if (hasToDate(input)) {
     const d = input.toDate();
     return isNaN(d.getTime()) ? undefined : d;

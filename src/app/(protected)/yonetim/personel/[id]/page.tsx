@@ -48,7 +48,7 @@ type PersonnelGroup = {
   updatedBy?: string;
 };
 
-// ---- helpers: chunking for Firestore `in` queries (max 10) ----
+// ---- helpers: chunking for `in` queries (10 values per query) ----
 const chunk = <T,>(arr: T[], size = 10) => {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));

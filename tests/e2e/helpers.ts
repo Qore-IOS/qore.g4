@@ -13,11 +13,11 @@ const seed = require('./seed.js') as {
 export const { USER, DEPOT, LAB, BARCODES } = seed;
 
 /**
- * Oturum açar ve korumalı alana girildiğini doğrular.
+ * Çalışma alanını açar ve korumalı alana girildiğini doğrular.
  *
- * Gerçek giriş formu kullanılır (test-only bir bypass değil): oturum açma,
- * özel talep (custom claim) okuma ve şirket kapsamının kurulması bu akışın
- * parçası ve regresyona en açık yerlerden biri.
+ * Uygulamada giriş yoktur (erişim dağıtım seviyesinde korunur); bu yardımcı
+ * yalnızca panoya gidip giriş sayfasına yönlendirilmediğini doğrular. Adı
+ * mevcut testlerle uyum için korunur.
  */
 export async function girisYap(page: Page): Promise<void> {
   await page.goto('/dashboard');

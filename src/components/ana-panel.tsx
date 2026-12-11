@@ -47,7 +47,7 @@ import { VirtualizedList } from '@/components/ui/virtualized-list';
 // Icons
 import { Trash2, CheckSquare, PlusCircle, Plus, Minus, Loader2, Search, History, Camera, ScanLine, Package, MapPin, FileText, X, Undo2, AlertTriangle, QrCode, Download, Sparkles, CheckCircle2, Clock, RefreshCw, Zap } from 'lucide-react';
 
-// Firebase
+// Veri katmanı
 import { db } from '../lib/data/client';
 import { collection, writeBatch, doc, getDocs, query, where, Timestamp, onSnapshot, orderBy, limit, increment, arrayUnion } from '../lib/data/client';
 import { flushSync } from 'react-dom';
@@ -107,7 +107,7 @@ const ExcelStokGirisModal = dynamic(() => import('@/components/mal-kabul/ExcelSt
 // Geçmişte işlem görmüş seri numaralarının yeniden kabulünü engelleyen kontrol.
 //
 // Bu kontrol daha önce KAPATILMAK ZORUNDA kalmıştı: eski `serialHistory`
-// koleksiyonunun Firestore güvenlik kuralı hiç tanımlanmamıştı, dolayısıyla
+// koleksiyonuna eski erişim kurallarında yazma izni tanımlanmamıştı, dolayısıyla
 // depo sayımının yazmaya çalıştığı "sayımdan düşüldü" olayı hiçbir zaman
 // kaydedilemiyordu. Sonuç olarak sayımla depodan silinen bir seri, sistemde
 // kalıcı olarak "işlem görmüş" sayılıyor ve bir daha ASLA mal kabul
@@ -115,7 +115,7 @@ const ExcelStokGirisModal = dynamic(() => import('@/components/mal-kabul/ExcelSt
 //
 // Kontrol artık `serialLedger` üzerinden çalışır: sayımdan düşülen birim
 // `serbest` durumuna geçer ve tüm işlemleri (mal kabul → transfer → tüketim)
-// yeniden görebilir. Kuralı `firestore.rules` içinde tanımlıdır.
+// yeniden görebilir.
 const BLOCK_PREVIOUSLY_PROCESSED_SERIALS = true;
 
 function AnaPanelSkeleton() {
@@ -167,7 +167,7 @@ const DynamicCameraBarcodeScanner = dynamic(
 /**
  * Oto Kabul (arka plan artımlı yazma) için satır senkron durumu.
  * - `pending`    : kuyrukta, henüz yazılmadı
- * - `processing` : worker tarafından kilitlendi, Firestore yazımı sürüyor
+ * - `processing` : worker tarafından kilitlendi, veritabanı yazımı sürüyor
  * - `confirmed`  : stoğa yazıldı (sunucu onayı / yerel kalıcı kuyruğa alındı)
  * - `failed`     : yazılamadı veya geçmişte işlem görmüş seri (atlandı)
  */
@@ -301,7 +301,7 @@ const PENDING_CEOMED_DURUM_SET = new Set([
 const safeStr = (v: unknown): string => (v === undefined || v === null ? '' : String(v));
 
 /**
- * Convert undefined to null for Firestore compatibility
+ * Convert undefined to null so the field survives JSON storage
  * @param v - Value that might be undefined
  * @returns Value or null
  */
@@ -579,7 +579,7 @@ const enqueueSerialHistory = (
 /**
  * Seri No Defteri yazımlarını mal kabul kuyruğuna ekler.
  *
- * `BatchQueue` 500 işlemlik Firestore sınırını kendi yönettiği için doğrudan
+ * `BatchQueue` veri API'sinin 500 işlemlik sınırını kendi yönettiği için doğrudan
  * `WriteBatch` alan yardımcı kullanılamaz; yazımlar burada kuyruğa devredilir.
  */
 const enqueueSerialLedger = async (
@@ -1016,9 +1016,9 @@ export default function AnaPanel(props: AnaPanelProps) {
             if (source === 'barcode') setLastScannedProduct(newItem);
 
             // PERFORMANS: Geçmişte tüketilmiş/işlem görmüş seri kontrolü artık her
-            // okutmada Firestore'a sorgu atmıyor. Eskiden burada her seri için
+            // okutmada veritabanına sorgu atmıyor. Eskiden burada her seri için
             // `getDocs(serialHistory/{seri}/events)` çağrısı yapılıyordu; "fire and
-            // forget" olsa bile her okutmada Firestore IndexedDB persistence katmanını
+            // forget" olsa bile her okutmada tarayıcının yerel veri katmanını
             // ve ağı tetikliyordu. Hızlı okutmalarda bu sorgular birikip ana iş
             // parçacığını boğuyor, her tuşa basıştan sonra boyamayı (paint) geciktiriyordu
             // (INP "keyboard" ~1.2sn). Aynı kontrol zaten "Mal Kabul" anında
@@ -1067,7 +1067,7 @@ export default function AnaPanel(props: AnaPanelProps) {
   // giriş açıkken devre dışı. Eskiden buradaki `!isProcessingScan` koşulu HER
   // okutmada window keydown dinleyicisini söküp yeniden ekliyordu (re-subscribe
   // churn) ve okutma işlenirken tarayıcıyı kapatıyordu. Okutma yolu artık tamamen
-  // bellek-içi olduğundan (per-scan Firestore sorgusu kaldırıldı) bu kapıya gerek
+  // bellek-içi olduğundan (per-scan veritabanı sorgusu kaldırıldı) bu kapıya gerek
   // yok; kaldırılması anlık, kesintisiz okutma sağlar.
   useHidScanner({
     enabled: !isPreCheckModalOpen && !isCameraScannerOpen && !showManualInline,
@@ -1573,7 +1573,7 @@ export default function AnaPanel(props: AnaPanelProps) {
         // üzerinden yapılıyor — `Map<stokKodu, Set<seriNumarasi>>` formatında,
         // dolayısıyla farklı ürünler aynı seri numarasını paylaşabiliyor.
         // Eski versiyonda burada `where('seriNumarasi', 'in', ...)` ile stokKodu
-        // filtresiz bir Firestore sorgusu vardı; sonucu hiçbir yerde
+        // filtresiz bir veritabanı sorgusu vardı; sonucu hiçbir yerde
         // okunmuyordu (ölü kod) ve çağrı başına gereksiz okuma üretiyordu.
 
         // Geçmişte işlem görmüş seri kontrolü — Seri No Defteri üzerinden.
@@ -1602,7 +1602,7 @@ export default function AnaPanel(props: AnaPanelProps) {
         }
 
         const docsToCreate: Array<{ ref: ReturnType<typeof doc>; data: any; serial?: string; item: ScanRow }> = [];
-        // Okutma anındaki Firestore sorgusu kaldırıldığı için, geçmişte işlem
+        // Okutma anındaki veritabanı sorgusu kaldırıldığı için, geçmişte işlem
         // görmüş serileri burada (commit) eleyip kullanıcıya kaç tanesinin
         // atlandığını bildiriyoruz.
         let skippedConsumed = 0;
@@ -2329,7 +2329,7 @@ export default function AnaPanel(props: AnaPanelProps) {
   return (
     <>
       {/* Full-bleed cream backdrop — paneli çevreleyen gri tema zeminini örter */}
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
     <div className="mk-shell px-3 py-4 sm:px-6 sm:py-5 space-y-4 min-h-screen" style={{ maxWidth: 1720, margin: '0 auto', position: 'relative', zIndex: 1 }}>
       <MkClayStyles />
       <ScanCommitProbe controller={scanPerformanceController} />
@@ -2426,7 +2426,7 @@ export default function AnaPanel(props: AnaPanelProps) {
       <div style={{ borderRadius: MK_C.radiusLg, background: `linear-gradient(180deg, ${MK_C.surface} 0%, ${MK_C.surface2} 100%)`, boxShadow: MK_C.clay, overflow: 'hidden', minHeight: 460, display: 'flex', flexDirection: 'column', animation: 'mkRise 500ms cubic-bezier(0.34,1.56,0.64,1) 130ms both' }}>
         {/* ── Selection mode sticky bar ── */}
         {isSelectionMode && (
-          <div className="sticky top-0 z-10 flex items-center gap-2 sm:gap-3 px-4 py-2.5 text-white" style={{ background: `linear-gradient(180deg, ${MK_C.accent2}, ${MK_C.accent})` }}>
+          <div className="sticky top-0 z-10 flex items-center gap-2 sm:gap-3 px-4 py-2.5 text-white" style={{ background: 'var(--qc-accent-glass)' }}>
             <span className="text-sm font-semibold">{selectedItemsCount} seçildi</span>
             <div className="flex-1" />
             <button
@@ -2633,7 +2633,7 @@ export default function AnaPanel(props: AnaPanelProps) {
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: 5, borderRadius: MK_C.radiusPill, background: MK_C.surface2, boxShadow: MK_C.clayInset }}>
                     <button onClick={() => handleAdetChange(group.key, String(Math.max(1, adet - 1)))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: `linear-gradient(180deg, ${MK_C.surfaceHi}, ${MK_C.surface2})`, boxShadow: MK_C.clayFlat, color: MK_C.ink2 }}><Minus className="h-3.5 w-3.5" /></button>
                     <input value={adet} onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); handleAdetChange(group.key, String(isNaN(v) ? 1 : v)); }} style={{ width: 40, textAlign: 'center', border: 'none', background: 'transparent', fontSize: 15, fontWeight: 800, color: MK_C.accent, fontFamily: 'inherit', outline: 'none' }} />
-                    <button onClick={() => handleAdetChange(group.key, String(adet + 1))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: `radial-gradient(120% 120% at 30% 25%, ${MK_C.accent2}, ${MK_C.accent})`, boxShadow: `0 5px 11px -4px ${MK_C.accentGlow}`, color: '#fff' }}><Plus className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => handleAdetChange(group.key, String(adet + 1))} style={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--qc-accent-glass)', boxShadow: `0 5px 11px -4px ${MK_C.accentGlow}`, color: '#fff' }}><Plus className="h-3.5 w-3.5" /></button>
                   </div>
                 );
                 const actions = (
@@ -2760,7 +2760,7 @@ export default function AnaPanel(props: AnaPanelProps) {
               <strong style={{ color: MK_C.accent }}>{totalScannedQuantity}</strong>
             </span>
             {scannedItems.some(i => !i.isProcessed && (!i.rafAdresi || !i.irsaliyeNumarasi)) && (
-              <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: MK_C.radiusPill, background: MK_C.amberSoft, fontSize: 13, fontWeight: 700, color: '#9A6F1E' }}>
+              <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: MK_C.radiusPill, background: MK_C.amberSoft, fontSize: 13, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>
                 <AlertTriangle className="h-3.5 w-3.5" /> Bazı ürünlerde adres / irsaliye eksik
               </span>
             )}
@@ -2935,7 +2935,7 @@ export default function AnaPanel(props: AnaPanelProps) {
                           <Button
                             onClick={() => handleApproveCeomedToDepot(irs)}
                             disabled={ceomedApprovingId === irs.id || irs.autoTransfer?.status === 'done'}
-                            style={{ background: `linear-gradient(180deg, ${MK_C.accent2}, ${MK_C.accent})`, color: '#fff' }}
+                            style={{ background: 'var(--qc-accent-glass)', color: '#fff' }}
                           >
                             {irs.autoTransfer?.status === 'done'
                               ? 'Otomatik aktarıldı'

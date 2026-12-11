@@ -16,10 +16,11 @@ karmaşık. Terminal, o kullanıcının %90 durumunu tek ekranda bitirir.
 
 ## Mimarinin özü: tek yazma yolu
 
-Masaüstü uygulaması **kendi veri katmanını taşımaz**. Aynı Firebase projesine,
-aynı Firestore koleksiyonlarına, aynı `firestore.rules` altında yazar.
+Masaüstü uygulaması **kendi veri katmanını taşımaz**. Web uygulamasıyla aynı
+veri API'sine (`NEXT_PUBLIC_API_BASE_URL` → `/api/data` → PostgreSQL) ve aynı
+koleksiyonlara yazar. Pakette SQL parolası veya bulut anahtarı bulunmaz.
 
-Daha da önemlisi, mal kabul ve direkt transferin Firestore'a **nasıl** yazıldığı
+Daha da önemlisi, mal kabul ve direkt transferin veritabanına **nasıl** yazıldığı
 tek bir yerde tanımlıdır:
 
 | Modül | Ne üretir | Kimler kullanır |
@@ -32,16 +33,16 @@ kopyası vardı. Terminal üçüncü bir kopya yazsaydı, iki uygulama stoğu fa
 şekillerde güncelleyebilirdi — ve bu tür bir sapma aylar sonra, sayımda ortaya
 çıkar. Bir alan eklenecekse **tek yer yukarıdaki modüllerdir**.
 
-## Kimlik doğrulama ve kiracı izolasyonu
+## Kimlik ve erişim
 
-Terminal, web uygulamasının `AuthProvider`'ını kullanır. Kullanıcı aynı hesapla
-giriş yapar, ID token aynı özel talepleri (`companyId`, `isSuperAdmin`) taşır.
-`firestore.rules` tarafında **hiçbir değişiklik gerekmez**.
+Uygulamada giriş yoktur. Terminal, web uygulamasının `AuthProvider`'ını
+kullanır; bu sağlayıcı paylaşılan çalışma alanı kimliğini
+(`src/lib/workspace.ts`, `__legacy__` kapsamı) verir. Şirket alanları kayıt
+etiketidir, erişim sınırı değildir.
 
-Electron'da `signInWithEmailAndPassword` sorunsuz çalışır. Google ile giriş
-(`signInWithPopup`) Electron'da doğrudan çalışmaz; gerekirse sistem tarayıcısı
-üzerinden alınan bir custom token ile `signInWithCustomToken` yolu kullanılmalı
-(NFC girişi zaten bu yolu kullanıyor — `functions/src/createCustomTokenForNfcUser.ts`).
+Erişim dağıtım seviyesinde korunur. Terminalin origin'i sunucuda
+`QORE_ALLOWED_ORIGINS` listesinde olmalı ve Vercel erişim koruması bu istemci
+akışına uygun yapılandırılmalıdır (bkz. `docs/vercel-postgresql.md`).
 
 ## Ekranlar
 
@@ -90,22 +91,22 @@ sunucu yanıtını zaman aşımına kadar bekler ve arayüz donar.
 Sahada görülen "panel değiştiriyorum, uygulama donuyor" tam olarak buydu.
 Artık navigasyon yolunda tek bir ağ çağrısı yoktur.
 
-Aynı sebeple stok sorgu ekranı çevrimdışıyken sunucuya sorgu ATMAZ: elindeki
-depo stoğunda arar ve kapsamı ("yalnızca bu deponun stoğunda arandı") açıkça
+Aynı sebeple stok sorgu ekranı bağlantı yokken sunucuya sorgu ATMAZ: bellekte
+zaten yüklü olan depo stoğunda arar ve kapsamı ("yalnızca bu deponun stoğunda arandı") açıkça
 söyler.
 
 ## Bekleyen işlemler
 
-Çevrimdışı yapılan işlemler `/terminal/bekleyen` ekranında listelenir:
-ne zaman yapıldığı, kaç kalem olduğu, gönderilip gönderilmediği.
+Sunucu onayı henüz gelmemiş işlemler `/terminal/bekleyen` ekranında
+listelenir: ne zaman yapıldığı, kaç kalem olduğu, gönderildi mi, başarısız mı.
 
-Gönderme işini **Firestore'un kendi kuyruğu** yapar; o kuyruk kalıcıdır ve
-uygulama kapansa bile kaybolmaz. `src/lib/pending-operations.ts` yalnızca
-insan tarafından okunabilir bir defter tutar ve durumu yansıtır.
+**Kalıcı bir yazma kuyruğu yoktur.** İstek arka planda sürer; başarısız olursa
+otomatik yeniden denenmez ve defterde "başarısız" olarak kalır — kullanıcı
+işlemi tekrarlamalıdır. `src/lib/pending-operations.ts` yalnızca insan
+tarafından okunabilir bir defter tutar ve durumu yansıtır.
 
-**İkinci bir gönderim mantığı BİLEREK yazılmadı.** İki ayrı kuyruk (biri
-Firestore'un, biri bizimki) aynı işlemi iki kez gönderebilirdi — aynı seri
-numarasının iki kez stoğa girmesi demek olurdu.
+**Otomatik yeniden gönderim BİLEREK yazılmadı.** Sonucu belirsiz bir isteği
+tekrar göndermek aynı seri numarasının iki kez stoğa girmesi demek olabilirdi.
 
 Defter `localStorage`'da saklanır; üst şeritteki bağlantı göstergesi de bu
 sayacı okur, böylece uygulama kapanıp açıldığında bekleyen işlem varsa
@@ -113,12 +114,14 @@ görünür kalır.
 
 ## İşlemler beklemez
 
-Terminaldeki hiçbir düğme sunucu yanıtı beklemez:
+Terminaldeki düğmeler sunucu yanıtını en fazla kısa bir süre (2 sn) bekler:
 
-- `queueWrite()` yazımı kuyruğa alır ve ANINDA döner. Firestore veriyi yerel
-  önbelleğe senkron uyguladığı için sonuç zaten doğrudur.
-- Liste, yazım gönderilmeden önce temizlenir; kullanıcı bir sonraki işe geçer.
-- Gönderim durumu üst şeritteki bağlantı göstergesinden izlenir.
+- `commitLocalFirst()` onay zamanında gelirse işlemi `synced` sayar; gelmezse
+  `pending` döner ve istek arka planda izlenir. Yerel önbellek olmadığı için
+  `pending` işlem **henüz kaydedilmiş sayılmaz**.
+- Liste temizlenir; kullanıcı bir sonraki işe geçer.
+- Gönderim durumu üst şeritteki bağlantı göstergesinden ve `/terminal/bekleyen`
+  ekranından izlenir.
 
 Mal kabulde **geçmiş seri kontrolü okutma anında, arka planda** yapılır —
 kaydetme anında değil. Böylece hem düğme beklemez, hem de kullanıcı sorunu
@@ -133,13 +136,16 @@ atlanır.
 - Okutma yolunda ağ turu yok: depo stoğu önbellekten okunur, aksi hâlde
   saniyede birkaç kutu okutan kullanıcı her okutmada beklerdi
 
-## Çevrimdışı çalışma
+## Bağlantı gereksinimi
+
+Terminal **çevrimiçi çalışır**: okumalar ve yazımlar veri API'sine gider,
+yerel veri önbelleği yoktur. Bağlantı yokken yeni yazım yapılamaz.
 
 Masaüstü uygulaması iki kipten birinde çalışır:
 
 | Kip | Arayüz nereden gelir | İnternetsiz açılır mı |
 | --- | --- | --- |
-| **Gömülü** (varsayılan) | `desktop/renderer-dist`, uygulamayla birlikte kurulur | **Evet** |
+| **Gömülü** (varsayılan) | `desktop/renderer-dist`, uygulamayla birlikte kurulur | Arayüz açılır, veri gelmez |
 | **Uzak** | Yayındaki `/terminal` adresinden | Hayır |
 
 `QORE_TERMINAL_URL` verilmişse uzak kip kazanır (geliştirme için); aksi hâlde
@@ -147,31 +153,21 @@ gömülü paket varsa o kullanılır.
 
 ### Gömülü kip nasıl çalışır
 
-Paket `app://terminal` özel protokolünden sunulur — `file://` DEĞİL. Sebebi
-kritik: Chromium'da `file://` opak bir kaynaktır ve orada IndexedDB güvenilir
-biçimde çalışmaz. Terminalin çevrimdışılığı tamamen IndexedDB'ye bağlıdır;
-Firestore'un kalıcı önbelleği ve Firebase Auth oturumu orada durur. `file://`
-ile açılan bir paket her açılışta oturumu ve önbelleği kaybederdi.
-
-Çevrimdışıyken:
-
-- **Okumalar** Firestore'un kalıcı önbelleğinden gelir (ürün kodları, barkod
-  formatları, depolar, laboratuvarlar, depo stoğu). Veri en az bir kez
-  çevrimiçi çekilmiş olmalıdır.
-- **Yazımlar** yerel önbelleğe uygulanır ve kuyruğa girer; bağlantı gelince
-  SDK kendisi gönderir.
-- **Oturum** cihazda saklıdır. İLK giriş internet gerektirir (Firebase Auth
-  parolayı sunucuda doğrular); sonrasında çevrimdışı açılışta korunur.
+Paket `app://terminal` özel protokolünden sunulur — `file://` DEĞİL.
+Chromium'da `file://` opak bir kaynaktır; sabit bir origin, `localStorage`
+(tema, bekleyen işlem defteri) ve `QORE_ALLOWED_ORIGINS` eşleşmesi için
+gereklidir.
 
 ### `batch.commit()` tuzağı
 
-Firestore Web SDK'sında `writeBatch().commit()` sözü SUNUCU onayında çözülür.
-Çevrimdışıyken bu onay hiç gelmez — söz ne çözülür ne reddedilir. `await`
-edilirse ekran "Kaydediliyor…" konumunda sonsuza kadar kilitlenir.
+`writeBatch().commit()` sözü veri API'si onayladığında çözülür. Yavaş ya da
+kopuk bağlantıda bu onay gecikir; `await` edilirse ekran "Kaydediliyor…"
+konumunda bekler.
 
 `src/lib/offline-write.ts` bunu çözer: commit kısa bir zaman aşımıyla
-yarıştırılır, zaman aşımı kazanırsa işlem `'pending'` sayılır (yerelde yazıldı)
-ve bekleyen sayacı artar. Özgün söz bırakılmaz, arka planda izlenir.
+yarıştırılır, zaman aşımı kazanırsa işlem `'pending'` sayılır (istek sürüyor,
+henüz kaydedilmedi) ve bekleyen sayacı artar. Özgün söz bırakılmaz, arka
+planda izlenir; başarısız olursa defterde "başarısız" görünür.
 
 **Yeni bir terminal yazma yolu eklerken `await batch.commit()` YAZMAYIN**,
 `commitLocalFirst(batch.commit())` kullanın.
@@ -180,7 +176,8 @@ ve bekleyen sayacı artar. Özgün söz bırakılmaz, arka planda izlenir.
 
 Her terminal ekranının üst şeridinde bağlantı ve kuyruk durumu durur
 (`src/components/terminal/connection-badge.tsx`). Çevrimdışı çalışabilen bir
-uygulamada en tehlikeli şey, kullanıcının çevrimdışı olduğunu bilmemesidir.
+uygulamada en tehlikeli şey, kullanıcının yazımın henüz onaylanmadığını
+bilmemesidir.
 
 ## Masaüstünün diğer getirdikleri
 
@@ -195,8 +192,8 @@ Direkt transfer tamamlandığında sağ üstte "Tutanağı indir" kartı belirir
 transfer geçmişi detay sayfasının kullandığı `generateTransferTutanakPDF`
 üreticisiyle oluşturulur — tasarım birebir aynıdır, ikinci bir şablon yoktur.
 
-Tutanak verisi Firestore'dan DEĞİL, işlem anında saklanan bellekten gelir:
-transfer henüz kuyrukta olabilir ve çevrimdışıyken sunucudan okunamaz. PDF'in
+Tutanak verisi veritabanından DEĞİL, işlem anında saklanan bellekten gelir:
+transfer henüz onaylanmamış olabilir ve bağlantı yokken sunucudan okunamaz. PDF'in
 fontları ve logoları pakete gömülür (`vite.config.terminal.ts` → `copyPdfAssets`),
 aksi hâlde çevrimdışı basımda Türkçe karakterler bozulurdu.
 
@@ -224,13 +221,12 @@ altındaki aynı bileşenler import edilir. Next'e özgü üç bağımlılık
 | Bağımlılık | Nasıl çözülür |
 | --- | --- |
 | `next/navigation` | Hash tabanlı router shim'i (`terminal-app/shims/next-navigation.tsx`) |
-| `@/actions/stokActions` | Web SDK karşılıkları (`terminal-app/shims/stok-actions.ts` → `src/lib/master-data.ts`) |
+| `@/actions/stokActions` | İstemci veri katmanı karşılıkları (`terminal-app/shims/stok-actions.ts` → `src/lib/master-data.ts`) |
 | `process.env.NEXT_PUBLIC_*` | Derleme zamanında sabit değer (`define`) |
 
 ```bash
-# Firebase anahtarları apphosting.yaml içinden otomatik okunur; ayrı bir
-# proje kullanacaksanız .env.local ile üzerine yazın.
-pnpm build:terminal          # → desktop/renderer-dist
+# Zorunlu: uygulamanın Vercel adresi (.env.local veya ortam değişkeni)
+NEXT_PUBLIC_API_BASE_URL=https://<uygulamanin-vercel-adresi> pnpm build:terminal   # → desktop/renderer-dist
 cd desktop && npm install
 npm start                    # gömülü paketi açar
 npm run dist:win             # .exe içine gömülü paketle birlikte
@@ -245,8 +241,8 @@ Ayrıntı: [`desktop/README.md`](../desktop/README.md)
 - Gömülü kipte arayüz güncellemesi için **yeni `.exe` gerekir** — web deploy'u
   yetmez. Uzak kipte tersi geçerlidir. Kurumda hangi kipin kullanıldığı bu
   yüzden operasyonel bir karardır.
-- İlk giriş internet gerektirir; tamamen çevrimdışı bir makineye kurulup hiç
-  bağlanmadan kullanılamaz.
+- Veri için internet gerekir; yerel veri önbelleği veya kalıcı yazma kuyruğu
+  yoktur, bağlantı yokken yeni yazım yapılamaz.
 - Sipariş toplama devredilmiş durumdadır; terminale özel sade bir toplama
   ekranı istenirse, `/siparisler/[orderId]/toplama` içindeki yazma mantığı da
   önce `src/lib/` altına çıkarılmalıdır — terminalin geri kalanında izlenen

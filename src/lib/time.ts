@@ -3,7 +3,7 @@ import { Timestamp } from './data/client';
 import { format } from 'date-fns';
 import { tr } from 'date-fns/locale';
 
-// Accept anything we see in Firestore/UI code
+// Accept anything we see in the database/UI code
 export type FireSecondsObject = { seconds: number; nanoseconds?: number };
 export type FireToDateObject = { toDate: () => Date; seconds: number; nanoseconds: number };
 

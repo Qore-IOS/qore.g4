@@ -335,7 +335,7 @@ export default function ConsumptionTrendModal({
             <button onClick={() => setIsReportOptionsOpen(false)}
               style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 18px', borderRadius: HOME_C.radiusSm, background: HOME_C.surface2, boxShadow: HOME_C.clayInset, color: HOME_C.ink2, fontSize: 14, fontWeight: 700 }}>İptal</button>
             <button onClick={generateConsumptionReportPDF}
-              style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 44, padding: '0 20px', borderRadius: HOME_C.radiusSm, background: `linear-gradient(180deg, ${HOME_C.accent2}, ${HOME_C.accent})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -9px ${HOME_C.accentGlow}`, color: '#fff', fontSize: 14, fontWeight: 800 }}>
+              style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 44, padding: '0 20px', borderRadius: HOME_C.radiusSm, background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -9px ${HOME_C.accentGlow}`, color: '#fff', fontSize: 14, fontWeight: 800 }}>
               <FileDown className="h-4 w-4" /> Rapor Oluştur
             </button>
           </DialogFooter>

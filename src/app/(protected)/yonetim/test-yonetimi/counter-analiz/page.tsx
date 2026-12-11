@@ -15,6 +15,7 @@ import {
   C, AC, ClayPage, useMode, Card, RaporHead, SoftBtn, FieldLabel,
 } from '@/components/raporlama/rapor-kit';
 import CounterTestDetail from '@/components/yonetim/CounterTestDetail';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -91,7 +92,7 @@ function FilterSelect({
                 style={{
                   all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
                   width: '100%', padding: '9px 10px', borderRadius: 10,
-                  background: on ? `${AC.primary}16` : 'transparent', color: on ? AC.primary : C.ink1,
+                  background: on ? `${tint(AC.primary, 0x16)}` : 'transparent', color: on ? AC.primary : C.ink1,
                   fontSize: 13.5, fontWeight: on ? 800 : 600,
                 }}
                 onPointerEnter={(e) => { if (!on) e.currentTarget.style.background = C.surface2; }}
@@ -383,7 +384,7 @@ export default function CounterAnalizPage() {
         <Card style={{ padding: 0, overflow: 'hidden' }}>
           {isLoading ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '48px 24px', color: C.ink2, fontSize: 14, fontWeight: 700 }}>
-              <Loader2 size={20} style={{ animation: 'cySpin 1s linear infinite', color: AC.primary }} />
+              <Loader2 size={20} style={{ animation: 'cySpin 1s linear infinite', color: accentInk(AC) }} />
               Kümülatif veriler yükleniyor…
             </div>
           ) : (
@@ -434,7 +435,7 @@ export default function CounterAnalizPage() {
                         onClick={() => setDetailTestId(row.def.id)}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDetailTestId(row.def.id); } }}
                         style={{ background: rowBg, transition: `background 120ms ${EASE}`, cursor: 'pointer' }}
-                        onPointerEnter={(e) => { e.currentTarget.style.background = `${AC.primary}09`; }}
+                        onPointerEnter={(e) => { e.currentTarget.style.background = `${tint(AC.primary, 0x09)}`; }}
                         onPointerLeave={(e) => { e.currentTarget.style.background = rowBg; }}
                       >
                         <td style={{ padding: '9px 8px', textAlign: 'center', fontSize: 12, fontWeight: 700, color: C.ink3, position: 'sticky', left: 0, background: rowBg, zIndex: 5 }}>

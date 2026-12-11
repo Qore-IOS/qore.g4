@@ -6,7 +6,7 @@ import {
   getDoc,
   getDocs,
   Timestamp,
-  type Firestore,
+  type DocumentDatabase,
 } from './data/client';
 
 import {
@@ -248,7 +248,7 @@ function wrapForPrint(title: string, bodyHtml: string) {
 
 // ---- MAIN: print tutanak for a transferId (using saved data) ----
 export async function autoPrintTutanakFromTransferId(
-  db: Firestore,
+  db: DocumentDatabase,
   transferId: string,
   targetLabObj: any | null | undefined,
   currentUserName?: string

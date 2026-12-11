@@ -19,6 +19,7 @@ import {
   ClayPage, PageHead, Card, CardHead, KpiTile, MiniInfo, Pill, GhostBtn,
   ClaySearch, HBar, ClayLoader, C, PAL, useMode, fmtInt,
 } from '@/components/cihaz-yonetimi/clay-kit';
+import { tint } from '@/lib/accent-fill';
 
 interface TransferLog {
   id: string;
@@ -704,7 +705,7 @@ export default function YedekParcaAnaliziPage() {
                     <div style={{ fontSize: 14, fontWeight: 700, color: C.ink1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.stokAdi}</div>
                     <div style={{ fontSize: 11.5, fontWeight: 600, color: C.ink3, marginTop: 3, fontFamily: 'monospace' }}>{p.stokKodu} · {formatDateShort(p.lastUsedAt)}</div>
                   </div>
-                  <span style={{ padding: '5px 12px', borderRadius: C.radiusPill, background: C.accent + '16', color: C.accent, fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>{p.usageCount}</span>
+                  <span style={{ padding: '5px 12px', borderRadius: C.radiusPill, background: tint(C.accent, 0x16), color: C.accent, fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>{p.usageCount}</span>
                 </button>
               ) : (
                 <div
@@ -721,7 +722,7 @@ export default function YedekParcaAnaliziPage() {
                   <span style={{ fontSize: 12, fontFamily: 'monospace', color: C.ink2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.stokKodu}</span>
                   <span style={{ fontSize: 14, fontWeight: 700, color: C.ink1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.stokAdi}</span>
                   <span style={{ textAlign: 'center' }}>
-                    <span style={{ padding: '4px 12px', borderRadius: C.radiusPill, background: C.accent + '16', color: C.accent, fontSize: 13, fontWeight: 800 }}>{p.usageCount}</span>
+                    <span style={{ padding: '4px 12px', borderRadius: C.radiusPill, background: tint(C.accent, 0x16), color: C.accent, fontSize: 13, fontWeight: 800 }}>{p.usageCount}</span>
                   </span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: C.ink3, textAlign: 'center' }}>{formatDateShort(p.lastUsedAt)}</span>
                   <span style={{ display: 'grid', placeItems: 'center', color: C.ink3 }}>›</span>

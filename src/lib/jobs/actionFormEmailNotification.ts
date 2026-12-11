@@ -1,7 +1,7 @@
 import type * as DocumentStore from '../data/admin';
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentCreated } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 import * as nodemailer from 'nodemailer';
 
@@ -248,7 +248,7 @@ async function handleActionFormCreated(
 
   logger.info(`[actionFormEmail] Processing ${formType} form: ${formId}`);
 
-  // Prepare log entry for Firestore
+  // Prepare log entry for the database
   const logEntry: Record<string, any> = {
     formId,
     formType,
@@ -502,19 +502,11 @@ async function handleActionFormCreated(
   }
 }
 
-// --- Firestore Triggers ---
-export const onTeknikServisFormCreated = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 60, memory: '256MB' })
-  .firestore.document('teknikServisActionForms/{formId}')
-  .onCreate(async (snap, context) => {
+// --- Document Triggers ---
+export const onTeknikServisFormCreated = onDocumentCreated('teknikServisActionForms/{formId}', async (snap, context) => {
     await handleActionFormCreated(snap, context, 'teknik_servis');
   });
 
-export const onAplikasyonFormCreated = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 60, memory: '256MB' })
-  .firestore.document('aplikasyonActionForms/{formId}')
-  .onCreate(async (snap, context) => {
+export const onAplikasyonFormCreated = onDocumentCreated('aplikasyonActionForms/{formId}', async (snap, context) => {
     await handleActionFormCreated(snap, context, 'aplikasyon');
   });

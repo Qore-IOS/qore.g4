@@ -213,10 +213,10 @@ export default function LaboratuvarPanel() {
    *
    * NEDEN TERS BAĞ: bağ yalnızca ana labda (`ekHizmetLabIds` dizisi) dursaydı,
    * bir ek hizmet binasının ana labını bulmak `array-contains` SORGUSU
-   * gerektirirdi. Firestore kuralları sorguları belge belge değerlendiriyor;
+   * gerektirirdi. Eski erişim kuralları sorguları belge belge değerlendiriyordu;
    * dönen ana lab belgesinin companyId'si eşleşmezse sorgunun TAMAMI reddedilir
-   * ve Ceomed irsaliyesi sessizce "cari kodu yok" diye bloklanır. Bu projede
-   * list sorguları iki kez üretimi durdurdu.
+   * ve Ceomed irsaliyesi sessizce "cari kodu yok" diye bloklanırdı. Bu projede
+   * list sorguları iki kez üretimi durdurdu; tek `get` yolu korunuyor.
    *
    * Çocuk kendi ana labını taşıyınca çözüm tek bir `get` oluyor — sorgu yok.
    *

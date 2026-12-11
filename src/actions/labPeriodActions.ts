@@ -23,7 +23,7 @@ const KOLEKSIYON = 'labPeriodSnapshots';
 type AdminQuery = DocumentStore.Query;
 type AdminDocSnap = DocumentStore.QueryDocumentSnapshot;
 
-/** Şirket + `__legacy__` kapsamında sorgu çalıştırır (getScopedDocs'un Admin SDK karşılığı). */
+/** Şirket + `__legacy__` kapsamında sorgu çalıştırır (getScopedDocs'un sunucu tarafı / adminDb karşılığı). */
 async function kapsamliCalistir(
   base: AdminQuery,
   companyId?: string | null,
@@ -57,7 +57,7 @@ function millis(value: any): number {
   return Number.isFinite(sayi) ? sayi : 0;
 }
 
-/** Firestore `undefined` kabul etmez; snapshot'ı yazmadan önce temizler. */
+/** Belgeler JSON olarak saklanır ve `undefined` korunmaz; snapshot'ı yazmadan önce temizler. */
 function yazilabilir(snapshot: LabDonemSnapshot): Record<string, unknown> {
   return JSON.parse(JSON.stringify(snapshot));
 }

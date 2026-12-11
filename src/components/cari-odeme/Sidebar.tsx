@@ -67,8 +67,9 @@ export function CariOdemeSidebar() {
             type="button"
             onClick={() => router.back()}
             title="Geri Dön"
+            aria-label="Geri Dön"
             className={cn(
-              "grid h-7 w-7 shrink-0 place-items-center rounded-full border border-black/5 bg-white/75 text-slate-800 shadow-[0_8px_22px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition hover:bg-white active:scale-95",
+              "lg-press lg-sheen grid h-7 w-7 shrink-0 place-items-center rounded-full border-[0.5px] border-[color:var(--qc-glass-edge)] bg-[color:var(--qc-glass-control)] text-foreground shadow-[var(--qc-clay-flat)] transition-transform active:scale-95",
               isCollapsed && "mt-1"
             )}
           >
@@ -79,7 +80,7 @@ export function CariOdemeSidebar() {
         {/* Title */}
         {!isCollapsed && (
           <div className="min-w-0 pr-2">
-            <h1 className="truncate text-[18px] font-extrabold leading-none tracking-[-0.02em] text-slate-950">
+            <h1 className="truncate text-[18px] font-extrabold leading-none tracking-[-0.02em] text-foreground">
               {title}
             </h1>
           </div>

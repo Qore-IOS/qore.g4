@@ -50,7 +50,7 @@ export function cancelIdle(handle: IdleHandle | null | undefined): void {
 }
 
 /**
- * Bir değeri Firestore belge kimliği olarak güvenli hale getirir.
+ * Bir değeri belge kimliği olarak güvenli hale getirir.
  * İzin verilen karakterler dışındakileri '_' ile değiştirir, rezerve desenlerden
  * (`.`, `..`, `__...__`) kaçınmak için çağıran tarafın bir önek koyması beklenir.
  */

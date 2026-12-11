@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatedNumber, BigCurrency, Sparkline } from './charts';
 import { HBarList } from './charts';
 import { useIsMobile } from './useIsMobile';
+import { tint } from '@/lib/accent-fill';
 
 // ────────────────────────────────────────────────────────────────────────────
 // SectionHeader
@@ -138,7 +139,7 @@ export function MiniStat({
         transition: 'all 0.35s cubic-bezier(0.34,1.56,0.64,1)',
         transform: hovered ? 'translateY(-3px)' : 'none',
         boxShadow: hovered
-          ? `0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px ${color}33, inset 0 1px 0 rgba(255,255,255,0.06)`
+          ? `0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px ${tint(color, 0x33)}, inset 0 1px 0 rgba(255,255,255,0.06)`
           : '0 1px 0 rgba(255,255,255,0.04) inset',
         cursor: onClick ? 'pointer' : 'default',
       }}
@@ -169,7 +170,7 @@ export function MiniStat({
             height: isMobile ? 24 : 32,
             borderRadius: '50%',
             border: '1px solid var(--mg-border-strong)',
-            background: hovered ? color + '18' : 'transparent',
+            background: hovered ? tint(color, 0x18) : 'transparent',
             color: hovered ? color : 'var(--mg-text-2)',
             display: 'flex',
             alignItems: 'center',
@@ -283,8 +284,8 @@ export function MiniStat({
             flex: 1,
             height: '100%',
             borderRadius: 8,
-            background: positive ? 'var(--mg-success-soft)' : trend != null ? 'var(--mg-danger-soft)' : color + '18',
-            border: `1px solid ${positive ? 'var(--mg-success-soft)' : trend != null ? 'var(--mg-danger-soft)' : color + '33'}`,
+            background: positive ? 'var(--mg-success-soft)' : trend != null ? 'var(--mg-danger-soft)' : tint(color, 0x18),
+            border: `1px solid ${positive ? 'var(--mg-success-soft)' : trend != null ? 'var(--mg-danger-soft)' : tint(color, 0x33)}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -362,7 +363,7 @@ export function ActivityCard({
         background: active
           ? 'linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025))'
           : 'linear-gradient(160deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015))',
-        border: '1px solid ' + (active ? color + '44' : 'var(--mg-border)'),
+        border: '1px solid ' + (active ? tint(color, 0x44) : 'var(--mg-border)'),
         borderRadius: isMobile ? 18 : 22,
         padding: isMobile ? '12px 12px 12px' : compact ? '14px 14px 14px' : '16px 16px 16px',
         position: 'relative',
@@ -372,7 +373,7 @@ export function ActivityCard({
         transform: hovered && onClick ? 'translateY(-2px)' : 'none',
         boxShadow:
           hovered && onClick
-            ? `0 12px 28px rgba(0,0,0,0.25), 0 0 0 1px ${color}33, inset 0 1px 0 rgba(255,255,255,0.06)`
+            ? `0 12px 28px rgba(0,0,0,0.25), 0 0 0 1px ${tint(color, 0x33)}, inset 0 1px 0 rgba(255,255,255,0.06)`
             : 'inset 0 1px 0 rgba(255,255,255,0.04)',
         minHeight: isMobile ? 122 : 150,
         display: 'flex',
@@ -420,7 +421,7 @@ export function ActivityCard({
             height: isMobile ? 24 : 30,
             borderRadius: '50%',
             border: '1px solid var(--mg-border-strong)',
-            background: hovered ? color + '18' : 'transparent',
+            background: hovered ? tint(color, 0x18) : 'transparent',
             color: hovered ? color : 'var(--mg-text-2)',
             cursor: 'pointer',
             flexShrink: 0,

@@ -17,22 +17,19 @@
  *   node scripts/migrate-hak-edis-to-global.js --archive
  *
  * Gerekli env:
- *   GOOGLE_APPLICATION_CREDENTIALS  -> service account JSON path
- *   APP_BASE_URL
+ *   APP_BASE_URL  -> uygulamanın adresi (veri `/api/data` üzerinden yazılır)
  */
-const admin = require('./db/script-store.cjs');
-const { initAdmin } = require('./lib/database-project');
+const store = require('./db/script-store.cjs');
+const { connectDatabase } = require('./lib/database-project');
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
 const ARCHIVE = args.includes('--archive');
 
-// Kimlik bilgisi ve proje kimliği çözümü scripts/lib/firebase-project.js'te
-// ortaklaştırıldı: eksik/yanlış GOOGLE_APPLICATION_CREDENTIALS durumunda ham
-// ENOENT yerine ne yapılacağını söyleyen bir hata verir, proje kimliğini de
-// env yoksa `.firebaserc`'den çözer.
+// Bağlantı scripts/lib/database-project.js'te ortaklaştırıldı: APP_BASE_URL
+// yoksa ne yapılacağını söyleyen bir hatayla durur.
 function init() {
-  return initAdmin(admin, { quiet: true }).db;
+  return connectDatabase().db;
 }
 
 async function main() {
@@ -159,7 +156,7 @@ async function main() {
       hakEdisMiktari: entry.hakEdisMiktari,
       currency: entry.currency || 'TRY',
       aktif: true,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: store.FieldValue.serverTimestamp(),
       createdByUid: null,
       createdByName: 'migration-script',
       companyId: entry.companyIds.size === 1 ? Array.from(entry.companyIds)[0] : null,
@@ -173,8 +170,8 @@ async function main() {
   for (const m of toMerge) {
     const ref = db.collection('testDefinitions').doc(m.id);
     batch.update(ref, {
-      linkedStokKodlari: admin.firestore.FieldValue.arrayUnion(...m.addStokKodlari),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      linkedStokKodlari: store.FieldValue.arrayUnion(...m.addStokKodlari),
+      updatedAt: store.FieldValue.serverTimestamp(),
     });
     batchCount++;
     if (batchCount >= 450) await flushBatch();

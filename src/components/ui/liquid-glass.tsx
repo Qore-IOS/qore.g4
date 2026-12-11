@@ -140,7 +140,9 @@ export function LiquidGlassSurface({
   radius,
   className,
   strength = 40,
-  dispersion = 0.45,
+  // Apple'ın camında renk saçılımı neredeyse fark edilmez; yüksek değerler
+  // kenarlarda gökkuşağı halkası üretir. Varsayılan bilerek düşük.
+  dispersion = 0.08,
   blur = 2,
   fallbackBlur = 22,
   bezel = 20,

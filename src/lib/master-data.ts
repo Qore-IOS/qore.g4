@@ -1,19 +1,16 @@
 /**
- * @fileoverview Ana veri okuyucuları — Web SDK yolu.
+ * @fileoverview Ana veri okuyucuları — istemci veri katmanı yolu.
  *
- * NEDEN VAR: `productCodes` ve `barcodeFormats`, web uygulamasında Admin SDK
- * sunucu action'ları üzerinden okunur (`@/actions/stokActions`). O tercih
- * bilinçliydi — IndexedDB katmanını atlayıp ilk yüklemeyi hızlandırıyor.
+ * NEDEN VAR: `productCodes` ve `barcodeFormats`, web uygulamasında sunucu
+ * action'ları üzerinden okunur (`@/actions/stokActions`). O tercih bilinçli —
+ * projeksiyonlu tek sunucu sorgusu ilk yüklemeyi hızlandırıyor.
  *
  * Ama masaüstü terminali statik bir paket olarak çalışır: arkasında Next
- * sunucusu YOKTUR, dolayısıyla sunucu action'ı çağıramaz. Dahası terminalin
- * ihtiyacı tam tersidir — verinin IndexedDB'de kalması istenir, çünkü depoda
- * internet saatlerce gitmiş olabilir ve ürün kodları olmadan barkod
- * çözümlenemez.
+ * sunucusu YOKTUR, dolayısıyla sunucu action'ı çağıramaz; veriyi
+ * `NEXT_PUBLIC_API_BASE_URL` üzerindeki `/api/data` ile okur.
  *
- * Bu modül aynı sonucu Web SDK ile üretir. Firestore'un kalıcı önbelleği açık
- * olduğu için (bkz. `src/lib/firebase.ts`), çevrimdışıyken sorgular
- * kendiliğinden yerel önbellekten cevaplanır.
+ * Bu modül aynı sonucu istemci veri katmanıyla (`src/lib/data/client.ts`)
+ * üretir. Yerel önbellek yoktur; sorgular her zaman veri API'sine gider.
  */
 
 import { getScopedDocs } from '@/lib/document-helpers';

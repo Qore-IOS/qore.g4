@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { barkodOkut, girisYap, BARCODES, DEPOT, LAB } from '../helpers';
-import { depoyaStokKoy, stokBelgesi, stoguTemizle, transferleriTemizle } from '../firestore';
+import { depoyaStokKoy, stokBelgesi, stoguTemizle, transferleriTemizle } from '../fixtures';
 
 /**
  * Direkt transfer — stok yaşam döngüsünün kalbi.
@@ -10,7 +10,7 @@ import { depoyaStokKoy, stokBelgesi, stoguTemizle, transferleriTemizle } from '.
  * yazılırken davranışı koruyan ağ budur.
  *
  * Testler UI'ı gerçek kullanıcı gibi sürer (barkod okutma dahil), sonucu ise
- * Firestore'dan doğrular — ekranda "başarılı" yazması stoğun gerçekten
+ * veritabanından doğrular — ekranda "başarılı" yazması stoğun gerçekten
  * taşındığı anlamına gelmez.
  */
 
@@ -42,14 +42,16 @@ test.describe('direkt transfer', () => {
   });
 
   /**
-   * AÇIK KALAN — hedef laboratuvar seçicisi emülatörde devre dışı geliyor.
+   * AÇIK KALAN — hedef laboratuvar seçicisi test ortamında devre dışı geliyordu
+   * (bu not eski belge deposu emülatörü döneminden; yerel PostgreSQL
+   * ortamında yeniden değerlendirilmeli).
    *
    * Panel `disabled={hospitals.length === 0}` diyor, yani `useHospitals()` boş
    * dönüyor. Şunlar ELENDİ (hepsi tek tek doğrulandı):
    *
    *   • Veri var mı?        `hospitals/e2e-lab` tohumlanıyor, companyId='e2e-co'.
-   *   • Kurallar mı?        `@firebase/rules-unit-testing` ile aynı özel talep
-   *                         altında `hospitals` listesi OKUNABİLİYOR (1 belge).
+   *   • Kurallar mı?        Eski erişim kuralları altında `hospitals` listesi
+   *                         OKUNABİLİYORDU (1 belge); artık kural katmanı yok.
    *   • Şirket kapsamı mı?  Aynı kapsamla `depots` yükleniyor; kaynak depo
    *                         seçicisinde "E2E Merkez Depo" görünüyor.
    *   • Hook gölgelenmesi?  Tek bir `useHospitals` tanımı var, doğru import.
@@ -57,7 +59,7 @@ test.describe('direkt transfer', () => {
    *                         konsol artık temiz, permission-denied yok.
    *
    * Geriye kalan şüpheli: React Query'nin `['hospitals', companyId, …]`
-   * anahtarını, şirket talebi yerleşmeden ÖNCE boş sonuçla önbelleğe alması
+   * anahtarını, şirket kapsamı yerleşmeden ÖNCE boş sonuçla önbelleğe alması
    * (`staleTime: 1 saat`). Bir sonraki turda buradan devam edilecek.
    *
    * Test silinmiyor: yazıldığı hâliyle doğru akışı tarif ediyor ve

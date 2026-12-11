@@ -10,7 +10,7 @@ import {
 import type { BankTransaction } from "./bank-types";
 import type { BankAccount } from "./types";
 import { getScopedDocs, scopedQuery } from "../document-helpers";
-import { createAuditEvent, type Scope } from "./firestore";
+import { createAuditEvent, type Scope } from "./db";
 
 const BANK_TX_COLLECTION = "cariBankTransactions";
 const BANK_ACCOUNTS_COLLECTION = "cariBankAccounts";

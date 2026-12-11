@@ -2,11 +2,11 @@
  * @fileoverview `@/actions/stokActions` yerine geçen shim.
  *
  * NEDEN GEREKLİ: `src/actions/stokActions.ts` bir Next sunucu modülüdür ve
- * `firebase-admin` çeker. Statik paket bunu ne çalıştırabilir ne de
- * paketleyebilir (Node yerleşikleri tarayıcıda yok).
+ * sunucu tarafı veritabanı istemcisini (`pg`) çeker. Statik paket bunu ne
+ * çalıştırabilir ne de paketleyebilir (Node yerleşikleri tarayıcıda yok).
  *
  * Terminalin bu modülden ihtiyaç duyduğu YALNIZCA iki fonksiyon var; ikisi de
- * `src/lib/master-data.ts` içindeki Web SDK karşılıklarına yönlendirilir.
+ * `src/lib/master-data.ts` içindeki istemci veri katmanı karşılıklarına yönlendirilir.
  * Bu bir gerileme değil, gereklilik: sunucu action'ları IndexedDB'yi atlamak
  * için yazılmıştı, terminalin ise tam tersine IndexedDB'ye ihtiyacı var —
  * çevrimdışıyken ürün kodları oradan okunacak.
@@ -39,7 +39,7 @@ export async function getBarcodeFormatsAction(
 function unsupported(name: string): never {
   throw new Error(
     `[terminal] "${name}" bir sunucu action'ı ve masaüstü paketinde çalışmaz. ` +
-      'Gerekiyorsa Web SDK karşılığını src/lib/master-data.ts içine ekleyip ' +
+      'Gerekiyorsa istemci karşılığını src/lib/master-data.ts içine ekleyip ' +
       'buradan ona yönlendirin.',
   );
 }

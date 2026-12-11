@@ -4,14 +4,14 @@
  * Solves two recurring failure modes that previously required per-handler
  * patches:
  *
- *   1. **Composite index missing** — Firestore needs a composite index when
- *      a query combines multiple filters (especially with a range). If the
- *      index isn't deployed, the query throws FAILED_PRECONDITION.
- *      `robustQuery` catches this and progressively drops the lowest-priority
- *      filters from the Firestore query, applying them in memory instead.
+ *   1. **Query rejected** — the previous document store required composite
+ *      indexes and threw FAILED_PRECONDITION without them. The PostgreSQL
+ *      adapter does not, but `robustQuery` still catches any query error and
+ *      progressively drops the lowest-priority filters from the database
+ *      query, applying them in memory instead.
  *
  *   2. **Status (or any equality) value mismatch** — the model may use an
- *      English alias ("closed") while the real Firestore value is in Turkish
+ *      English alias ("closed") while the real stored value is in Turkish
  *      ("cozuldu"). Filters can be declared with `aliases: [...]` so the
  *      handler tries any of the equivalent values.
  *
@@ -21,7 +21,7 @@
  * gets a "if nothing found, try widening" pass for free.
  */
 
-import type { Query, DocumentData, Firestore } from '../../data/admin';
+import type { Query, DocumentData, DocumentDatabase } from '../../data/admin';
 import { aiLogger } from '@/lib/logger';
 
 export type FilterOp = '==' | '<=' | '>=' | '<' | '>' | '!=';
@@ -33,7 +33,7 @@ export interface RobustFilter {
   /** Equivalent values that should also satisfy this filter (any-of). */
   aliases?: unknown[];
   /**
-   * Priority for the Firestore where-clause budget.
+   * Priority for the database where-clause budget.
    *  - 'required' filters are NEVER dropped (e.g. security: companyId, labId).
    *  - Numbers ≤ 0 are highest priority; we drop high numbers first.
    *  - Default: 5.
@@ -42,7 +42,7 @@ export interface RobustFilter {
 }
 
 export interface RobustOptions {
-  /** Max docs to fetch in any single Firestore request. */
+  /** Max docs to fetch in any single database request. */
   limit?: number;
   /** Optional ordering — dropped first if it causes index errors. */
   orderBy?: string;
@@ -62,7 +62,7 @@ export interface RobustQueryResult {
  * Run a query that tolerates missing composite indexes and value mismatches.
  *
  * Implementation:
- *   - First try ALL filters as Firestore where + aliases via `in` if size ≤ 10.
+ *   - First try ALL filters as database where + aliases via `in` if size ≤ 10.
  *   - If FAILED_PRECONDITION OR empty result: drop the lowest-priority
  *     non-required filter, retry.
  *   - Continue until success or only required filters remain.
@@ -70,7 +70,7 @@ export interface RobustQueryResult {
  *     guarantee correctness.
  */
 export async function robustQuery(
-  db: Firestore,
+  db: DocumentDatabase,
   collection: string,
   filters: RobustFilter[],
   options: RobustOptions = {},
@@ -119,8 +119,8 @@ export async function robustQuery(
       let q: Query<DocumentData> = db.collection(collection);
       for (const f of set) {
         const op = f.op as FilterOp;
-        // Use `in` if we have aliases (server-side OR). Firestore allows up to
-        // 30 values per `in` (was 10 historically; new SDKs raised it).
+        // Use `in` if we have aliases (server-side OR). Alias lists stay well
+        // below IN_QUERY_CHUNK_SIZE (30).
         if (op === '==' && Array.isArray(f.aliases) && f.aliases.length > 0) {
           const values = uniqueValues([f.value, ...f.aliases]);
           if (values.length === 1) q = q.where(f.field, '==', values[0]);
@@ -198,7 +198,7 @@ function matchesFilter(value: unknown, op: FilterOp, target: unknown, aliases?: 
     if (a === undefined || a === null) return -1;
     if (b === undefined || b === null) return 1;
     if (typeof a === 'number' && typeof b === 'number') return a - b;
-    // Timestamps from firestore have a toMillis()
+    // Timestamps from the data API have a toMillis()
     const am = toMillis(a);
     const bm = toMillis(b);
     if (am !== null && bm !== null) return am - bm;

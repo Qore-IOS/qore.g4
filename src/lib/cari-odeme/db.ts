@@ -1,9 +1,8 @@
 /**
  * Cari Ödeme / Qore Finance data-access layer.
  *
- * Ported from the standalone `cariodeme` app's `src/lib/firestore.ts` and
- * adapted to INV-zen:
- *   - Uses the shared Firestore instance from `@/lib/firebase`.
+ * Ported from the standalone `cariodeme` app and adapted to INV-zen:
+ *   - Uses the shared client data layer from `src/lib/data/client.ts`.
  *   - All collections are namespaced with a `cari` prefix to avoid clashing
  *     with existing tenant collections (notably `companies`).
  *   - Reads go through `scopedQuery` and writes through `withCompanyScope`
@@ -36,7 +35,7 @@ import {
   runTransaction,
   serverTimestamp,
   type QueryConstraint,
-  type FirestoreDataConverter,
+  type DataConverter,
 } from "../data/client";
 import { getAuth } from "../workspace";
 import { db } from "../data/client";
@@ -67,11 +66,11 @@ const CARI_BANK_ACCOUNTS = "cariBankAccounts";
 const CARI_DEPARTMENTS = "cariDepartments";
 const CARI_AUDIT_EVENTS = "cariAuditEvents";
 
-// Generic converter that turns Firestore Timestamps into JS Dates on read.
-function createConverter<T>(): FirestoreDataConverter<T> {
+// Generic converter that turns Timestamps into JS Dates on read.
+function createConverter<T>(): DataConverter<T> {
   return {
-    toFirestore: (data: any) => data,
-    fromFirestore: (snapshot, options): T => {
+    toData: (data: any) => data,
+    fromData: (snapshot, options): T => {
       const data = snapshot.data(options) as Record<string, any>;
       const converted: Record<string, any> = { ...data };
       for (const key in converted) {

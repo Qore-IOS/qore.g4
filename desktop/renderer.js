@@ -2,10 +2,9 @@
  * @fileoverview Gömülü terminal paketinin sunulması.
  *
  * NEDEN `file://` DEĞİL: Chromium'da `file://` opak bir kaynaktır ve orada
- * IndexedDB güvenilir biçimde çalışmaz. Terminalin çevrimdışı çalışması ise
- * TAMAMEN IndexedDB'ye bağlıdır — hem Firestore'un kalıcı önbelleği hem de
- * Firebase Auth oturumu orada saklanır. `file://` ile açılan bir paket, her
- * açılışta oturumu ve önbelleği kaybederdi; yani çevrimdışı hiç çalışmazdı.
+ * tarayıcı depolaması güvenilir biçimde çalışmaz. Terminal yerel tercihlerini
+ * ve bekleyen işlemler defterini orada saklar; `file://` ile açılan bir paket
+ * bunları her açılışta kaybederdi ve veri API'sine CORS ile bağlanamazdı.
  *
  * Bu yüzden paket, gerçek bir kaynak (origin) üreten `app://` özel protokolü
  * üzerinden sunulur: `app://terminal/index.html`.
@@ -37,7 +36,7 @@ function hasEmbeddedRenderer() {
  *
  *   standard        → gerçek bir origin üretir (depolama, CORS, çerezler)
  *   secure          → güvenli bağlam sayılır; IndexedDB ve crypto açılır
- *   supportFetchAPI → Firebase SDK'sı fetch kullanır
+ *   supportFetchAPI → veri istemcisi fetch kullanır
  */
 function registerRendererScheme() {
   protocol.registerSchemesAsPrivileged([

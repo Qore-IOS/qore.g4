@@ -100,7 +100,7 @@ export function getPresenceColor(index: number): string {
 }
 
 // ============================================================================
-// FIRESTORE OPERATIONS
+// DATABASE OPERATIONS
 // ============================================================================
 
 const COLLECTION = 'maliyetSayimOturumlar';

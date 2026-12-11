@@ -92,10 +92,9 @@ export default function App() {
     );
   }
 
-  // Oturum yoksa giriş ekranı. İLK giriş internet gerektirir — Firebase Auth
-  // parolayı doğrulamak için sunucuya gitmek zorundadır. Bir kez giriş
-  // yapıldıktan sonra oturum cihazda saklanır ve çevrimdışı açılışlarda
-  // korunur.
+  // Uygulamada giriş sistemi yoktur: `currentUser`, `src/lib/workspace.ts`
+  // içindeki paylaşılan çalışma alanı kimliğidir. Bu dal yalnızca kimlik
+  // henüz atanmamışken çalışır.
   if (!currentUser) return <LoginPage />;
 
   const Screen = ROUTES[pathname];

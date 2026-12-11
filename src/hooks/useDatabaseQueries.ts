@@ -39,7 +39,7 @@ import { getScopedDocs, scopedQuery } from '@/lib/document-helpers';
 import { isDepoStokKey, isWholeCollectionDepoStokKey } from '@/lib/stock-cache-keys';
 import { isAvailableDepotStock } from '@/lib/stock-quantity';
 
-// Helper to convert Firestore timestamps
+// Helper to convert timestamps
 const processTimestamp = (docData: any) => {
   const data = { ...docData };
   Object.keys(data).forEach(key => {
@@ -67,7 +67,7 @@ export function useProductCodes() {
   return useQuery({
     queryKey: ['productCodes', currentCompanyId, isSuperAdmin],
     queryFn: async () => {
-      // İki kaynaklı okuma: Admin SDK server action'ı düşerse istemci SDK'sına
+      // İki kaynaklı okuma: server action düşerse istemci veri katmanına
       // geçilir. Tek arıza noktası tüm panelleri kilitlemesin (bkz. master-data-resilient.ts).
       const { fetchProductCodesResilient } = await import('@/lib/master-data-resilient');
       const { items } = await fetchProductCodesResilient(currentCompanyId, isSuperAdmin ?? false);
@@ -201,7 +201,7 @@ export function useDevices() {
  * veri beklemesini ortadan kaldırır.
  *
  * `hospitalIds` null/boş → admin/superadmin: tüm (scoped) koleksiyon (eski davranış).
- * Firestore `in` 30 değerle sınırlı → 30'arlı parçalara bölünür, paralel sorgulanır, birleştirilir.
+ * `in` değerleri 30'arlı parçalara bölünür, paralel sorgulanır, birleştirilir.
  * (companyId, hospitalId) composite index gerekir; index henüz deploy edilmemişse
  * FAILED_PRECONDITION'da güvenle TAM listeye düşer (davranış bozulmaz, sadece yavaş kalır).
  */
@@ -904,7 +904,7 @@ export function useDepoStokByDepot(depotId: string | null) {
  * Returns a `Map<stokKodu, Set<seriNumarasi>>` built from a compact server-side
  * projection (`getDepotSerialIndex`) instead of downloading the entire depoStok
  * collection. This is what restores instant panel open + <10ms scans — the
- * client no longer ships/parses the full dataset through the Firestore web SDK.
+ * client no longer ships/parses the full dataset through the browser data client.
  *
  * Keyed under the `['depoStok', ...]` prefix so it is invalidated by the same
  * `invalidateDepoStok()` calls and the `useStockUpdateListener` metadata
@@ -944,8 +944,8 @@ export function useDepotSerialIndex(
 /**
  * Lightweight depot stock hook for the Direkt Transfer panel.
  *
- * Replaces `useDepoStokByDepot` — instead of 3 parallel full-document Firestore
- * queries through IndexedDB, this calls a single Admin SDK server action with
+ * Replaces `useDepoStokByDepot` — instead of 3 parallel full-document database
+ * client queries, this calls a single server action with
  * field projection. Load time drops from ~15 s to ~1–2 s.
  *
  * Query key starts with `['depoStok']` so it is automatically invalidated by the
@@ -1038,7 +1038,7 @@ export function usePaginatedDepotStock(params: {
 /**
  * Available depot stock filtered by depotId, then by `isShipped !== true`.
  * The client-side status filter intentionally includes company-owned documents
- * where `isShipped` is missing; Firestore's equality filter would omit them.
+ * where `isShipped` is missing; an equality filter would omit them.
  * Used by panels that only operate on un-shipped inventory (e.g., StokYonetimi).
  * Returns ALL un-shipped items for the depot (no client-side cap).
  */
@@ -1084,8 +1084,8 @@ export function useDepoStok() {
  * Lean depot stock for the Siparişler panel min/max quantity maps.
  *
  * Fetches only 7 fields (stokKodu, adet, isShipped, depotId, hedefKurumId,
- * hedefKurum, companyId) via a single Admin SDK server action instead of
- * downloading full documents through the web SDK + IndexedDB persistence layer.
+ * hedefKurum, companyId) via a single server action instead of
+ * downloading full documents through the client data layer.
  * Expected load time: ~15 s → ~1–2 s.
  */
 export function useDepoStokForOrders() {
@@ -1484,12 +1484,12 @@ const WHOLE_COLLECTION_INVALIDATION_INTERVAL_MS = 60_000;
 
 /**
  * Hook that listens to stock metadata changes and invalidates cache
- * Uses Firestore onSnapshot for real-time updates (single document = very cheap)
+ * Uses onSnapshot (polled by the data client) on a single small document
  *
  * Usage: Call this hook once in a high-level component (e.g., layout or provider)
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * OKUMA PATLAMASI — bu hook üretimde günlük Firestore kotasını tüketiyordu.
+ * OKUMA PATLAMASI — bu hook üretimde eski belge veritabanının günlük okuma kotasını tüketiyordu.
  *
  * Bu dinleyici QueryProvider içinde, yani HER SAYFADA ve HER KULLANICIDA açık.
  * Eskiden tek yaptığı şey şuydu:
@@ -1510,7 +1510,7 @@ const WHOLE_COLLECTION_INVALIDATION_INTERVAL_MS = 60_000;
  *     okuma ≈ (yazma sayısı) × (açık sekme sayısı) × (depoStok belge sayısı)
  *
  * Faturalandırma bunu net gösteriyordu: bir saatte 190 yazmaya karşılık
- * 4,2 MİLYON okuma. Kota dolunca Firestore istekleri reddetmeye başladı,
+ * 4,2 MİLYON okuma. Kota dolunca veritabanı istekleri reddetmeye başladı,
  * paneller veri alamadı ve "her şey yükleniyorda kaldı".
  *
  * ÇÖZÜM — yenilemeyi maliyetine göre ayır:

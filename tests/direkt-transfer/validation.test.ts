@@ -133,7 +133,7 @@ describe('Validation Patterns', () => {
   });
 
   describe('Document ID Pattern', () => {
-    it('should accept valid Firestore document IDs', () => {
+    it('should accept valid document IDs', () => {
       const validIds = [
         'abc123',
         'ABC_123',

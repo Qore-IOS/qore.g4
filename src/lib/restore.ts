@@ -4,10 +4,10 @@ import { db } from './data/server-client';
 import { collection, query, where, getDocs, writeBatch, Timestamp } from './data/server-client';
 
 /**
- * Reverts Firestore document changes made on a specific date (July 29, 2025).
+ * Reverts document changes made on a specific date (July 29, 2025).
  * This function assumes an 'AuditLogs' collection exists where each document contains:
  * - docPath: The string path of the document that was changed (e.g., 'products/xyz123').
- * - timestamp: A Firestore Timestamp of when the change occurred.
+ * - timestamp: A Timestamp of when the change occurred.
  * - beforeData: An object containing the data of the document *before* the change.
  * @returns {Promise<{restoredCount: number}>} An object with the count of restored documents.
  */

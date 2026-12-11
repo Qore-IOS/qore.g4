@@ -84,9 +84,9 @@ export type AudienceHint = {
 
 /**
  * Removes properties with `undefined` values from an object.
- * This is useful for cleaning data before sending it to Firestore.
+ * This is useful for cleaning data before sending it to the database.
  */
-function cleanFirestoreData<T extends Record<string, any>>(
+function cleanDocumentData<T extends Record<string, any>>(
   data: T
 ): Partial<T> {
   if (!data) return {};
@@ -96,7 +96,7 @@ function cleanFirestoreData<T extends Record<string, any>>(
 }
 
 /**
- * Creates the initial, broad targeting keys. The Cloud Function will handle the final filtering.
+ * Creates the initial, broad targeting keys. The notification job will handle the final filtering.
  */
 function getTargetKeys(ctx: {
   includeAdmins?: boolean;
@@ -153,7 +153,7 @@ export function buildHrefForResource(
 }
 
 /**
- * Creates the notification document in Firestore. The cloud function will handle the fan-out.
+ * Creates the notification document in the database. The notification job will handle the fan-out.
  */
 export async function createNotification(
   payload: Omit<NotificationDoc, "createdAt" | "readBy">
@@ -172,7 +172,7 @@ export async function createNotification(
 
   const docData: NotificationDoc & { companyId?: string } = {
     ...payload,
-    meta: cleanFirestoreData(payload.meta || {}), // Clean meta object here
+    meta: cleanDocumentData(payload.meta || {}), // Clean meta object here
     channel: payload.channel || "push",
     href,
     createdAt: serverTimestamp(),
@@ -385,7 +385,7 @@ export async function emitFaultOpened(params: {
   const targetRole = `role:${params.faultType}`;
   const faultTypeLabel = params.faultType === "teknik_servis" ? "Teknik Servis" : "Aplikasyon";
   // Build targets: role-specific + lab-specific
-  // Cloud Function will compute intersection of role AND lab
+  // The notification job computes the intersection of role AND lab
   const targets: string[] = [targetRole];
   if (params.hospitalId) {
     targets.push(`lab:${params.hospitalId}`);
@@ -473,7 +473,7 @@ export async function emitFaultTransferred(params: {
     }
   }
 
-  // fault_opened tipi kullanıyoruz ki Cloud Function'daki strict role filtresi,
+  // fault_opened tipi kullanıyoruz ki bildirim işindeki strict role filtresi,
   // push bildirim action butonları ve deviceImageUrl desteği çalışsın.
   // Hedef birim personeline yeni arıza açılmış gibi bildirim gider.
   await createNotification({

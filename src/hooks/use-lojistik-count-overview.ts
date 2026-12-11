@@ -132,8 +132,8 @@ interface ShippedStockMaps {
 
 /**
  * PERF: Önceden her lab için 4 ayrı `depoStok` sorgusu (company+legacy × id+ad)
- * TÜM sevk edilmiş birim doc'larını web SDK/IndexedDB üzerinden indiriyordu — büyük
- * envanterde on binlerce doc → dakikalarca bekleme. Bunun yerine lean Admin SDK
+ * TÜM sevk edilmiş birim doc'larını istemciye indiriyordu — büyük
+ * envanterde on binlerce doc → dakikalarca bekleme. Bunun yerine lean sunucu tarafı
  * aksiyonuyla (yalnızca gerekli alanlar) şirketin sevk stoğu TEK sefer çekilir ve
  * lab bazında haritalar istemci tarafında kurulur. Sayım/scope semantiği aynıdır.
  */

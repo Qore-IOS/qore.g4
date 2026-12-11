@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Bir görevi kullanıcının bağlı takvimleriyle senkronize eder.
  * Body: { action: 'upsert' | 'delete', task: CalendarTask }
- * Auth: Authorization: Bearer <firebase id token>
+ * Auth: Authorization: Bearer <çalışma alanı kimliği; bkz. src/lib/workspace.ts>
  */
 export async function POST(req: NextRequest) {
   const header = req.headers.get('authorization') || req.headers.get('Authorization');

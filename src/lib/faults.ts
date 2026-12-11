@@ -56,7 +56,7 @@ export async function openDeviceFaultReport(input: OpenFaultInput): Promise<stri
     'cihaz adı': model,
     'laboratuvar': labName,
     'personel': openedByName,
-    'saat': serverTimestamp(), // Firestore will convert this to a timestamp
+    'saat': serverTimestamp(), // the data layer converts this to a timestamp
     'açıklama': openDescription ?? '',
 
     // Internal fields for the app

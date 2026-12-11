@@ -45,6 +45,7 @@ import {
   C, AC, ClayPage, useMode, Card, RaporHead, SoftBtn, FieldLabel,
   Dropdown, Toggle, UploadZone, EmptyBlock,
 } from '@/components/raporlama/rapor-kit';
+import { accentFill, accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -622,7 +623,7 @@ export default function DosyaYonetimiPage() {
         <Card style={{ marginBottom: 16 }}>
           {/* Section head */}
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13, marginBottom: 20 }}>
-            <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: AC.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+            <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(AC), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
               <FileText size={22} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -663,7 +664,7 @@ export default function DosyaYonetimiPage() {
             <div style={{ display: 'flex', gap: 13, padding: '12px 14px', borderRadius: C.radiusSm, background: C.surface2, boxShadow: C.clayInset }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 800, color: C.ink1 }}>
-                  <Wand2 size={15} style={{ color: AC.primary }} /> Otomatik Tarama
+                  <Wand2 size={15} style={{ color: accentInk(AC) }} /> Otomatik Tarama
                 </div>
                 <div style={{ fontSize: 12, color: C.ink2, marginTop: 4, lineHeight: 1.45 }}>
                   Yüklenen PDF irsaliyeler Vision ile arka planda taranıp Bekleyen İrsaliyelere düşer.
@@ -687,7 +688,7 @@ export default function DosyaYonetimiPage() {
             <div style={{ marginTop: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 700, color: C.ink2, marginBottom: 6 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                  <Loader2 size={14} style={{ color: AC.primary, animation: 'cySpin 1s linear infinite' }} /> Yükleniyor...
+                  <Loader2 size={14} style={{ color: accentInk(AC), animation: 'cySpin 1s linear infinite' }} /> Yükleniyor...
                 </span>
                 <span>%{Math.round(uploadProgress)}</span>
               </div>
@@ -775,10 +776,10 @@ export default function DosyaYonetimiPage() {
                           </Pill>
                         )}
                         {!isScanned && dosya.fileType === 'pdf' && !isBeingAutoScanned && !isQueued && (
-                          <Pill bg={C.amberSoft} color="#9A6F1E">Taranmadı</Pill>
+                          <Pill bg={C.amberSoft} color="var(--qc-warn-ink)">Taranmadı</Pill>
                         )}
                         {isBeingAutoScanned && (
-                          <Pill bg={C.amberSoft} color="#9A6F1E" icon={<Loader2 size={12} style={{ animation: 'cySpin 1s linear infinite' }} />}>
+                          <Pill bg={C.amberSoft} color="var(--qc-warn-ink)" icon={<Loader2 size={12} style={{ animation: 'cySpin 1s linear infinite' }} />}>
                             Vision ile taranıyor
                           </Pill>
                         )}
@@ -842,7 +843,7 @@ export default function DosyaYonetimiPage() {
                           disabled={!canScan || isBeingAutoScanned}
                           style={isScanned ? { height: 38, padding: '0 14px', fontSize: 13 } : {
                             height: 38, padding: '0 14px', fontSize: 13,
-                            background: `linear-gradient(180deg, ${AC.accent}, ${AC.primary})`,
+                            background: accentFill(AC),
                             boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${AC.glow}`,
                           }}
                         >

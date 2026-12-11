@@ -6,6 +6,7 @@ import {
   ChevronLeft, X, Check, Calendar, User, Tag, Package, Trash2, Filter, Search,
   FlaskConical, Building2, ScanBarcode, Mic, Download, FileSpreadsheet, RotateCcw,
 } from 'lucide-react';
+import { accentFill, tint, accentInk } from '@/lib/accent-fill';
 
 /* ─────────────── accent + types ─────────────── */
 export interface Accent { primary: string; accent: string; glow: string; }
@@ -85,7 +86,7 @@ export const MlBtn = ({ children, onClick, ico, variant, ac = AC, style, disable
       onPointerDown={() => !disabled && setP(true)} onPointerUp={() => setP(false)} onPointerLeave={() => setP(false)}
       style={{
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, height: h, padding: size === 'lg' ? '0 26px' : '0 18px', borderRadius: 'var(--radius-sm)',
-        background: disabled ? 'var(--surface-2)' : prim ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : grn ? 'linear-gradient(180deg, #8FD3A6, var(--water-solid))' : ghost ? 'transparent' : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
+        background: disabled ? 'var(--surface-2)' : prim ? accentFill(ac) : grn ? 'var(--qc-success-glass)' : ghost ? 'transparent' : 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))',
         boxShadow: disabled ? 'var(--clay-inset)' : ghost ? 'none' : (p ? (prim || grn ? 'inset 0 2px 6px rgba(0,0,0,0.2)' : 'var(--clay-press)') : (prim ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 18px -8px ${ac.glow}` : grn ? 'inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 18px -8px rgba(111,181,133,0.6)' : 'var(--clay)')),
         color: disabled ? 'var(--ink-3)' : (prim || grn) ? '#fff' : ghost ? 'var(--ink-2)' : 'var(--ink-1)', fontSize: size === 'lg' ? 15.5 : 14, fontWeight: 800, whiteSpace: 'nowrap',
         transition: 'transform 180ms var(--ease-fluid), box-shadow 180ms', transform: p ? 'translateY(1px) scale(0.98)' : 'none', ...style,
@@ -111,7 +112,7 @@ export const MlIconBtn = ({ children, onClick, round, hot, ac = AC, size = 44, a
 
 export const MlPill = ({ children, tone, style }: any) => {
   const m = tone === 'ok' ? { c: 'var(--water-deep)', bg: 'rgba(111,181,133,0.16)' }
-    : tone === 'amber' ? { c: '#9A6F1E', bg: 'var(--amber-soft)' }
+    : tone === 'amber' ? { c: 'var(--qc-warn-ink)', bg: 'var(--amber-soft)' }
     : tone === 'accent' ? { c: 'var(--accent)', bg: 'rgba(201,138,87,0.14)' }
     : tone === 'blue' ? { c: '#4E76B0', bg: 'rgba(124,168,222,0.16)' }
     : { c: 'var(--ink-2)', bg: 'var(--surface-2)' };
@@ -123,7 +124,7 @@ export const MlPageHead = ({ ico, title, sub, ac = AC, onBack, right, mobile }: 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 13, marginBottom: mobile ? 16 : 22, flexWrap: 'wrap' }}>
       {onBack && <MlIconBtn onClick={onBack} ac={ac} size={mobile ? 40 : 44} ariaLabel="Geri"><MLIco.back s={18} /></MlIconBtn>}
-      {I && <span style={{ width: mobile ? 44 : 50, height: mobile ? 44 : 50, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: ac.primary, background: `${ac.primary}16`, boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I s={mobile ? 22 : 25} /></span>}
+      {I && <span style={{ width: mobile ? 44 : 50, height: mobile ? 44 : 50, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(ac), background: `${tint(ac.primary, 0x16)}`, boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I s={mobile ? 22 : 25} /></span>}
       <div style={{ minWidth: 0, flex: 1 }}>
         <h1 style={{ margin: 0, fontSize: mobile ? 22 : 27, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink-1)' }}>{title}</h1>
         {sub && <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink-2)', marginTop: 2 }}>{sub}</div>}
@@ -149,7 +150,7 @@ export const MlModalHead = ({ ico, title, sub, onClose, ac = AC }: any) => {
   const I = ico ? MLIco[ico] : null;
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13, padding: 'clamp(16px,3vw,22px) clamp(16px,3vw,24px)', borderBottom: '1px solid var(--line)' }}>
-      {I && <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 13, display: 'grid', placeItems: 'center', color: ac.primary, background: `${ac.primary}16`, boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I s={21} /></span>}
+      {I && <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 13, display: 'grid', placeItems: 'center', color: accentInk(ac), background: `${tint(ac.primary, 0x16)}`, boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I s={21} /></span>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ margin: 0, fontSize: 'clamp(17px,2.4vw,20px)', fontWeight: 800, color: 'var(--ink-1)' }}>{title}</h2>
         {sub && <p style={{ margin: '4px 0 0', fontSize: 13.5, color: 'var(--ink-2)', fontWeight: 500, lineHeight: 1.5 }}>{sub}</p>}
@@ -194,7 +195,7 @@ export const MlRing = ({ pct, size = 48, thickness = 6, color }: any) => {
     <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)', display: 'block' }}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-2)" strokeWidth={thickness} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col} strokeWidth={thickness} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} style={{ transition: 'stroke-dashoffset 120ms linear', filter: `drop-shadow(0 0 4px ${col}55)` }} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col} strokeWidth={thickness} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} style={{ transition: 'stroke-dashoffset 120ms linear', filter: `drop-shadow(0 0 4px ${tint(col, 0x55)})` }} />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: size * 0.26, fontWeight: 800, color: pct >= 100 ? 'var(--water-deep)' : 'var(--ink-1)' }}>{Math.round(v)}</div>
     </div>
@@ -209,7 +210,7 @@ export const ML_CSS = `
   --ink-1: var(--qc-ink1); --ink-2: var(--qc-ink2); --ink-3: var(--qc-ink3);
   --line: rgba(90,72,40,0.07);
   --accent: var(--qc-accent); --accent-2: var(--qc-accent2); --accent-glow: rgba(201,138,87,0.24);
-  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: #4E9E6B;
+  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: var(--qc-water-deep);
   --amber: #E0A33E; --amber-soft: rgba(224,163,62,0.16); --amber-glow: rgba(224,163,62,0.45);
   --ready: #6FB585; --ready-glow: rgba(111,181,133,0.5); --danger: #C0796A; --violet: #9B86D6; --sky: #7CA8DE;
   --radius: 24px; --radius-sm: 16px; --radius-lg: 32px; --radius-pill: 999px;
@@ -218,7 +219,7 @@ export const ML_CSS = `
   --clay-inset: inset 0 2px 5px rgba(178,160,128,0.30), inset 0 -1px 0 rgba(255,255,255,0.55);
   --clay-flat: inset 0 1px 1px rgba(255,255,255,0.85), 0 4px 12px -7px rgba(150,128,96,0.28);
   --ease-fluid: cubic-bezier(.22, 1, .36, 1);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--qc-font);
   color: var(--ink-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -228,7 +229,8 @@ export const ML_CSS = `
     radial-gradient(120% 80% at 100% 100%, var(--qc-glow-2) 0%, transparent 55%),
     var(--bg-0);
 }
-body.mg-edge-body:has(.ml-root) { background: var(--qc-bg0) !important; }
+/* Gövde boyamaz: tek zemin (Liquid Glass ışık lekeleri) html üzerindedir. */
+body.mg-edge-body:has(.ml-root) { background: transparent !important; }
 .ml-root *, .ml-root *::before, .ml-root *::after { box-sizing: border-box; }
 .ml-root button:focus-visible, .ml-root input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ml-root ::-webkit-scrollbar { width: 9px; height: 9px; }

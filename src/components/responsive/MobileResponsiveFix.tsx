@@ -313,8 +313,11 @@ export default function MobileResponsiveFix() {
   /* ============================================================
      2.7 FLEX LAYOUT - MOBİL STACK
      ============================================================ */
-  /* justify-between flex'ler column yap - DOCK HARİÇ */
-  .page-shell .flex[class*="justify-between"][class*="items-center"] {
+  /* justify-between flex'ler column yap - DOCK HARİÇ.
+     Kontroller hariç: Select tetikleyicisi (değer + chevron) ve butonlar da
+     "flex items-center justify-between" taşır; sütuna dönünce chevron kutunun
+     altına düşüyordu. */
+  .page-shell .flex[class*="justify-between"][class*="items-center"]:not(button):not([role="combobox"]):not([role="button"]) {
     flex-direction: column !important;
     align-items: stretch !important;
     gap: var(--mobile-gap-sm) !important;

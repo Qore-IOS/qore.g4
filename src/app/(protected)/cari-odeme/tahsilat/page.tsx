@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Banknote, FileText } from "lucide-react";
-import { listReceipts, createReceipt } from "@/lib/cari-odeme/receipt-firestore";
+import { listReceipts, createReceipt } from "@/lib/cari-odeme/receipt-db";
 import type { Receipt, ReceiptType } from "@/lib/cari-odeme/invoice-types";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
@@ -23,7 +23,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { listCariFirmalar } from "@/lib/cari-odeme/firestore";
+import { listCariFirmalar } from "@/lib/cari-odeme/db";
 import type { CariFirma } from "@/lib/cari-odeme/types";
 
 const TYPE_LABELS: Record<ReceiptType, string> = {

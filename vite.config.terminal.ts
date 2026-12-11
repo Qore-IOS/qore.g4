@@ -6,7 +6,7 @@
  * kesilir:
  *
  *   1. `next/navigation`      → hash tabanlı router shim'i
- *   2. `@/actions/stokActions`→ Web SDK karşılıkları (firebase-admin gelmesin)
+ *   2. `@/actions/stokActions`→ istemci karşılıkları (sunucu modülü gelmesin)
  *   3. `process.env.NEXT_PUBLIC_*` → derleme zamanında sabit değerler
  */
 
@@ -65,8 +65,8 @@ function copyPdfAssets(outDir: string): Plugin {
  * `index.html` içindeki `<!-- qore:csp -->` işaretini hedefe uygun politikayla
  * değiştirir.
  *
- * Terminal hiçbir uzak betik yüklemez; ağa çıktığı tek yer Firebase'dir. Bu
- * yüzden politika `default-src 'self'` üzerine kurulu ve `connect-src` bir
+ * Terminal hiçbir uzak betik yüklemez; ağa çıktığı tek yer uygulamanın veri
+ * API'sidir. Bu yüzden politika `default-src 'self'` üzerine kurulu ve `connect-src` bir
  * beyaz listedir.
  *
  * ANDROID'DEKİ TEK FARK — `script-src` içindeki `'unsafe-inline'`:
@@ -112,10 +112,10 @@ function injectCsp(target: 'desktop' | 'android'): Plugin {
 /**
  * Web uygulamasının okuduğu `NEXT_PUBLIC_*` değişkenleri.
  *
- * `src/lib/firebase.ts` bunları `process.env` üzerinden okur. Vite'ta
- * `process.env` yoktur, bu yüzden değerler derleme sırasında sabit olarak
- * gömülür. Bunlar Firebase'in istemci anahtarlarıdır — zaten tarayıcıya
- * gönderilirler ve gizli değildirler; erişimi Firestore kuralları belirler.
+ * Veri istemcisi (`src/lib/data/transport.ts`) API adresini `process.env`
+ * üzerinden okur. Vite'ta `process.env` yoktur, bu yüzden değer derleme
+ * sırasında sabit olarak gömülür. Bu yalnızca herkese açık uygulama adresidir;
+ * gizli bir değer değildir.
  */
 const PUBLIC_ENV_KEYS = [
  'NEXT_PUBLIC_API_BASE_URL',
@@ -161,24 +161,11 @@ function gitRevision(): string {
 
 export default defineConfig(({ mode }) => {
   /**
-   * Değer sırası: `.env.local` / gerçek ortam değişkenleri ÖNCE, sonra
-   * `apphosting.yaml`.
-   *
-   * NEDEN YEDEK VAR: Taze bir klonda `.env.local` yoktur ve derleme
-   * "Zorunlu ortam değişkenleri eksik" diyerek duruyordu. Oysa aranan
-   * değerler zaten depoda, `apphosting.yaml` içinde açık hâlde duruyor —
-   * bunlar Firebase'in İSTEMCİ anahtarları; erişimi `firestore.rules`
-   * belirler, anahtarın gizliliği değil. Web uygulaması yayında tam olarak
-   * o değerlerle çalışıyor.
-   *
-   * Kendi ortamını (ör. ayrı bir Firebase projesi) tanımlayan biri hâlâ
-   * kazanır: dolu bir `.env.local` değeri yedeği ezer.
-   *
-   * Birleştirme anahtar anahtar ve BOŞ DEĞERLERİ ATLAYARAK yapılır. Sahada
-   * görülen hâl tam olarak buydu: `.env.local` vardı ama Firebase
-   * anahtarlarını içermiyordu. Toptan bir `{...yedek, ...loadEnv()}` da
-   * yeterdi ama `KEY=` gibi boş bir satır yedeği boş dizeyle ezip aynı
-   * hatayı geri getirirdi.
+   * Değerler `.env.local` / `.env` dosyalarından ve gerçek ortam
+   * değişkenlerinden okunur. Paketlenmiş terminalin tek zorunlu değeri
+   * `NEXT_PUBLIC_API_BASE_URL`'dir: terminal statik bir pakettir, veriyi bu
+   * adresteki `/api/data` üzerinden okur/yazar. Eksikse derleme hemen durur;
+   * depoda varsayılan bir canlı adres tutulmaz.
    */
   const fileEnv = loadEnv(mode, ROOT, '');
   const env: Record<string, string> = { ...fileEnv };
@@ -189,7 +176,7 @@ export default defineConfig(({ mode }) => {
     __TERMINAL_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __TERMINAL_BUILD_REV__: JSON.stringify(gitRevision()),
     __TERMINAL_TARGET__: JSON.stringify(TARGET),
-    // `src/lib/firebase.ts` ve birkaç modül `process.env.NODE_ENV` de okur.
+    // Birkaç modül `process.env.NODE_ENV` de okur.
     'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production'),
   };
   PUBLIC_ENV_KEYS.forEach(key => {
@@ -214,8 +201,8 @@ export default defineConfig(({ mode }) => {
           replacement: path.join(TERMINAL_ROOT, 'shims/stok-actions.ts'),
         },
         // Genel `@` alias'ı EN SONA: yukarıdaki daha özel kurallar önce
-        // eşleşmezse `@/actions/stokActions` de buraya düşer ve
-        // firebase-admin paketlenmeye çalışılır.
+        // eşleşmezse `@/actions/stokActions` de buraya düşer ve sunucu
+        // modülü (`pg`) paketlenmeye çalışılır.
         { find: /^@\//, replacement: `${path.join(ROOT, 'src')}/` },
       ],
     },

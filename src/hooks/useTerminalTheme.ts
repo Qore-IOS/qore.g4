@@ -2,7 +2,7 @@
  * @fileoverview Terminalin açık/koyu tema tercihi.
  *
  * Web uygulamasının `next-themes` sağlayıcısı BURADA kullanılmaz: terminal
- * paketi o sağlayıcıyı kurmuyor (masaüstünde tema Firestore'daki kullanıcı
+ * paketi o sağlayıcıyı kurmuyor (masaüstünde tema veritabanındaki kullanıcı
  * profiline değil, MAKİNEYE ait bir tercihtir — aynı hesapla giren iki
  * terminalden biri güneş alan bir rampada, diğeri loş bir depoda durabilir).
  *

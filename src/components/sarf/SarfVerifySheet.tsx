@@ -142,7 +142,7 @@ const ScanViewport = ({
         <div style={{ position: 'relative', zIndex: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <span style={{
             width: 56, height: 56, borderRadius: '50%',
-            background: 'radial-gradient(circle at 30% 30%, #B6E2A8, var(--sarf-sage))',
+            background: 'var(--qc-success-glass)',
             boxShadow: '0 0 0 6px rgba(143,166,126,0.25), 0 8px 16px -2px rgba(94,122,78,0.6)',
             display: 'grid', placeItems: 'center', color: '#fff',
           }}>
@@ -291,8 +291,8 @@ export function SarfVerifySheet({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <span style={{
                     width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center',
-                    background: i < step ? 'radial-gradient(circle at 30% 30%, #B6E2A8, var(--sarf-sage))'
-                      : i === step ? `radial-gradient(circle at 30% 30%, ${SARF_AC.accent}, ${SARF_AC.primary})` : 'var(--sarf-surface-2)',
+                    background: i < step ? 'var(--qc-success-glass)'
+                      : i === step ? SARF_AC.fill : 'var(--sarf-surface-2)',
                     boxShadow: i <= step ? '0 4px 10px -2px rgba(0,0,0,0.2)' : 'var(--sarf-clay-inset)',
                     color: i <= step ? '#fff' : 'var(--sarf-ink-3)', fontSize: 13, fontWeight: 800,
                   }}>
@@ -358,7 +358,7 @@ export function SarfVerifySheet({
           <button onClick={next} style={{
             all: 'unset', cursor: busy ? 'wait' : 'pointer', flex: 1.5, textAlign: 'center', height: 52,
             display: 'grid', placeItems: 'center', borderRadius: 'var(--sarf-radius-sm)',
-            background: `radial-gradient(130% 150% at 30% 20%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 75%)`,
+            background: SARF_AC.fill,
             boxShadow: `inset 0 2px 2px rgba(255,255,255,0.4), 0 12px 24px -8px ${SARF_AC.glow}`,
             color: '#fff', fontWeight: 800, fontSize: 15, opacity: busy ? 0.7 : 1,
           }}>

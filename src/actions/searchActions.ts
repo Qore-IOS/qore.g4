@@ -231,7 +231,7 @@ async function fetchTransferItemsNoIndex(params: {
  * Server Action - Optimized product ledger search.
  *
  * Optimizations vs client-side version:
- * 1. Server-side Firestore access (low latency, no bandwidth to browser)
+ * 1. Server-side database access (low latency, no bandwidth to browser)
  * 2. Shipments filtered by depotId (not fetching ALL shipments)
  * 3. Only referenced transfers fetched (not ALL transfers)
  * 4. Eliminates N+1 subcollection queries via collectionGroup

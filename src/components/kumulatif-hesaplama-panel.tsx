@@ -41,6 +41,7 @@ import {
   C, AC, useMode, ClayPage, RaporHead, Card, SoftBtn, PrimaryBtn,
   Dropdown, FieldLabel, UploadZone, EmptyBlock,
 } from '@/components/raporlama/rapor-kit';
+import { accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -1337,7 +1338,7 @@ export default function KumulatifHesaplamaPanel() {
 
           {/* Bekleyen dosya uyarısı */}
           {hasCounterProducts && !counterFile && !dbCounterFileName && (
-            <div style={{ padding: 10, borderRadius: C.radiusSm, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', color: '#D97706', fontSize: 12.5, fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14 }}>
+            <div style={{ padding: 10, borderRadius: C.radiusSm, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', color: 'var(--qc-warn-ink)', fontSize: 12.5, fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14 }}>
               <span>⚠️ Bu laboratuvarda Counter veya Counter+ tanımlı ürünler var. Lütfen döneme ait Counter Excel dosyasını yükleyin.</span>
             </div>
           )}
@@ -1345,7 +1346,7 @@ export default function KumulatifHesaplamaPanel() {
           {pendingDocs.length > 0 && (
             card(
               <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', alignItems: mobile ? 'stretch' : 'center', gap: 12 }}>
-                <span style={{ display: 'inline-flex', flexShrink: 0, color: '#9A6F1E' }}><FileText size={18} /></span>
+                <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--qc-warn-ink)' }}><FileText size={18} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 800, color: C.ink1 }}>Sayım ekranından gelen bekleyen dosya var</div>
                   <div style={{ fontSize: 13, fontWeight: 500, color: C.ink2, marginTop: 3, lineHeight: 1.45 }}>
@@ -1400,7 +1401,7 @@ export default function KumulatifHesaplamaPanel() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
               {files.map((file, i) => (
                 <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 13px', borderRadius: 999, background: C.surface2, boxShadow: C.clayInset, fontSize: 13, fontWeight: 600, color: C.ink1, maxWidth: '100%' }}>
-                  <FileText size={15} style={{ color: AC.primary, flexShrink: 0 }} />
+                  <FileText size={15} style={{ color: accentInk(AC), flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>{file.name}</span>
                   <button type="button" onClick={() => removeFile(i)} aria-label="Kaldır" style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: C.ink3, flexShrink: 0 }}>
                     <X size={14} />
@@ -1573,7 +1574,7 @@ export default function KumulatifHesaplamaPanel() {
                             <td style={tdStyle('right')}>{r.rerun}</td>
                             <td style={tdStyle('right')}>{r.calib}</td>
                             <td style={tdStyle('right')}>{r.control}</td>
-                            <td style={{ ...tdStyle('right'), fontWeight: 800, color: AC.primary }}>{r.total}</td>
+                            <td style={{ ...tdStyle('right'), fontWeight: 800, color: accentInk(AC) }}>{r.total}</td>
                             <td style={tdStyle('right')}>{calculateEfficiency(r.routine, r.total)?.toFixed(2) ?? ''}</td>
                             <td style={tdStyle('right')}>
                               {isAnchor && (

@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { listPayments, listBankAccounts, listCariFirmalar } from "@/lib/cari-odeme/firestore";
+import { listPayments, listBankAccounts, listCariFirmalar } from "@/lib/cari-odeme/db";
 import { Pager } from "@/components/cari-odeme/Pager";
 import BackButton from "@/components/BackButton";
 import { Button } from "@/components/ui/button";

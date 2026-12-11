@@ -73,12 +73,7 @@ export default function AdresTanimlariPanel() {
             onClick={() => setIsModalOpen(true)}
             disabled={isLoading}
             size="sm"
-            style={{
-              background: 'var(--mg-accent)',
-              color: '#0a0a0c',
-              border: 'none',
-              fontWeight: 700,
-            }}
+            style={{ fontWeight: 700 }}
           >
             <PlusCircle className="mr-2 h-4 w-4" />
             Yeni Adres

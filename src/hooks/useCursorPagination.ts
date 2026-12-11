@@ -1,5 +1,5 @@
 /**
- * useCursorPagination — Firestore cursor-based pagination için hook.
+ * useCursorPagination — imleç (cursor) tabanlı sayfalama için hook.
  *
  * Faz 2 performans optimizasyonu. `limit() + startAfter()` ile sayfa
  * sayfa veri çeker; toplam sayıyı `getCountFromServer` ile alır.
@@ -45,7 +45,7 @@ export interface UseCursorPaginationOptions<T> {
   isSuperAdmin: boolean | undefined;
   /** Ek `where(...)` veya `orderBy(...)` constraint'leri. */
   extraConstraints?: QueryConstraint[];
-  /** Firestore döküman → uygulama tipine dönüşüm. */
+  /** Veritabanı belgesi → uygulama tipine dönüşüm. */
   mapper: (doc: QueryDocumentSnapshot<DocumentData>) => T;
   /** Hata durumunda callback. */
   onError?: (err: Error) => void;

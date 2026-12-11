@@ -270,7 +270,7 @@ async function loadHospitalCache() {
   } catch (error) {
     const errorCode = (error as { code?: number | string })?.code;
     if (errorCode === 5 || errorCode === 'NOT_FOUND') {
-      aiLogger.warn('Hospitals collection not found in Firestore');
+      aiLogger.warn('Hospitals collection not found in database');
     } else {
       aiLogger.error('Failed to load hospital cache', error);
     }
@@ -314,7 +314,7 @@ async function loadProductCache() {
   } catch (error) {
     const errorCode = (error as { code?: number | string })?.code;
     if (errorCode === 5 || errorCode === 'NOT_FOUND') {
-      aiLogger.warn('ProductCodes collection not found in Firestore');
+      aiLogger.warn('ProductCodes collection not found in database');
     } else {
       aiLogger.error('Failed to load product cache', error);
     }

@@ -30,6 +30,12 @@ export const MK_C = {
   amber: 'var(--qc-amber)',
   amberSoft: 'var(--qc-amber-soft)',
   danger: 'var(--qc-danger)',
+  /** Small red text (inside a red-tinted chip too). */
+  dangerInk: 'var(--qc-danger-ink)',
+  // tvOS seçimi: segment/sekme/liste seçiminde beyaz hap, koyu metin.
+  selectBg: 'var(--qc-select-bg)',
+  selectInk: 'var(--qc-select-ink)',
+  selectShadow: 'var(--qc-select-shadow)',
   // accent'in şeffaf tonları — daha önce `${C.accentA09}` gibi hex+alfa
   // birleştirmesiyle üretiliyordu, var() ile bu mümkün olmadığı için token'landı.
   accentA08: 'color-mix(in srgb, var(--qc-accent) 8%, transparent)',
@@ -101,7 +107,7 @@ export function MkClayStyles() {
       @media (prefers-reduced-motion: reduce) {
         .clay-shell *, .mk-shell * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
       }
-      .mk-shell { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+      .mk-shell { font-family: var(--qc-font); background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; -webkit-font-smoothing: antialiased; }
       .mk-grid-kpi { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 14px; }
       @media (max-width: 1079px) { .mk-grid-kpi { grid-template-columns: 1fr; } }
     `}</style>
@@ -154,7 +160,7 @@ export function MkTopStepper({ active }: { active: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0,
-                background: done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+                background: done ? 'var(--qc-success-glass)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
                 boxShadow: done
                   ? '0 5px 14px -5px rgba(111,181,133,0.55), inset 0 1px 0 rgba(255,255,255,0.35)'
                   : cur
@@ -191,7 +197,7 @@ export function MkSoftBtn({ icon, children, onClick, disabled, badge, accentIcon
       {icon && <span style={{ color: accentIcon ? C.accent : C.ink2, display: 'inline-flex' }}>{icon}</span>}
       {children}
       {badge != null && badge > 0 && (
-        <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 4px 9px -3px rgba(192,121,106,0.7)' }}>{badge}</span>
+        <span style={{ position: 'absolute', top: -7, right: -7, minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 4px 9px -3px rgba(192,121,106,0.7)' }}>{badge}</span>
       )}
     </button>
   );
@@ -280,7 +286,7 @@ function MkReadyView({ lastItem, lotCount, unitCount, pulse, onReload, feedback 
                 <span style={{ fontSize: 12, fontWeight: 600, color: C.ink2 }}>Bu üründen</span>
                 <span key={lastItem.qty} style={{
                   display: 'inline-flex', alignItems: 'baseline', gap: 4, padding: '5px 12px', borderRadius: C.radiusPill,
-                  background: 'linear-gradient(180deg, #8FD3A6, #6FB585)',
+                  background: 'var(--qc-success-glass)',
                   boxShadow: '0 5px 11px -5px rgba(111,181,133,0.7), inset 0 1px 0 rgba(255,255,255,0.4)',
                   color: '#fff', animation: pulse ? 'mkCountPop 480ms ease' : 'none',
                 }}>
@@ -357,7 +363,7 @@ function MkPreparingView({ stage, pct, onReload }: { stage: number; pct: number;
               }}>
                 {done ? <Check size={14} /> : loading ? <span style={{ display: 'inline-flex', animation: 'mkSpin 1s linear infinite' }}><RefreshCw size={13} /></span> : <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.ink3 }} />}
               </span>
-              <span style={{ fontSize: 11.5, fontWeight: 700, color: done ? C.waterDeep : loading ? '#9A6F1E' : C.ink2, lineHeight: 1.2 }}>{label}</span>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: done ? C.waterDeep : loading ? 'var(--qc-warn-ink)' : C.ink2, lineHeight: 1.2 }}>{label}</span>
             </div>
           );
         })}
@@ -380,7 +386,7 @@ export function MkAddTile({ icon, label, onClick, disabled, highlight, badge, ac
         all: 'unset', cursor: disabled ? 'not-allowed' : 'pointer', boxSizing: 'border-box', position: 'relative',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 9, padding: '14px 6px',
         borderRadius: C.radiusSm,
-        background: hl ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
+        background: hl ? 'var(--qc-accent-glass)' : active ? C.surface2 : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
         boxShadow: pressed ? C.clayPress : (hl ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -9px ${C.accentGlow}` : C.clayFlat),
         color: disabled ? C.ink3 : hl ? '#fff' : C.ink1, opacity: disabled ? 0.5 : 1,
         transition: 'transform 200ms ease, box-shadow 200ms ease', transform: p ? 'translateY(1px) scale(0.97)' : 'none', textAlign: 'center',
@@ -388,7 +394,7 @@ export function MkAddTile({ icon, label, onClick, disabled, highlight, badge, ac
       <span style={{ color: disabled ? C.ink3 : hl ? '#fff' : C.accent, display: 'inline-flex' }}>{icon}</span>
       <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</span>
       {badge != null && badge > 0 && (
-        <span style={{ position: 'absolute', top: 6, right: 6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 11, fontWeight: 800 }}>{badge}</span>
+        <span style={{ position: 'absolute', top: 6, right: 6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 11, fontWeight: 800 }}>{badge}</span>
       )}
     </button>
   );
@@ -403,7 +409,7 @@ export function MkAddPanel({ ready, onTekli, onSeri, onManual, onIrsaliye, onDep
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <span style={{ fontSize: 11.5, fontWeight: 700, color: C.ink3, letterSpacing: '0.07em', textTransform: 'uppercase' }}>Ürün Ekle</span>
         {!ready && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: '#9A6F1E', fontSize: 11, fontWeight: 700 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 11, fontWeight: 700 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.amber }} /> Hazırlanıyor
           </span>
         )}
@@ -446,7 +452,7 @@ export function MkAcceptBtn({ count, onClick, disabled, loading, label }: { coun
       style={{
         all: 'unset', cursor: (on && !loading) ? 'pointer' : 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: 10, height: 50, padding: '0 26px',
         borderRadius: C.radiusSm,
-        background: on ? 'linear-gradient(180deg, #8FD3A6 0%, #6FB585 100%)' : C.surface2,
+        background: on ? 'var(--qc-success-glass)' : C.surface2,
         boxShadow: on
           ? (p
               ? 'inset 0 3px 8px rgba(40,110,70,0.35), 0 2px 6px -4px rgba(111,181,133,0.3)'
@@ -472,7 +478,7 @@ export function MkAcceptBtn({ count, onClick, disabled, loading, label }: { coun
 
 // ── Small chips for product rows ─────────────────────────────────────────────
 export function MkWarnChip({ children }: { children: React.ReactNode }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: C.radiusPill, background: C.amberSoft, color: '#9A6F1E', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>;
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: C.radiusPill, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>;
 }
 export function MkGoodChip({ children, mono }: { children: React.ReactNode; mono?: boolean }) {
   return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: C.radiusPill, background: C.surface2, boxShadow: C.clayInset, color: C.ink1, fontSize: 12.5, fontWeight: 700, fontFamily: mono ? 'ui-monospace, monospace' : 'inherit', whiteSpace: 'nowrap' }}>{children}</span>;
@@ -493,12 +499,12 @@ export function MkEmptyState({ ready, onSerial, onIrsaliye, onAI, irsaliyeBadge 
       </div>
       {ready && (
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
+          <button onClick={onSerial} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
             <Camera size={19} /> Seri Tarama Başlat
           </button>
           <button onClick={onIrsaliye} style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`, boxShadow: C.clay, color: C.ink1, fontWeight: 700, fontSize: 14.5 }}>
             <span style={{ color: C.accent, display: 'inline-flex' }}><FileText size={19} /></span> PDF İrsaliye Yükle
-            {irsaliyeBadge != null && irsaliyeBadge > 0 && <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg, #E58A78, #C0796A)', color: '#fff', fontSize: 11, fontWeight: 800 }}>{irsaliyeBadge}</span>}
+            {irsaliyeBadge != null && irsaliyeBadge > 0 && <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, padding: '0 5px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'hsl(var(--destructive))', color: '#fff', fontSize: 11, fontWeight: 800 }}>{irsaliyeBadge}</span>}
           </button>
           <button onClick={onAI} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`, boxShadow: C.clay, color: C.ink1, fontWeight: 700, fontSize: 14.5 }}>
             <span style={{ color: C.accent, display: 'inline-flex' }}><Search size={18} /></span> AI Toplu Barkod Tara

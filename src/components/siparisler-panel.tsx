@@ -27,9 +27,13 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { tint } from '@/lib/accent-fill';
 
 // ─── Design tokens (exact match to demo) ─────────────────────────────────────
 const C = {
+  selectBg: 'var(--qc-select-bg)',
+  selectInk: 'var(--qc-select-ink)',
+  selectShadow: 'var(--qc-select-shadow)',
   surface: 'var(--qc-surface)',
   surface2: 'var(--qc-surface2)',
   surfaceHi: 'var(--qc-surface-hi)',
@@ -81,7 +85,7 @@ function StatusBadge({ status, label, tone }: { status: string; label: string; t
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
       padding: '5px 12px', borderRadius: C.rpill,
-      background: tone + '22', color: tone,
+      background: tint(tone, 0x22), color: tone,
       fontSize: 12, fontWeight: 700,
     }}>
       <span style={{ width: 7, height: 7, borderRadius: '50%', background: tone, display: 'inline-block' }} />
@@ -90,11 +94,12 @@ function StatusBadge({ status, label, tone }: { status: string; label: string; t
   );
 }
 
-// Returns theme-consistent gradient pair + glow for any clay button color.
-function clayGrad(color: string): { top: string; glow: string; pressedShadow: string } {
-  if (color === C.violet) return { top: C.violetLight, glow: C.violetGlow, pressedShadow: 'inset 0 3px 7px rgba(80,50,130,0.26)' };
-  if (color === C.waterSolid) return { top: '#8FD3A6', glow: 'rgba(111,181,133,0.34)', pressedShadow: 'inset 0 3px 7px rgba(30,100,60,0.26)' };
-  return { top: C.accentLight, glow: C.accentGlow, pressedShadow: 'inset 0 3px 7px rgba(120,80,30,0.28)' };
+// Beyaz etiketli clay düğme dolgusu + parıltı. Dolgular beyaz metinle iki
+// temada da ≥4.5:1 (açık -400 uçlu eski gradyanlar 1.8–3.2:1 kalıyordu).
+function clayGrad(color: string): { fill: string; glow: string; pressedShadow: string } {
+  if (color === C.violet) return { fill: 'linear-gradient(180deg, #6B55B5 0%, #58439F 100%)', glow: C.violetGlow, pressedShadow: 'inset 0 3px 7px rgba(80,50,130,0.26)' };
+  if (color === C.waterSolid) return { fill: 'var(--qc-success-glass)', glow: 'rgba(111,181,133,0.34)', pressedShadow: 'inset 0 3px 7px rgba(30,100,60,0.26)' };
+  return { fill: 'var(--qc-accent-glass)', glow: C.accentGlow, pressedShadow: 'inset 0 3px 7px rgba(120,80,30,0.28)' };
 }
 
 function PrimaryBtn({
@@ -118,7 +123,7 @@ function PrimaryBtn({
         width: '100%', height: 52, borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, ${grad.top} 0%, ${color} 100%)`,
+          : grad.fill,
         boxShadow: disabled
           ? C.clayInset
           : pressed
@@ -255,7 +260,7 @@ function OrderCard({
         {isKismi && (
           <div style={{
             flex: 1, display: 'flex', alignItems: 'center', padding: '8px 14px',
-            borderRadius: C.rsm, background: C.amber + '14', color: C.amber,
+            borderRadius: C.rsm, background: tint(C.amber, 0x14), color: C.amber,
             fontSize: 12, fontWeight: 700,
           }}>
             Kalan kalemler gösteriliyor
@@ -608,7 +613,7 @@ export default function SiparislerPanel() {
         @keyframes sipHeaderIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
       `}</style>
 
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
 
       <div className="sp-shell" style={{
         position: 'relative', zIndex: 1,
@@ -681,12 +686,16 @@ export default function SiparislerPanel() {
         {/* ── Yeni Sipariş button ── */}
         <button
           onClick={() => router.push('/siparisler/olustur')}
+          className="lg-press lg-sheen lg-tinted"
           style={{
             all: 'unset', cursor: 'pointer', boxSizing: 'border-box', width: '100%',
+            // `all: unset` sınıfın position/isolation değerlerini de siler;
+            // cam parlaması (::before/::after) için geri verilir.
+            position: 'relative', isolation: 'isolate',
             display: 'flex', alignItems: 'center', gap: 16,
             padding: '18px 22px', marginBottom: 22, borderRadius: C.r,
-            background: `linear-gradient(180deg, ${C.accentLight} 0%, ${C.accent} 100%)`,
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -5px 12px rgba(120,80,30,0.18), 0 14px 28px -10px ${C.accentGlow}`,
+            background: 'var(--qc-accent-glass)',
+            boxShadow: 'var(--qc-accent-glass-shadow)',
             color: '#fff',
             transition: `transform 260ms ${C.ease}`,
           }}
@@ -709,25 +718,31 @@ export default function SiparislerPanel() {
         </button>
 
         {/* ── Tabs ── */}
-        <div style={{
+        <div role="group" aria-label="Sipariş durumu" style={{
           display: 'inline-flex', gap: 4, padding: 4, marginBottom: 20,
           borderRadius: C.rpill, background: C.surface2, boxShadow: C.clayInset,
-          flexWrap: 'wrap',
+          // Hap biçimli segment kontrol tek satırda kalır; dar ekranda alta
+          // kırılmak yerine yatay kayar.
+          flexWrap: 'nowrap', maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none',
         }}>
           {tabDef.map(tb => {
             const on = activeTab === tb.id;
             return (
               <button
                 key={tb.id}
+                type="button"
+                aria-pressed={on}
+                className="qc-focusable"
                 onClick={() => changeTab(tb.id)}
                 style={{
-                  all: 'unset', cursor: 'pointer',
+                  all: 'unset', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                   height: 42, padding: '0 18px', borderRadius: C.rpill,
-                  background: on ? `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})` : 'transparent',
-                  boxShadow: on ? C.clay : 'none',
-                  color: on ? C.ink1 : C.ink2, fontSize: 14, fontWeight: 700,
-                  transition: `color 200ms ${C.ease}`,
+                  // tvOS seçimi: beyaz hap, koyu metin.
+                  background: on ? C.selectBg : 'transparent',
+                  boxShadow: on ? C.selectShadow : 'none',
+                  color: on ? C.selectInk : C.ink1, fontSize: 14, fontWeight: on ? 700 : 600,
+                  transition: `color 200ms ${C.ease}, background-color 200ms ${C.ease}`,
                 }}
               >
                 {tb.label}
@@ -735,8 +750,8 @@ export default function SiparislerPanel() {
                   <span style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     minWidth: 22, height: 22, padding: '0 7px', borderRadius: 999,
-                    background: on ? tb.tone : 'rgba(150,128,96,0.16)',
-                    color: on ? '#fff' : C.ink2, fontSize: 12, fontWeight: 800,
+                    background: on ? 'rgba(29,27,25,0.09)' : 'var(--qc-fill)',
+                    color: on ? C.selectInk : C.ink1, fontSize: 12, fontWeight: 800,
                   }}>
                     {tb.count}
                   </span>
@@ -779,7 +794,7 @@ export default function SiparislerPanel() {
                   all: 'unset', cursor: 'pointer', flexShrink: 0, position: 'relative',
                   display: 'flex', alignItems: 'center', gap: 5,
                   padding: '5px 12px', borderRadius: C.rsm,
-                  background: filtersOpen || activeFilterCount > 0 ? C.accent + '18' : 'transparent',
+                  background: filtersOpen || activeFilterCount > 0 ? tint(C.accent, 0x18) : 'transparent',
                   color: activeFilterCount > 0 ? C.accent : C.ink2,
                   fontSize: 13, fontWeight: 700,
                 }}
@@ -790,7 +805,7 @@ export default function SiparislerPanel() {
                   <span style={{
                     position: 'absolute', top: -4, right: -4,
                     width: 16, height: 16, borderRadius: '50%',
-                    background: C.accent, color: '#fff',
+                    background: 'var(--qc-accent-fill)', color: '#fff',
                     fontSize: 10, fontWeight: 800,
                     display: 'grid', placeItems: 'center',
                   }}>{activeFilterCount}</span>
@@ -807,7 +822,7 @@ export default function SiparislerPanel() {
               }}>
                 {/* Laboratuvar seçici */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>LABORATUVAR</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Laboratuvar</label>
                   <select
                     value={filterKurum}
                     onChange={e => setFilterKurum(e.target.value)}
@@ -828,7 +843,7 @@ export default function SiparislerPanel() {
                 </div>
                 {/* Başlangıç tarihi */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>BAŞLANGIÇ</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Başlangıç</label>
                   <input
                     type="date"
                     value={filterDateFrom}
@@ -844,7 +859,7 @@ export default function SiparislerPanel() {
                 </div>
                 {/* Bitiş tarihi */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '0.05em' }}>BİTİŞ</label>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.ink3, marginBottom: 5, letterSpacing: '-0.003em' }}>Bitiş</label>
                   <input
                     type="date"
                     value={filterDateTo}

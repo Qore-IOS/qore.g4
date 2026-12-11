@@ -34,6 +34,7 @@ import {
   ClayInput, Dropdown, FieldLabel, Pill, EmptyBlock, HBar,
   Modal, ModalHead,
 } from "@/components/raporlama/rapor-kit";
+import { accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -487,7 +488,7 @@ export default function TuketimIstatistikleriPanel({
       [...monthlyAverages]
         .sort((a, b) => b.ortalamaAylikTuketim - a.ortalamaAylikTuketim)
         .slice(0, 8)
-        .map((a) => ({ label: a.stokAdi, v: a.ortalamaAylikTuketim, color: AC.primary })),
+        .map((a) => ({ label: a.stokAdi, v: a.ortalamaAylikTuketim, color: accentInk(AC) })),
     [monthlyAverages]
   );
 
@@ -621,7 +622,7 @@ export default function TuketimIstatistikleriPanel({
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.ink1 }}>
               Tüketim Kayıtları <span style={{ color: C.ink3 }}>({sortedData.length})</span>
             </h3>
-            {showAll && <Pill tone="amber">TÜMÜ GÖSTERİLİYOR</Pill>}
+            {showAll && <Pill tone="amber">Tümü gösteriliyor</Pill>}
             {!isDataFetched && <Pill>Son 500 kayıt gösteriliyor</Pill>}
             {isDataFetched && <Pill tone="ok">Tarih aralığı yüklendi ({activeData.length} kayıt)</Pill>}
             {isFetching && (
@@ -826,7 +827,7 @@ export default function TuketimIstatistikleriPanel({
                       <div style={{ fontSize: 13.5, fontWeight: 700, color: C.ink1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{avg.stokAdi}</div>
                       <div style={{ fontSize: 11.5, fontWeight: 600, color: C.ink3, fontFamily: 'ui-monospace, monospace' }}>({avg.stokKodu})</div>
                     </div>
-                    <div style={{ textAlign: 'right', fontSize: 14, fontWeight: 800, color: AC.primary, fontVariantNumeric: 'tabular-nums' }}>{avg.ortalamaAylikTuketim}</div>
+                    <div style={{ textAlign: 'right', fontSize: 14, fontWeight: 800, color: accentInk(AC), fontVariantNumeric: 'tabular-nums' }}>{avg.ortalamaAylikTuketim}</div>
                     <div style={{ textAlign: 'right', fontSize: 13.5, fontWeight: 700, color: C.ink1, fontVariantNumeric: 'tabular-nums' }}>{avg.toplamTuketim}</div>
                     <div style={{ textAlign: 'right', fontSize: 13.5, fontWeight: 600, color: C.ink2, fontVariantNumeric: 'tabular-nums' }}>{avg.aySayisi}</div>
                   </div>

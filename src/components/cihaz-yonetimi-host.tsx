@@ -60,6 +60,7 @@ import {
   type PersonnelAvailabilityType,
 } from '@/lib/personnel-availability';
 import { withCompanyScope } from '@/lib/company-scope';
+import { accentInk, tint } from '@/lib/accent-fill';
 
 interface PersonnelRowData {
   user: User;
@@ -103,7 +104,7 @@ function StatusPill({ tone, label }: { tone: PersonnelRowData['statusTone']; lab
   const meta =
     tone === 'success' ? { c: C.waterDeep, bg: 'rgba(111,181,133,0.16)', Icon: ClipboardCheck }
     : tone === 'info' ? { c: PAL.sky, bg: 'rgba(124,168,222,0.16)', Icon: PlayCircle }
-    : tone === 'warning' ? { c: '#9A6F1E', bg: C.amberSoft, Icon: AlertCircle }
+    : tone === 'warning' ? { c: 'var(--qc-warn-ink)', bg: C.amberSoft, Icon: AlertCircle }
     : { c: C.ink2, bg: C.surface2, Icon: CircleDot };
   const { Icon } = meta;
   return (
@@ -504,7 +505,7 @@ export default function CihazYonetimiHost() {
     <ClayPage>
       {/* Header — title + status / quick actions */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 18, flexWrap: 'wrap' }}>
-        <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: '#fff', background: `radial-gradient(circle at 32% 28%, ${AC.accent}, ${AC.primary})`, boxShadow: `inset 0 1px 1px rgba(255,255,255,0.4), 0 10px 20px -8px ${AC.glow}` }}>
+        <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 1px rgba(255,255,255,0.4), 0 10px 20px -8px ${AC.glow}` }}>
           <Cpu size={24} />
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -520,7 +521,7 @@ export default function CihazYonetimiHost() {
           {isFieldUser ? (
             <QoreTechnicProfileButton className="md:hidden" />
           ) : (
-            <NavBtn label="Qore AI" grad={`linear-gradient(180deg, ${AC.accent}, ${AC.primary})`} onClick={() => setIsQoreAIPanelOpen(true)} />
+            <NavBtn label="Qore AI" grad="var(--qc-accent-glass)" onClick={() => setIsQoreAIPanelOpen(true)} />
           )}
         </div>
       </div>
@@ -552,7 +553,7 @@ export default function CihazYonetimiHost() {
       {showAdminStatsButton && (
         <Card style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: AC.primary, background: AC.primary + '16', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><BarChart3 size={20} /></span>
+            <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: accentInk(AC), background: `color-mix(in srgb, ${AC.primary} 9%, transparent)`, boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><BarChart3 size={20} /></span>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontSize: 16.5, fontWeight: 800, letterSpacing: '-0.01em', color: C.ink1 }}>Analiz Panelleri</div>
               <div style={{ fontSize: 12.5, fontWeight: 600, color: C.ink2, marginTop: 2 }}>Ziyaret, performans, yedek parça ve arıza istatistikleri</div>
@@ -571,7 +572,7 @@ export default function CihazYonetimiHost() {
                     animation: `cyPopIn ${260 + i * 60}ms cubic-bezier(.22,1,.36,1) both`,
                   }}
                 >
-                  <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: item.color, background: item.color + '1c', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}>
+                  <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: item.color, background: tint(item.color, 0x1c), boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}>
                     <Icon className="h-5 w-5" />
                   </span>
                   <span style={{ minWidth: 0, flex: 1 }}>

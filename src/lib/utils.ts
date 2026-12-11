@@ -20,7 +20,7 @@ export function generateId(): string {
 }
 
 /**
- * Wraps Firestore where() to guard against undefined/null/empty values.
+ * Wraps the data layer where() to guard against undefined/null/empty values.
  * Throws an Error if value is invalid.
  */
 export function safeWhere<T>(
@@ -227,7 +227,7 @@ const flattenObject = (obj: any, prefix = ''): any => {
         } else if (Array.isArray(value)) {
             acc[pre + k] = JSON.stringify(value);
         } else if (value?.toDate && typeof value.toDate === 'function') {
-            // Handle Firestore Timestamps
+            // Handle Timestamps
             acc[pre + k] = value.toDate().toISOString();
         } else if (value instanceof Date) {
             acc[pre + k] = value.toISOString();

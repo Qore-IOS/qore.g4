@@ -1,7 +1,6 @@
 import type * as DocumentStore from '../../data/admin';
 import {adminDb,Timestamp} from '../../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 import { FieldValue } from '../../data/model';
 import * as nodemailer from 'nodemailer';

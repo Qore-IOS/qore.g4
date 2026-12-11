@@ -63,7 +63,7 @@ function LastTransferLine({
   date,
   className,
 }: {
-  date?: any; // Can be Timestamp, Date, string, or number from Firestore
+  date?: any; // Can be Timestamp, Date, string, or number from the database
   className?: string;
 }) {
   const jsDate = toDateFromAny(date);
@@ -200,9 +200,9 @@ export default function ToplamaPage() {
             throw new Error("Order is missing depotId.");
         }
 
-        // 2. Fetch Dependent Data via Admin SDK server action.
-        // Replaces 4× getScopedDocs (≈10 Firestore reads through IndexedDB) with
-        // 4–6 parallel Admin SDK queries — no IndexedDB, ~1–2 s vs 10–15 s.
+        // 2. Fetch Dependent Data via a server action (adminDb).
+        // Replaces 4× getScopedDocs (≈10 database reads through IndexedDB) with
+        // 4–6 parallel server-side queries, ~1–2 s vs 10–15 s.
         // Sadece siparişteki stok kodlarına ait depo stoğunu çek — tüm depo
         // stoğunu taşımak açılışı 20 sn+ yavaşlatıyordu.
         const orderStokKodlari = Array.from(
@@ -842,7 +842,7 @@ export default function ToplamaPage() {
               timestamp: Timestamp.now(),
             });
             // Seri No Defteri olayları ayrı, parçalı bir yazımda işlenir: bir
-            // sipariş yüzlerce kalem içerebilir ve tek `writeBatch` Firestore'un
+            // sipariş yüzlerce kalem içerebilir ve tek `writeBatch` veritabanının
             // 500 işlem sınırına takılır. Hedefte tüketim takibi kapalıysa birim
             // aynı anda tüketilmiş sayılır ve defter bunu da kaydeder.
             ledgerEvents.push({
@@ -1217,9 +1217,9 @@ export default function ToplamaPage() {
   /* ───────── Status badge helper ───────── */
   const statusBadge = (status: 'done' | 'blocked' | 'active' | 'idle') => {
     const map = {
-      done:    { label: 'Tamamlandı', bg: 'rgba(22,163,74,.12)', color: '#16A34A', icon: <CheckCircle2 className="w-3 h-3" /> },
-      blocked: { label: 'Stok Yok',   bg: 'rgba(185,28,28,.10)', color: '#B91C1C', icon: <XCircle className="w-3 h-3" /> },
-      active:  { label: 'Toplanıyor', bg: 'rgba(245,158,11,.12)', color: '#D97706', icon: <ScanBarcode className="w-3 h-3" /> },
+      done:    { label: 'Tamamlandı', bg: 'rgba(22,163,74,.12)', color: 'var(--qc-success-ink)', icon: <CheckCircle2 className="w-3 h-3" /> },
+      blocked: { label: 'Stok Yok',   bg: 'rgba(185,28,28,.10)', color: 'var(--qc-danger-ink)', icon: <XCircle className="w-3 h-3" /> },
+      active:  { label: 'Toplanıyor', bg: 'rgba(245,158,11,.12)', color: 'var(--qc-warn-ink)', icon: <ScanBarcode className="w-3 h-3" /> },
       idle:    { label: 'Bekliyor',   bg: 'rgba(107,114,128,.10)', color: '#6B7280', icon: <Package className="w-3 h-3" /> },
     };
     const s = map[status];
@@ -1257,10 +1257,10 @@ export default function ToplamaPage() {
       @keyframes tplWaterRise { from { opacity: 0; } to { opacity: 1; } }
       @keyframes tplScanPop { 0% { opacity:0; transform:translateY(-6px) scale(0.96); } 100% { opacity:1; transform:none; } }
     `}</style>
-    {/* Full-bleed cream backdrop — PageShell kenar boşluklarındaki gri zeminin
-        görünmesini engeller, ekranı tek renk krem sarar. */}
-    <div aria-hidden style={{ position: 'fixed', inset: 0, background: T.surface2, zIndex: 0 }} />
-    <div style={{ position: 'relative', zIndex: 1, minHeight: '100dvh', background: T.surface2 }} className="px-3 py-4 sm:px-5 sm:py-6 pb-28 sm:pb-6">
+    {/* Full-bleed backdrop — PageShell kenar boşluklarını uygulamanın cam
+        duvar kâğıdıyla sarar; kartlar bu zeminin üstünde cam olarak okunur. */}
+    <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
+    <div style={{ position: 'relative', zIndex: 1, minHeight: '100dvh' }} className="px-3 py-4 sm:px-5 sm:py-6 pb-28 sm:pb-6">
 
       {/* ── Back ── */}
       <button
@@ -1314,7 +1314,7 @@ export default function ToplamaPage() {
                 display: 'flex', alignItems: 'center', gap: 8,
                 padding: '10px 20px', borderRadius: T.rsm, flexShrink: 0,
                 background: isTransferReady
-                  ? 'linear-gradient(180deg, #8FD3A6 0%, #6FB585 100%)'
+                  ? 'var(--qc-success-glass)'
                   : T.surface2,
                 boxShadow: isTransferReady
                   ? 'inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -8px rgba(111,181,133,0.5)'
@@ -1341,7 +1341,7 @@ export default function ToplamaPage() {
             }}>
               {scanFeed[0].ok
                 ? <CheckCircle2 style={{ width: 15, height: 15, flexShrink: 0, color: '#4E9E6B' }} />
-                : <XCircle style={{ width: 15, height: 15, flexShrink: 0, color: '#B91C1C' }} />
+                : <XCircle style={{ width: 15, height: 15, flexShrink: 0, color: 'var(--qc-danger-ink)' }} />
               }
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: scanFeed[0].ok ? '#4E9E6B' : '#B91C1C', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1606,7 +1606,7 @@ export default function ToplamaPage() {
                         {/* Recommendation chips */}
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                           {item.lotNumarasi !== 'STOK YOK' && (item.lotNumarasi || (item.miad && item.miad !== '-')) && (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: T.rpill, fontSize: 11, fontWeight: 600, background: 'rgba(224,163,62,0.12)', color: '#B45309' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: T.rpill, fontSize: 11, fontWeight: 600, background: 'rgba(224,163,62,0.12)', color: 'var(--qc-warn-ink)' }}>
                               Öneri:
                               {item.lotNumarasi && ` Lot ${item.lotNumarasi}`}
                               {item.lotNumarasi && item.miad && item.miad !== '-' && ' • '}
@@ -1619,7 +1619,7 @@ export default function ToplamaPage() {
                             </span>
                           )}
                           {item.isInsufficient && (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: T.rpill, fontSize: 11, fontWeight: 700, background: 'rgba(185,28,28,0.10)', color: '#B91C1C' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: T.rpill, fontSize: 11, fontWeight: 700, background: 'rgba(185,28,28,0.10)', color: 'var(--qc-danger-ink)' }}>
                               <AlertTriangle className="w-3 h-3" /> Yetersiz: {item.totalInDepot}
                             </span>
                           )}
@@ -1666,7 +1666,7 @@ export default function ToplamaPage() {
                   {evt.ok ? (
                     <CheckCircle2 style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: '#4E9E6B' }} />
                   ) : (
-                    <XCircle style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: '#B91C1C' }} />
+                    <XCircle style={{ width: 14, height: 14, flexShrink: 0, marginTop: 2, color: 'var(--qc-danger-ink)' }} />
                   )}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: evt.ok ? '#4E9E6B' : '#B91C1C', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1692,14 +1692,14 @@ export default function ToplamaPage() {
               }}>
                 {enrichedList.filter(i => i.isOutOfStock).map(i => (
                   <div key={`issue-${i.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: T.rsm, background: 'rgba(185,28,28,.06)' }}>
-                    <XCircle style={{ width: 13, height: 13, flexShrink: 0, color: '#B91C1C' }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: '#B91C1C', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.stokAdi} – Stok yok</span>
+                    <XCircle style={{ width: 13, height: 13, flexShrink: 0, color: 'var(--qc-danger-ink)' }} />
+                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--qc-danger-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.stokAdi} – Stok yok</span>
                   </div>
                 ))}
                 {enrichedList.filter(i => i.isInsufficient && !i.isOutOfStock).map(i => (
                   <div key={`issue-${i.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: T.rsm, background: 'rgba(217,119,6,.08)' }}>
-                    <AlertTriangle style={{ width: 13, height: 13, flexShrink: 0, color: '#D97706' }} />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: '#D97706', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.stokAdi} – Yetersiz ({i.totalInDepot}/{i.needed})</span>
+                    <AlertTriangle style={{ width: 13, height: 13, flexShrink: 0, color: 'var(--qc-warn-ink)' }} />
+                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--qc-warn-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.stokAdi} – Yetersiz ({i.totalInDepot}/{i.needed})</span>
                   </div>
                 ))}
               </div>
@@ -1735,7 +1735,7 @@ export default function ToplamaPage() {
               display: 'inline-flex', alignItems: 'center', gap: 8,
               padding: '11px 20px', borderRadius: 20, fontSize: 13.5, fontWeight: 800,
               background: isTransferReady
-                ? 'linear-gradient(180deg, #8FD3A6 0%, #6FB585 100%)'
+                ? 'var(--qc-success-glass)'
                 : T.surface2,
               boxShadow: isTransferReady
                 ? 'inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 20px -8px rgba(111,181,133,0.5)'

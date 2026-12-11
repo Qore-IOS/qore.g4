@@ -11,8 +11,8 @@
  * için bu yapı iki farklı fiziksel ürünü aynı satırda birleştiriyordu. Ayrıca
  * `companyId` taşımadığı için kiracı (tenant) bazında sorgulanamıyordu.
  *
- * Bu dosya Firestore SDK'sına DOKUNMAZ; tamamen saf olduğu için hem istemci,
- * hem sunucu (Admin SDK), hem de testler tarafından kullanılabilir.
+ * Bu dosya veri katmanına DOKUNMAZ; tamamen saf olduğu için hem istemci,
+ * hem sunucu (adminDb), hem de testler tarafından kullanılabilir.
  */
 
 /** Bir seri numarasının geçebileceği işlem tipleri. */
@@ -175,7 +175,7 @@ export function locationTypeForEvent(type: SerialEventType): SerialLocationType 
 }
 
 /**
- * Defterdeki satırın okunabilir hâli. Firestore zaman damgaları çağıran
+ * Defterdeki satırın okunabilir hâli. Veri katmanı zaman damgaları çağıran
  * tarafın tipine bırakıldığı için `unknown` olarak taşınır.
  */
 export interface SerialLedgerEntry<TTime = unknown> {
@@ -203,7 +203,7 @@ export interface SerialLedgerEntry<TTime = unknown> {
  * `ürün kodu + seri no` çiftinin defterdeki tekil belge kimliği.
  *
  * Kiracı ön eki, aynı seri numarasının farklı şirketlerde çakışmasını önler.
- * Firestore belge kimliğinde `/` yasaktır ve `.`/`..` rezervedir; bu yüzden
+ * Belge kimliğinde `/` yol ayırıcıdır ve `.`/`..` rezervedir; bu yüzden
  * güvenli olmayan tüm karakterler `_` ile değiştirilir ve sabit bir ön ek
  * kullanılır.
  */
@@ -278,7 +278,7 @@ export function describeSerialBlock(entry: Pick<SerialLedgerEntry, 'status' | 'l
 /**
  * Bir olaydan defter satırının değişen alanlarını üretir.
  *
- * Zaman damgası ve sayaç gibi Firestore'a özgü alanlar çağıran tarafça
+ * Zaman damgası ve sayaç gibi veritabanına özgü alanlar çağıran tarafça
  * eklenir; burada yalnızca alan adları ve iş kuralları belirlenir.
  */
 export function projectLedgerFields(input: SerialEventInput, companyId: string | null | undefined) {

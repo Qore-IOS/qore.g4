@@ -3,9 +3,10 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-// Card component with Liquid Glass effect for dark mode
-// Light mode: Neumorphic design
-// Dark mode: Liquid Glass via neu-card class in globals.css
+// Card: Liquid Glass content surface — translucent body over the ambient
+// backdrop, 135° sheen, a light-catching edge and a warm soft shadow. No
+// backdrop-filter: cards sit in the content layer (see globals.css, LIQUID
+// GLASS). Tokens only, so light and dark share one definition.
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -13,7 +14,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "neu-card rounded-[20px] text-card-foreground transition-all duration-300",
+      "rounded-[var(--qc-radius)] border-[0.5px] border-[color:var(--qc-glass-edge)] bg-[color:var(--qc-surface)] bg-[image:var(--qc-glass-sheen)] text-card-foreground shadow-[var(--qc-clay)]",
       className
     )}
     {...props}
@@ -46,7 +47,7 @@ const CardTitle = React.forwardRef<
     ref={ref}
     className={cn(
       // Responsive text size
-      "text-lg sm:text-xl md:text-2xl font-semibold leading-none tracking-tight",
+      "text-[17px] sm:text-lg md:text-xl font-semibold leading-tight tracking-[-0.015em]",
       className
     )}
     {...props}
@@ -60,7 +61,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-xs sm:text-sm text-muted-foreground", className)}
+    className={cn("text-[13px] sm:text-sm leading-snug text-muted-foreground", className)}
     {...props}
   />
 ))

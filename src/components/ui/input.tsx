@@ -12,9 +12,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex h-10 w-full rounded-xl px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-          "bg-[#e0e0e0] shadow-[inset_5px_5px_10px_#bebebe,inset_-5px_-5px_10px_#ffffff] text-gray-800",
-          "dark:bg-black/20 dark:border dark:border-white/10 dark:shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] dark:text-white dark:focus:border-white/30 dark:focus:shadow-[0_0_15px_rgba(255,255,255,0.1)]",
+          // Filled Apple field: tinted fill + hairline; focus returns to the
+          // surface with a bronze ring. 16px text on phones avoids iOS zoom.
+          "flex h-10 w-full rounded-[var(--qc-radius-sm)] border-[0.5px] border-[color:var(--qc-line)] bg-[color:var(--qc-fill-2)] px-3 py-2 text-base sm:text-sm text-[color:var(--qc-ink1)]",
+          "file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[color:var(--qc-ink3)]",
+          "transition-[background-color,border-color] duration-150",
+          "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-0 focus-visible:outline-[color:var(--qc-focus)] focus-visible:border-[color:var(--qc-accent)] focus-visible:bg-[color:var(--qc-surface)]",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          "[@media(pointer:coarse)]:min-h-[44px]",
           className
         )}
         ref={ref}

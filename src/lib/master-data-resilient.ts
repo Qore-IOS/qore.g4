@@ -5,15 +5,13 @@
  *
  * NEDEN VAR
  *
- * Bu iki koleksiyon web uygulamasında Admin SDK üzerinden bir server action ile
- * okunur (`getProductCodesAction` / `getBarcodeFormatsAction`). Tercih meşru:
- * `companyId` etiketi HİÇ olmayan çok eski kayıtlar güvenlik kuralları gereği
- * istemci SDK'sıyla LİSTELENEMEZ (kuraldaki etiketsiz dal yalnız `get` için
- * açıktır) ama barkod çözümlemesi onlara bağımlıdır. Admin SDK kuralları
- * atladığı için hepsini görür.
+ * Bu iki koleksiyon web uygulamasında sunucu tarafında (adminDb) bir server
+ * action ile okunur (`getProductCodesAction` / `getBarcodeFormatsAction`).
+ * Server action, `companyId` etiketi HİÇ olmayan çok eski kayıtları da
+ * `matchesCompanyScope` ile kapsama alır; barkod çözümlemesi onlara bağımlıdır.
  *
- * Bedeli üretimde şu oldu: Admin SDK yolu bozulunca (kimlik bilgisi / IAM izni /
- * proje kotası) server action `500` döndü ve iki koleksiyon da BOŞ kaldı.
+ * Bedeli üretimde şu oldu: sunucu yolu bozulunca (bağlantı / kimlik bilgisi /
+ * kota) server action `500` döndü ve iki koleksiyon da BOŞ kaldı.
  * Boş kalınca paneller kilitlendi:
  *
  *   - direkt transfer panelinde hazırlık göstergesi `products.length > 0`
@@ -22,7 +20,7 @@
  *     "SİSTEM HAZIR" hiç olmadı, ürün düşümü yapılamadı.
  *
  * Tek bir arıza noktası tüm uygulamayı durduruyordu. Artık server action
- * düşerse `src/lib/master-data.ts` içindeki Web SDK karşılıklarına geçilir —
+ * düşerse `src/lib/master-data.ts` içindeki istemci veri katmanı karşılıklarına geçilir —
  * aynı fonksiyonları masaüstü terminali de kullanır, yani yedek yol zaten
  * üretimde çalışan bir yoldur.
  *
@@ -49,7 +47,7 @@ function describe(error: unknown): string {
 }
 
 /**
- * Önce Admin SDK server action'ı dener, düşerse Web SDK yedeğine geçer.
+ * Önce server action'ı dener, düşerse istemci veri katmanı yedeğine geçer.
  *
  * İKİSİ DE düşerse hata FIRLATILIR — çağıran (React Query / hook) hatayı
  * görsün diye. Sessizce boş dizi döndürmek panelleri yine sonsuz "yükleniyor"
@@ -65,13 +63,13 @@ async function readWithFallback<T>(
   } catch (actionError) {
     const reason = describe(actionError);
     databaseLogger.warn(
-      `${label}: sunucu tarafı (Admin SDK) okuma başarısız, Web SDK yedeğine düşülüyor`,
+      `${label}: sunucu tarafı okuma başarısız, istemci yedeğine düşülüyor`,
       { reason },
     );
     try {
       return { items: await viaWebSdk(), degraded: true, reason };
     } catch (webSdkError) {
-      databaseLogger.error(`${label}: Web SDK yedeği de başarısız`, webSdkError, { reason });
+      databaseLogger.error(`${label}: istemci yedeği de başarısız`, webSdkError, { reason });
       throw new Error(`${label} okunamadı. Sunucu: ${reason} · İstemci: ${describe(webSdkError)}`);
     }
   }

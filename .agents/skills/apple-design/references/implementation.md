@@ -90,7 +90,7 @@ Rules that apply either way: same frame as the visual, never on every scroll tic
 - Virtualize lists past ~50 rows on mobile / ~100 on desktop with `@tanstack/react-virtual` (already a dependency).
 - Animate `transform`/`opacity` only; add `will-change` where motion is imminent and remove it after.
 - Keep `backdrop-filter` on chrome only (dock, headers, active sheet) — never on list rows.
-- Optimistic UI over blocking spinners for Firestore writes; use the global loading context (`GLOBAL_LOADING_USAGE.md`) for genuine app-wide waits, not for a single row update.
+- Optimistic UI over blocking spinners for database writes; use the global loading context (`GLOBAL_LOADING_USAGE.md`) for genuine app-wide waits, not for a single row update.
 - Verify on a mid-range Android Capacitor build and in the Electron window at ~900px — not only in a desktop browser.
 
 ## 8. Commands

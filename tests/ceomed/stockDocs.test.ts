@@ -110,7 +110,7 @@ test('farklı seriler farklı belge kimliği üretir', () => {
   assert.equal(new Set(r.stockDocs.map((d: any) => d.id)).size, 2);
 });
 
-test('belge kimliği Firestore için güvenli karakterlere indirgenir', () => {
+test('belge kimliği belge yolu için güvenli karakterlere indirgenir', () => {
   const r = build([{ STOK_KODU: 'SER-1', BARKOD_SERI: '01)08/34 17', LOT: 'L1', MIYAT: '261231', MIKTAR: 1 }]);
   assert.ok(!r.stockDocs[0].id.includes('/'), 'belge kimliğinde / bulunamaz');
   assert.ok(/^[A-Za-z0-9._-]+$/.test(r.stockDocs[0].id));

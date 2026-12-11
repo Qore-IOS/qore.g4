@@ -378,7 +378,7 @@ export default function RoutePlanlayiciPage() {
     }
   );
 
-  // Mesafeyi Firestore'a kaydet (izlem panelinde göstermek için)
+  // Mesafeyi veritabanına kaydet (izlem panelinde göstermek için)
   const lastDistanceUpdateRef = React.useRef<number>(0);
   useEffect(() => {
     if (!liveTrackingEnabled || !activeRoute || !isDriverOwner) return;
@@ -395,7 +395,7 @@ export default function RoutePlanlayiciPage() {
 
     const targetStopName = activeRoute.stops[targetIdx]?.name || '';
 
-    // Firestore'a kaydet
+    // veritabanına kaydet
     updateDoc(doc(db, 'routes', activeRoute.id), {
       liveTracking: {
         distanceToTarget: geofencing.distanceToTarget,

@@ -27,11 +27,12 @@ export interface PendingCalculationFilePayload {
   name: string;
   type: string;
   size: number;
-  /** Legacy Firestore-embedded payload; kept for existing pending records. */
+  /** Legacy embedded payload (data URL); kept for existing pending records. */
   dataUrl?: string;
   /** Storage-backed payload used by new pending records. */
   storagePath?: string;
-  /** Tokenized Firebase download URL avoids direct-byte CORS requirements. */
+  /** Download URL (`/api/files` proxy for private Blob objects); older records
+   *  may still hold a legacy storage URL. */
   downloadUrl?: string;
 }
 

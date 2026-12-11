@@ -96,7 +96,7 @@ export function useDateRangeFilter(options: UseDateRangeFilterOptions = {}) {
   }, [allowAll, defaultRange]);
 
   /**
-   * Firestore `where(field, '>=', from)` + `where(field, '<=', to)` üretir.
+   * `where(field, '>=', from)` + `where(field, '<=', to)` üretir.
    * `range` undefined ise (tüm zaman) boş dizi döner; çağıran sorgu
    * o zaman tarih filtresiz çalışır.
    */

@@ -177,7 +177,7 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
                 : "shadow-[0_12px_32px_rgba(0,0,0,0.16),0_3px_8px_rgba(0,0,0,0.08)]"
             )}
           >
-            <LiquidGlassSurface radius={28} strength={34} dispersion={0.42} blur={2.5} bezel={18} zoom={0.22} fallbackBlur={22} shine={false} />
+            <LiquidGlassSurface radius={28} strength={30} dispersion={0.08} blur={3} bezel={18} zoom={0.08} fallbackBlur={22} shine={false} />
 
             {/* Profile Button */}
             <div className="relative" onPointerDown={() => triggerHaptic()}>
@@ -194,10 +194,10 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
               aria-label="Arama panelini aç"
               className={cn(
                 dockTouchClass,
-                "relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
+                "relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200",
                 isDark
                   ? "text-white hover:bg-white/10"
-                  : "text-[#333] hover:bg-black/5"
+                  : "text-[color:var(--qc-ink1)] hover:bg-black/5"
               )}
             >
               <Search className="w-5 h-5" />
@@ -220,7 +220,7 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
                 "relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200 select-none touch-none",
                 isDark
                   ? "text-white bg-white/10 hover:bg-white/15"
-                  : "text-[#333] bg-white/35 hover:bg-black/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75)]"
+                  : "text-[color:var(--qc-ink1)] bg-white/35 hover:bg-black/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75)]"
               )}
               style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
             >
@@ -237,10 +237,10 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
               aria-label="Takvimi aç"
               className={cn(
                 dockTouchClass,
-                "relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
+                "relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200",
                 isDark
                   ? "text-white hover:bg-white/10"
-                  : "text-[#333] hover:bg-black/5"
+                  : "text-[color:var(--qc-ink1)] hover:bg-black/5"
               )}
             >
               <Calendar className="w-5 h-5" />
@@ -252,10 +252,10 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
                 <NotificationsBell
                   triggerClassName={cn(
                     dockTouchClass,
-                    "relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
+                    "relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200",
                     isDark
                       ? "text-white hover:bg-white/10"
-                      : "text-[#333] hover:bg-black/5"
+                      : "text-[color:var(--qc-ink1)] hover:bg-black/5"
                   )}
                   items={notificationItem.items || []}
                   unreadCount={notificationItem.unreadCount || 0}
@@ -266,10 +266,10 @@ export default function MobileDock({ items }: { items: DockItemData[] }) {
                 <button
                   className={cn(
                     dockTouchClass,
-                    "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
+                    "flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200",
                     isDark
                       ? "text-white hover:bg-white/10"
-                      : "text-[#333] hover:bg-black/5"
+                      : "text-[color:var(--qc-ink1)] hover:bg-black/5"
                   )}
                 >
                   <Bell className="w-5 h-5" />
@@ -354,7 +354,7 @@ function FullScreenMenu({ items, onClose, isDark, onCalendarClick }: FullScreenM
             "p-3 rounded-full transition-all duration-200",
             isDark
               ? "bg-white/10 text-white hover:bg-white/20 border border-white/15"
-              : "bg-white/55 text-[#333] border border-white/70 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.8)] active:scale-95"
+              : "bg-white/55 text-[color:var(--qc-ink1)] border border-white/70 backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.8)] active:scale-95"
           )}
         >
           <X size={24} />
@@ -392,7 +392,7 @@ function FullScreenMenu({ items, onClose, isDark, onCalendarClick }: FullScreenM
                   "w-full text-left px-2 py-5 transition-all duration-200 rounded-2xl flex items-center",
                   isDark
                     ? "text-white hover:bg-white/5 active:bg-white/10"
-                    : "text-[#333] hover:bg-black/5 active:bg-black/5"
+                    : "text-[color:var(--qc-ink1)] hover:bg-black/5 active:bg-black/5"
                 )}
               >
                 <span className="text-2xl font-semibold tracking-[-0.02em]">{item.label}</span>
@@ -415,7 +415,7 @@ function FullScreenMenu({ items, onClose, isDark, onCalendarClick }: FullScreenM
                 "w-full text-left px-2 py-5 transition-all duration-200 rounded-2xl flex items-center",
                 isDark
                   ? "text-white hover:bg-white/5 active:bg-white/10"
-                  : "text-[#333] hover:bg-black/5 active:bg-black/5"
+                  : "text-[color:var(--qc-ink1)] hover:bg-black/5 active:bg-black/5"
               )}
             >
               <span className="text-2xl font-semibold tracking-[-0.02em]">Takvim</span>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { getDashboardData } from "@/lib/cari-odeme/firestore";
+import { getDashboardData } from "@/lib/cari-odeme/db";
 import { KpiCard } from "@/components/cari-odeme/KpiCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

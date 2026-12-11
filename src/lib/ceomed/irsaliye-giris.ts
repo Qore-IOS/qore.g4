@@ -14,7 +14,7 @@
  * Muhasebeye yanlış irsaliye düşmesi, elle girmekten kat kat pahalıdır: kayıt
  * e-irsaliye olarak gönderildikten sonra geri alınamaz.
  *
- * Saf fonksiyon: Firebase SDK'sına dokunmaz, doğrudan test edilebilir
+ * Saf fonksiyon: veri katmanına dokunmaz, doğrudan test edilebilir
  * (`tests/ceomed/irsaliyeGiris.test.ts`).
  */
 

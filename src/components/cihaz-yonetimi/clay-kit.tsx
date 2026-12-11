@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { MK_C } from '@/components/mal-kabul/clay-kit';
 import { useCountUpFlash, prefersReducedMotion } from '@/components/dashboard-v2/clay-home';
+import { accentFill, tint, accentInk } from '@/lib/accent-fill';
 
 // ── tokens ────────────────────────────────────────────────────────────────────
 export const C = MK_C;
@@ -185,7 +186,7 @@ function toneBg(tone: Tone | undefined, ac: Accent): string {
     case 'tech': return 'rgba(124,168,222,0.14)';
     case 'app': return 'rgba(78,158,107,0.14)';
     case 'admin': return 'rgba(155,134,214,0.14)';
-    default: return ac.primary + '16';
+    default: return tint(ac.primary, 0x16);
   }
 }
 
@@ -237,7 +238,7 @@ export function CardHead({
 
 // ── Pill ────────────────────────────────────────────────────────────────────────
 export function Pill({ children, tone }: { children: React.ReactNode; tone?: 'danger' | 'ok' | 'amber' | 'tech' }) {
-  const c = tone === 'danger' ? C.danger : tone === 'ok' ? C.waterDeep : tone === 'amber' ? '#9A6F1E' : tone === 'tech' ? PAL.tech : C.ink2;
+  const c = tone === 'danger' ? C.danger : tone === 'ok' ? C.waterDeep : tone === 'amber' ? 'var(--qc-warn-ink)' : tone === 'tech' ? PAL.tech : C.ink2;
   const bg = tone === 'danger' ? 'rgba(192,121,106,0.14)' : tone === 'ok' ? 'rgba(111,181,133,0.14)' : tone === 'amber' ? C.amberSoft : tone === 'tech' ? 'rgba(124,168,222,0.14)' : C.surface2;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: C.radiusPill, background: bg, boxShadow: tone ? 'none' : C.clayInset, fontSize: 12.5, fontWeight: 700, color: c, whiteSpace: 'nowrap' }}>
@@ -290,7 +291,7 @@ export function KpiTile({
       <button
         type="button" onClick={onClick}
         onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
-        style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', position: 'relative', padding: 16, borderRadius: C.radiusLg, background: `linear-gradient(180deg, ${C.surface} 0%, ${C.surface2} 100%)`, boxShadow: hover ? `${C.clay}, 0 0 0 1.5px ${col}55` : C.clay, ...cardStyle }}
+        style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', position: 'relative', padding: 16, borderRadius: C.radiusLg, background: `linear-gradient(180deg, ${C.surface} 0%, ${C.surface2} 100%)`, boxShadow: hover ? `${C.clay}, 0 0 0 1.5px ${tint(col, 0x55)}` : C.clay, ...cardStyle }}
       >
         {body}
       </button>
@@ -308,7 +309,7 @@ export function MiniInfo({ ico, label, text, ac = AC, delay = 0 }: { ico?: strin
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: C.ink3, letterSpacing: '0.05em', textTransform: 'uppercase' }}>{label}</div>
         </div>
-        {I && <span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', color: ac.primary, background: ac.primary + '16', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I size={19} /></span>}
+        {I && <span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', color: accentInk(ac), background: tint(ac.primary, 0x16), boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7)' }}><I size={19} /></span>}
       </div>
       <div style={{ fontSize: 17, fontWeight: 800, color: C.ink1, letterSpacing: '-0.01em' }}>{text}</div>
     </Card>
@@ -345,8 +346,8 @@ export function GhostBtn({ children, onClick, ac = AC, active }: { children: Rea
       style={{
         all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', gap: 8,
         height: 44, padding: '0 16px', borderRadius: C.radiusSm,
-        background: active ? ac.primary + '16' : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
-        boxShadow: active ? `inset 0 0 0 1.5px ${ac.primary}66` : (p ? C.clayPress : C.clay),
+        background: active ? tint(ac.primary, 0x16) : `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`,
+        boxShadow: active ? `inset 0 0 0 1.5px ${tint(ac.primary, 0x66)}` : (p ? C.clayPress : C.clay),
         color: active ? ac.primary : C.ink1, fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap',
         transition: `all 200ms ${EASE}`, transform: p ? 'translateY(1px) scale(0.985)' : 'none',
       }}
@@ -386,7 +387,7 @@ export function Segmented<T extends string>({
             key={o.v} type="button" onClick={() => onChange(o.v)}
             style={{
               all: 'unset', cursor: 'pointer', minWidth: 30, height: 32, padding: '0 14px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center',
-              background: on ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : 'transparent',
+              background: on ? accentFill(ac) : 'transparent',
               boxShadow: on ? `0 5px 11px -4px ${ac.glow}` : 'none', color: on ? '#fff' : C.ink2,
               fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', transition: `all 200ms ${EASE}`,
             }}
@@ -434,7 +435,7 @@ export function HBar({
           <div key={i} style={{ display: 'grid', gridTemplateColumns: `${labelW}px 1fr auto`, gap: 10, alignItems: 'center' }}>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: C.ink2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={it.label}>{it.label}</span>
             <div style={{ height: 18, borderRadius: 99, background: C.surface2, boxShadow: C.clayInset, overflow: 'hidden', minWidth: 0 }}>
-              <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: `linear-gradient(90deg, ${barCol}cc, ${barCol})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35)`, animation: reduce ? undefined : `cyGrowW 900ms ${EASE} ${i * 70}ms both`, position: 'relative' }} />
+              <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: `linear-gradient(90deg, ${tint(barCol, 0xcc)}, ${barCol})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35)`, animation: reduce ? undefined : `cyGrowW 900ms ${EASE} ${i * 70}ms both`, position: 'relative' }} />
             </div>
             <span style={{ minWidth: 30, textAlign: 'right', fontSize: 14, fontWeight: 800, color: C.ink1, fontVariantNumeric: 'tabular-nums' }}>{fmtInt(it.v)}</span>
           </div>

@@ -83,7 +83,7 @@ export default function AdminBackfillDepoSayimSeriStok() {
   return (
     <Card className="border-2 border-dashed border-amber-500/50">
       <CardHeader>
-        <CardTitle className="text-base text-amber-600">Yönetim: Depo Sayım Seri Stok Düzeltmesi</CardTitle>
+        <CardTitle className="text-base text-[color:var(--qc-warn-ink)]">Yönetim: Depo Sayım Seri Stok Düzeltmesi</CardTitle>
         <CardDescription>
           Depo sayımda eskiden seri numaralı ürünlerin sayım azaltması uygulanmıyordu (artık düzeltildi). Bu araç,
           seçilen depoda son sayım tarihinden ÖNCE eklenmiş, hâlâ duran bu tür stokları bulur ve siler.

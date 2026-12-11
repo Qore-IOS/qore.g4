@@ -55,8 +55,8 @@ export function ConnectionBadge() {
    * Defterdeki bekleyen kayıtlar da sayılır.
    *
    * `subscribeToPendingWrites` yalnızca BU OTURUMDA başlatılan yazımları
-   * bilir. Uygulama kapanıp açıldığında Firestore kuyruğu dolu olabilir ve o
-   * sayaç sıfır görünürdü — kullanıcı da her şeyin gittiğini sanırdı.
+   * bilir. Uygulama kapanıp açıldığında defterde sonucu bilinmeyen işlemler
+   * olabilir ve o sayaç sıfır görünürdü — kullanıcı da her şeyin gittiğini sanırdı.
    */
   const [pendingOps, setPendingOps] = useState(0);
   useEffect(
@@ -108,7 +108,7 @@ export function ConnectionBadge() {
 /**
  * Elle eşitleme düğmesi.
  *
- * Firestore kuyruğu normalde kendi boşalır; bu düğme iki gerçek durum için
+ * Yazımlar doğrudan veri API'sine gider; bu düğme iki gerçek durum için
  * var (ayrıntı: `src/lib/terminal-sync.ts`):
  *
  *   - Ağ geri geldi ama açık kalan soket ölü → bağlantı tazelenir

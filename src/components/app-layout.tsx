@@ -1,11 +1,10 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
-import { useTheme } from "next-themes";
-import { Dock } from "@/components/dock";
+import { GlassSidebar } from "@/components/shell/GlassSidebar";
 import TaskPlannerPanel from "./TaskPlannerPanel";
 import AutoRedirectOnLogin from "./AutoRedirectOnLogin";
 import OnlyUsageAutoRedirect from "./OnlyUsageAutoRedirect";
@@ -13,42 +12,7 @@ import { useDock } from "@/hooks/use-dock";
 import PresenceManager from "./PresenceManager";
 import PersistentNotificationToast from "./notifications/PersistentNotificationToast";
 import PageShell from "./responsive/PageShell";
-
-import NotificationsBell from "@/components/notifications/NotificationsBell";
-import { ThemeToggleDock } from "./ui/theme-toggle-dock";
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarFooter,
-  SidebarTrigger,
-} from "./ui/sidebar";
-import Image from "next/image";
-import { useIconMappings, getIconSrc } from "@/hooks/useIconMappings";
 import { useProductCodes, useBarcodeFormatsQuery, useDepots, useAddressDefinitions, useUsers, useHospitals } from "@/hooks/useDatabaseQueries";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuSeparator,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sun, Moon, Laptop, Eye, EyeOff, Star, Columns, Calendar } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { AnimatePresence } from "framer-motion";
-import { CalendarDockPanel } from "./dock/CalendarDockPanel";
 import dynamic from 'next/dynamic';
 
 const MobileDock = dynamic(() => import('./MobileDock'), { ssr: false });
@@ -71,18 +35,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     currentUser,
     currentUserProfile,
     isLoadingAuth,
-    navMode,
-    isOrbAnimationEnabled,
-    toggleOrbAnimation,
-    toggleNavMode,
   } = useAuth();
 
   const pathname = usePathname();
-  const [calendarOpen, setCalendarOpen] = useState(false);
-
-  useEffect(() => {
-    setCalendarOpen(false);
-  }, [pathname]);
 
   // Check if user is a teknisyen - hide dock for them
   const isTeknisyen = currentUserProfile?.role === 'teknisyen';
@@ -95,7 +50,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Lojistik terminal: lojistik_sorumlusu gets a dedicated work terminal
   // shell (its own collapsible sidebar, no global dock).
   const isLojistikTerminalRole = currentUserProfile?.role === 'lojistik_sorumlusu';
-  const { setTheme } = useTheme();
   const router = useRouter();
 
   const isWideContentRoute = pathname?.startsWith("/total-verimlilik");
@@ -124,16 +78,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     dockItems,
     isPlannerPanelOpen,
     setIsPlannerPanelOpen,
-    currentViewKey,
     isMobile,
-    isVisible,
-    handleMouseEnter,
-    handleMouseLeave,
   } = useDock();
-
-  const iconData = useIconMappings();
-  const dockIcons = iconData?.mappings?.dock || {};
-
 
 
   useEffect(() => {
@@ -206,120 +152,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (navMode === "sidebar" && !isTeknisyen) {
-    const notificationItem = dockItems.find(
-      (item) => item.key === "notifications"
-    );
-    const logoutItem = dockItems.find((item) => item.key === "logout");
-
-    return (
-      <SidebarProvider>
-        <MasterDataPrefetch />
-        <Sidebar>
-          <SidebarHeader>
-            <div className="flex items-center gap-2 p-2">
-              <Image
-                src="/A0D5B407-8ADE-4410-B97B-520A830DA0FF.PNG"
-                alt="Logo"
-                width={32}
-                height={32}
-              />
-              <span className="font-bold text-lg group-data-[collapsible=icon]:hidden">
-                QORE
-              </span>
-            </div>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarMenu>
-              {dockItems
-                .filter((item) => item.type === "nav")
-                .map((item) => (
-                  <SidebarMenuSub
-                    key={item.key}
-                    item={item}
-                    currentViewKey={currentViewKey}
-                    pathname={pathname}
-                  />
-                ))}
-            </SidebarMenu>
-          </SidebarContent>
-          <SidebarFooter>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Takvim"
-                onClick={() => setCalendarOpen(prev => !prev)}
-                className="w-full justify-start h-8 text-sm gap-2"
-              >
-                {dockIcons['calendar'] ? (
-                  <Image
-                    src={getIconSrc(dockIcons['calendar'])}
-                    alt="Takvim"
-                    width={20}
-                    height={20}
-                    className="w-5 h-5 object-contain"
-                  />
-                ) : (
-                  <Calendar className="w-5 h-5" />
-                )}
-                <span className="group-data-[collapsible=icon]:hidden">Takvim</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            {notificationItem && (
-              <SidebarMenuItem>
-                <NotificationsBell
-                  label={notificationItem.label}
-                  items={notificationItem.items || []}
-                  unreadCount={notificationItem.unreadCount || 0}
-                  loading={notificationItem.loading || false}
-                  triggerClassName="w-full justify-start h-8 text-sm gap-2"
-                  customIcon={dockIcons['notifications']}
-                />
-              </SidebarMenuItem>
-            )}
-             <SidebarMenuItem>
-              <div className="flex justify-center w-full">
-                <ThemeToggleDock />
-              </div>
-            </SidebarMenuItem>
-            {logoutItem && (
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip={logoutItem.label}
-                  onClick={logoutItem.onClick}
-                >
-                  <logoutItem.icon className="text-destructive" />
-                  <span className="group-data-[collapsible=icon]:hidden text-destructive">
-                    {logoutItem.label}
-                  </span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )}
-          </SidebarFooter>
-        </Sidebar>
-        <main className="w-full">
-          <div className="p-2 md:p-4">
-            <SidebarTrigger variant="ghost" size="icon"/>
-          </div>
-          {children}
-        </main>
-        <AnimatePresence>
-          {calendarOpen && <CalendarDockPanel key="cal" onClose={() => setCalendarOpen(false)} />}
-        </AnimatePresence>
-        <TaskPlannerPanel
-          open={isPlannerPanelOpen}
-          onClose={() => setIsPlannerPanelOpen(false)}
-        />
-      </SidebarProvider>
-    );
-  }
-
-  // Default to Dock view
+  // Varsayılan kabuk: masaüstünde cam kenar çubuğu, telefonda alt sekme çubuğu.
   return (
-    <div className="flex min-h-screen flex-col items-center">
+    <div className="qc-shell flex min-h-screen flex-col items-center">
       <MasterDataPrefetch />
       <PresenceManager />
       <AutoRedirectOnLogin />
       <OnlyUsageAutoRedirect />
+      {/* Masaüstü gezinme: Apple TV / visionOS tarzı cam kenar çubuğu. DOM'da
+          içerikten önce durur ki klavyede Tab önce gezinmeye ulaşsın; konumu
+          sabittir. İçerik ve sabit çubuklar --qc-nav-w kadar itilir (globals.css). */}
+      {!isMobile && !isTeknisyen && !isLaboratuvarSayimRoute && <GlassSidebar items={dockItems} />}
       <main className="flex w-full flex-1 flex-col items-center">
         <PersistentNotificationToast />
         <PageShell
@@ -328,29 +171,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         >
           {children}
         </PageShell>
-
-        {!isMobile && !isTeknisyen && !isLaboratuvarSayimRoute && (
-          /* Ortalanma flex ile (mobil dock deseni). Not: dock camını bozan
-             gerçek neden sheen'deki mix-blend-mode idi; flex ortalama yine
-             de translate'e eşdeğer ve daha sade olduğu için korunuyor. */
-          <div
-             className="fixed left-0 right-0 flex justify-center pointer-events-none"
-             style={{ bottom: 'var(--dock-gap)', zIndex: 'var(--z-dock)' } as React.CSSProperties}
-          >
-            <div
-              className="pointer-events-auto"
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <Dock
-                  items={dockItems}
-                  currentView={currentViewKey}
-                  setTheme={setTheme}
-                  isVisible={isVisible}
-              />
-            </div>
-          </div>
-        )}
 
         {!isTeknisyen && !isMaliyetSayimRoute && !isLaboratuvarSayimRoute && !isDepoSayimRoute && <MobileDock items={dockItems} />}
 

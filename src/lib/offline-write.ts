@@ -3,24 +3,25 @@
  *
  * ÇÖZDÜĞÜ SORUN
  *
- * Firestore Web SDK'sında `writeBatch(...).commit()` ile dönen söz, yazım
- * SUNUCU tarafından onaylandığında çözülür. Çevrimdışıyken bu onay hiç
- * gelmez: söz ne çözülür ne reddedilir, SONSUZA KADAR bekler.
+ * `writeBatch(...).commit()` ile dönen söz, yazım veri API'si tarafından
+ * (PostgreSQL işlemi tamamlanınca) onaylandığında çözülür. Yavaş ya da
+ * kopuk bir bağlantıda bu onay gecikebilir.
  *
  * Bunun pratikteki sonucu, `await batch.commit()` yazan her ekranın
- * çevrimdışıyken "Kaydediliyor…" konumunda kilitlenmesidir. Kullanıcı işlemin
+ * bağlantı zayıfken "Kaydediliyor…" konumunda beklemesidir. Kullanıcı işlemin
  * kaydedilip kaydedilmediğini bilemez, listeyi temizleyemez, çıkamaz.
  *
- * Oysa SDK yazımı yerel önbelleğe ANINDA uygular ve bağlantı gelince kendisi
- * gönderir. Yani veri kaybı yoktur — eksik olan yalnızca arayüzün bunu
- * anlamasıdır.
+ * ÖNEMLİ SINIR: veri API'sinin yerel önbelleği veya kalıcı yazma kuyruğu
+ * YOKTUR. Zaman aşımından sonra yazım arka planda sürer; başarısız olursa
+ * OTOMATİK YENİDEN DENENMEZ, bekleyen işlemler defterinde "başarısız"
+ * olarak görünür ve kullanıcının işlemi tekrarlaması gerekir.
  *
  * ÇÖZÜM
  *
  * `commitLocalFirst()`, commit sözünü kısa bir zaman aşımıyla yarıştırır:
  *
  *   - Sunucu zamanında onaylarsa      → `'synced'`
- *   - Zaman aşımı kazanırsa           → `'pending'` (yerelde yazıldı, kuyrukta)
+ *   - Zaman aşımı kazanırsa           → `'pending'` (istek sürüyor, sonucu izleniyor)
  *   - Söz reddedilirse                → fırlatır (gerçek hata: izin, geçersiz veri)
  *
  * Zaman aşımı yolunda özgün söz BIRAKILMAZ; arka planda izlenmeye devam eder
@@ -82,9 +83,9 @@ export function subscribeToPendingWrites(listener: PendingListener): () => void 
 /**
  * Bir yazımı BEKLEMEDEN kuyruğa alır.
  *
- * `commitLocalFirst`'ten farkı, çağıranın hiç beklememesidir: Firestore
- * yazımı yerel önbelleğe SENKRON uygular, dolayısıyla veri o an zaten
- * doğrudur ve arayüz sonucu beklemeden ilerleyebilir.
+ * `commitLocalFirst`'ten farkı, çağıranın hiç beklememesidir. Yerel önbellek
+ * olmadığı için veri, sunucu onayı gelene kadar diğer ekranlarda görünmeyebilir;
+ * yazım reddedilirse `onSettled` ve bekleyen işlemler defteri bunu bildirir.
  *
  * Terminal ekranları bunu kullanır — depoda barkod okutan bir kullanıcının
  * "Kaydediliyor…" görmesi için hiçbir sebep yok. Sunucu onayı gelene kadar
@@ -120,7 +121,7 @@ export function queueWrite(
 }
 
 /**
- * Bir Firestore yazımını "önce yerel" mantığıyla tamamlar.
+ * Bir veritabanı yazımını, arayüzü kilitlemeden tamamlar.
  *
  * @param commit Yazımı başlatan söz — ör. `batch.commit()`.
  * @param options.timeoutMs Sunucu onayı için beklenecek süre.

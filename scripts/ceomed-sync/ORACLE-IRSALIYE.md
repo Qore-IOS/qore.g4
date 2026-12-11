@@ -1,7 +1,8 @@
-> Güncel altyapı: Vercel / Neon PostgreSQL. Bu belgedeki eski Firebase,
-> servis hesabı, kural yayımlama ve oturum adımları artık geçersizdir.
-> Güncel kurulum için depodaki `docs/vercel-postgresql.md` belgesini kullanın.
-> Terminal paketi `NEXT_PUBLIC_API_BASE_URL`, ERP işçileri `APP_BASE_URL` kullanır.
+> Güncel altyapı: Vercel / Neon PostgreSQL. Worker kuyruğu `/api/data`
+> üzerinden okur/yazar (`APP_BASE_URL`); servis hesabı, kural veya indeks
+> yayını gerekmez. Aşağıdaki "olay" notları eski belge deposunun erişim
+> kuralları döneminden kalan geçmiş kayıtlardır. Mimari sözleşme:
+> `docs/vercel-postgresql.md`.
 
 # Qore → Ceomed muhasebe irsaliyesi (YAZMA)
 
@@ -138,7 +139,7 @@ kod atamaktır; ikisi de sürücünün değil ürünün kararıdır.
 >   where('companyId', '==', ...), where('formTypeLetter', '==', ...)))
 > ```
 >
-> Firestore list sorgularını belge belge denetler; kural `inCompany()` içinde
+> (Geçmiş) Eski belge deposu list sorgularını belge belge denetliyordu; kural `inCompany()` içinde
 > `docCompany() == userCompany()` arıyor ve `userCompany()` bir custom claim
 > (`request.auth.token.companyId`). Filtre değeri claim ile birebir tutmazsa —
 > ya da `companyId` boşsa — sorgunun tamamı reddedilir.
@@ -151,8 +152,9 @@ kod atamaktır; ikisi de sürücünün değil ürünün kararıdır.
 >
 > **Tekrar denerken:**
 >
-> * List sorgusu kullanılacaksa kural tarafında bu koleksiyona şirket filtreli
->   list izni açıkça verilmeli ve filtre değeri claim ile aynı kaynaktan gelmeli.
+> * O kural katmanı PostgreSQL geçişiyle kalktı; şirket filtreli list sorgusu
+>   artık reddedilmez. Değişiklik yine de form kaydetme yolunda olduğu için
+>   ayrı bir PR'da, yerel veritabanıyla (`pnpm test:e2e`) denenmeli.
 > * Sorgusuz tohum (yalnızca kullanıcının kendi eski sayacını `getDoc` ile
 >   okumak) çakışmayı TAM çözmez: sayaç, henüz kayıt açmamış üçüncü bir
 >   kullanıcının eski numaralarının altında kalabilir.
@@ -161,7 +163,7 @@ kod atamaktır; ikisi de sürücünün değil ürünün kararıdır.
 >   gönderilmedi. Kritik olan, bundan sonraki numaraların kendi aralarında tekil
 >   olması.
 > * Form kaydetme yolundaki bir değişiklik tüm form kapatmalarını
->   durdurabiliyor. Kural etkileyen her değişiklik önce emülatörde denenmeli.
+>   durdurabiliyor. Her değişiklik önce yerel veritabanıyla denenmeli.
 
 ### LOT kuralının tek cümlesi
 
@@ -190,15 +192,12 @@ Yönetim → Laboratuvarlar ekranından tanımlayın, sonra işi yeniden kuyruğ
 
 ## Kurulum
 
-### 1. Kuyruk kurallarını ve indekslerini yayınla
+### 1. Uygulama erişimini doğrula
 
-```powershell
-firebase deploy --only firestore:rules,firestore:indexes
-```
-
-`ceomedIrsaliyeGirisJobs` koleksiyonunun kuralı `firestore.rules` içindedir.
-Kuralsız koleksiyonu Firestore **reddeder** — atlanırsa kuyruk sessizce
-erişilemez olur (bkz. `docs/firestore-rules-rollout.md`).
+Kural/indeks yayını gerekmez: `ceomedIrsaliyeGirisJobs` kuyruğu
+`qore_documents` tablosunda tutulur ve `/api/data` üzerinden okunur. Worker
+makinesinden `node check-connection.js` ile `APP_BASE_URL` erişimini doğrulayın;
+Vercel erişim koruması açıksa `VERCEL_AUTOMATION_BYPASS_SECRET` gerekir.
 
 ### 2. `.env`
 
@@ -255,12 +254,12 @@ olarak sırada kalır; boşa düşmez ve mevcut ekranı ezmez. Operatör:
 3. Qore'daki Ceomed kuyruğunda **Test tamam, sıradakine geç** butonuna basar.
 4. İncelenen iş `previewed` olur; worker sıradaki en eski `pending` işi doldurur.
 
-Worker veya bilgisayar kapanırsa `pending` işler Firestore kuyruğunda kalır.
+Worker veya bilgisayar kapanırsa `pending` işler veritabanı kuyruğunda kalır.
 Yeniden başlatıldığında sıradan devam eder. `awaiting_review` iş operatör
 tamamlamadan sonraki kayıt işlenmez.
 
-`GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_PROJECT_ID` ve `CEOMED_COMPANY_ID`
-zaten okuma worker'ı için tanımlı olmalı; aynıları kullanılır.
+`APP_BASE_URL` (gerekirse `VERCEL_AUTOMATION_BYPASS_SECRET`) ve
+`CEOMED_COMPANY_ID` zaten okuma worker'ı için tanımlı olmalı; aynıları kullanılır.
 
 ### 3. Kuru çalışmayı doğrula
 
@@ -1001,16 +1000,12 @@ uyarısı çıkar. Sessiz kayıp yok.
 > paneli değil, Ceomed'de elle kesmeyi işaret ediyor. Panelden "eksik işi
 > ekle" özelliği eklenirse metin de güncellenmeli.
 
-### Yayın öncesi ZORUNLU adım
+### Yayın öncesi adım
 
-```
-firebase deploy --only firestore:rules
-```
-
-`firestore.rules` içindeki `ceomedIrsaliyeGirisJobs` kuralı **canlıda yoksa**
-kuyruk hiç dolmaz (artık form kaydını düşürmez, ama otomasyon da çalışmaz).
-Geçici güvenlik ağı olan `match /{col}/{docId}` bloğu Faz 7'de kaldırıldığı
-için kuralı olmayan koleksiyon doğrudan reddedilir.
+Kural yayını artık gerekmez. Yayından sonra `/api/health/admin` yanıtının
+`ready: true` olduğunu ve bir test formunun kuyrukta `ceomedIrsaliyeGirisJobs`
+işi oluşturduğunu doğrulayın (kuyruk hatası form kaydını düşürmez, ama
+otomasyon da çalışmaz).
 
 ---
 

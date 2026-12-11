@@ -3,12 +3,12 @@
  *
  * Bu, `src/lib/ceomed/irsaliye-giris.ts` içindeki kuralların İKİNCİ savunma
  * hattıdır — kopya değil, bilinçli tekrar. Web tarafı işi üretirken doğrular;
- * worker yazmadan hemen önce bir daha doğrular. Sebep: kuyruk dokümanı Firestore
+ * worker yazmadan hemen önce bir daha doğrular. Sebep: kuyruk dokümanı veritabanında
  * konsolundan elle düzenlenmiş, eski bir sürüm tarafından yazılmış ya da yeniden
  * kuyruğa alınırken bozulmuş olabilir. Muhasebeye e-irsaliye gönderimi geri
  * alınamadığı için "muhtemelen doğrudur" yeterli değildir.
  *
- * Saf fonksiyonlar: Firestore/ağ/UI bağımlılığı yoktur.
+ * Saf fonksiyonlar: veritabanı/ağ/UI bağımlılığı yoktur.
  */
 
 const ISLEM_TIPI = '35';

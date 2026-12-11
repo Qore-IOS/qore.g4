@@ -18,7 +18,7 @@ import {
 
 export type StartTone = 'orange' | 'blue' | 'green' | 'violet' | 'slate';
 
-/** Soft icon-chip styles per tone — mirrors the dock's colour language and
+/** Soft icon-chip styles per tone — mirrors the sidebar's colour language and
  *  adapts to light/dark via Tailwind opacity utilities. */
 export const TONE_CHIP: Record<StartTone, string> = {
   orange: 'bg-orange-500/12 text-orange-600 dark:bg-orange-400/15 dark:text-orange-300',
@@ -28,8 +28,9 @@ export const TONE_CHIP: Record<StartTone, string> = {
   slate: 'bg-slate-500/12 text-slate-600 dark:bg-slate-400/15 dark:text-slate-300',
 };
 
-/** Deterministic, on-brand tone per panel key (kept in step with the dock's
- *  ICON_COLORS palette). Unmapped keys fall back to 'slate'. */
+/** Deterministic, on-brand tone per panel key (kept in step with the
+ *  sidebar's NAV_ICON_COLORS in src/lib/nav-catalogue.ts). Unmapped keys
+ *  fall back to 'slate'. */
 export const VIEW_TONES: Record<string, StartTone> = {
   dashboard: 'blue',
   planner: 'violet',
@@ -71,7 +72,7 @@ export interface RecentAction {
   href?: string;
 }
 
-// TODO(qore): replace with a real activity feed (per-user, Firestore-backed).
+// TODO(qore): replace with a real activity feed (per-user, database-backed).
 // Placeholder copy is for the design pass only.
 export const PLACEHOLDER_RECENT_ACTIONS: RecentAction[] = [
   {

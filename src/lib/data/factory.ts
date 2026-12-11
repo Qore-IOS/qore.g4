@@ -1,10 +1,10 @@
-import type {Unsubscribe,DocumentSnapshot,QuerySnapshot,QueryDocumentSnapshot,DocumentReference,Query,FirestoreDataConverter} from './types';
+import type {Unsubscribe,DocumentSnapshot,QuerySnapshot,QueryDocumentSnapshot,DocumentReference,Query,DataConverter} from './types';
 import {decode,encode,Timestamp,type Ref,type Constraint,type Operation,type ReadVersion,type DocumentData} from './model';
 export function createDocumentClient(request:(body:any)=>Promise<any>){
 const db = { kind: 'database', path: '' };
 const make = (kind: string, path: string): any => ({kind,path,id:path.split('/').at(-1),get parent(){const parent=path.split('/').slice(0,-1).join('/');return parent?make(kind==='document'?'collection':'document',parent):null;},withConverter(converter:any){return {...this,converter};}});
 function collection(base: any, ...parts: string[]): Query { return make('collection',[base?.path,...parts].filter(Boolean).join('/')); }
-function doc<T=DocumentData>(base: {path?:string;converter?:FirestoreDataConverter<T>}, ...parts: string[]): DocumentReference<T> { return {...make('document',[base?.path,...(parts.length ? parts : [crypto.randomUUID()])].filter(Boolean).join('/')),converter:base?.converter}; }
+function doc<T=DocumentData>(base: {path?:string;converter?:DataConverter<T>}, ...parts: string[]): DocumentReference<T> { return {...make('document',[base?.path,...(parts.length ? parts : [crypto.randomUUID()])].filter(Boolean).join('/')),converter:base?.converter}; }
 function collectionGroup(_db: any, name: string): Query { return make('group',name); }
 const documentId = () => '__name__';
 const where = (field: string, op: string, value: any): Constraint => ({kind:'where',field,op,value});
@@ -14,13 +14,13 @@ function startAfter(...args:any[]): Constraint {
  const first=args[0]; return {kind:'startAfter',value:first?.ref ? {snapshot:{path:first.ref.path,data:first.data()}} : {values:args}};
 }
 function query<T=DocumentData>(ref: Query<T>,...constraints: Constraint[]): Query<T> { return {...ref,constraints:[...(ref.constraints || []),...constraints]}; }
-function snapshot<T=DocumentData>(row:any, path?: string, converter?:FirestoreDataConverter<T>): QueryDocumentSnapshot<T> {
+function snapshot<T=DocumentData>(row:any, path?: string, converter?:DataConverter<T>): QueryDocumentSnapshot<T> {
  const ref={...make('document',row?.path || path!),converter};
  const data=row ? decode(row.data) : undefined;
  const raw:QueryDocumentSnapshot={id:ref.id,ref,exists:()=>Boolean(row),data:()=>data,get:(name:string)=>name.split('.').reduce((v,k)=>v?.[k],data),_version:row?.version || null,metadata:{fromCache:false,hasPendingWrites:false}};
- return {...raw,ref:ref as DocumentReference<T>,data:()=>converter&&row?converter.fromFirestore(raw):data};
+ return {...raw,ref:ref as DocumentReference<T>,data:()=>converter&&row?converter.fromData(raw):data};
 }
-function querySnapshot<T=DocumentData>(rows:any[],converter?:FirestoreDataConverter<T>): QuerySnapshot<T> {
+function querySnapshot<T=DocumentData>(rows:any[],converter?:DataConverter<T>): QuerySnapshot<T> {
  const docs=rows.map(r=>snapshot(r,undefined,converter));
  return {docs,empty:!docs.length,size:docs.length,forEach:(fn:any)=>docs.forEach(fn),docChanges:()=>docs.map(d=>({type:'added',doc:d})),metadata:{fromCache:false,hasPendingWrites:false}};
 }
@@ -29,7 +29,7 @@ const getDocFromServer=getDoc;
 async function getDocs<T=DocumentData>(ref:Query<T>):Promise<QuerySnapshot<T>> { return querySnapshot<T>(await request({action:'read',ref}),ref.converter); }
 const getDocsFromServer=getDocs;
 async function getCountFromServer(ref:Ref) { const rows=await request({action:'count',ref});return {data:()=>({count:rows[0].count})}; }
-async function setDoc(ref:Ref,data:any,options?:{merge?:boolean}) { await request({action:'write',operations:[{kind:'set',path:ref.path,data:(ref as any).converter?.toFirestore?.(data)??data,merge:options?.merge}]}); }
+async function setDoc(ref:Ref,data:any,options?:{merge?:boolean}) { await request({action:'write',operations:[{kind:'set',path:ref.path,data:(ref as any).converter?.toData?.(data)??data,merge:options?.merge}]}); }
 async function updateDoc(ref:Ref,data:any) { await request({action:'write',operations:[{kind:'update',path:ref.path,data}]}); }
 async function deleteDoc(ref:Ref) { await request({action:'write',operations:[{kind:'delete',path:ref.path}]}); }
 async function addDoc(ref:Ref,data:any) { const d=doc(ref);await setDoc(d,data);return d; }

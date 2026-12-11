@@ -32,7 +32,7 @@ interface ProductTransferSummary {
   monthlyData: { month: string; count: number }[];
 }
 
-// Firestore Timestamp to Date converter
+// Timestamp to Date converter
 function toDate(timestamp: any): Date | null {
   if (!timestamp) return null;
   if (timestamp._seconds !== undefined) {
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
       query = query.where('companyId', '==', normalizedCompanyId);
     }
 
-    // Get all transfers and filter by target labs (Firestore doesn't support array-contains-any with other filters)
+    // Get all transfers and filter by target labs (kept in memory for parity with the previous query shape)
     const transfersSnapshot = await query.get();
 
     // Filter by target labs and date range

@@ -203,7 +203,7 @@ export async function saveDepoCount(params: {
 }): Promise<SaveSummary> {
   const { groups, states, depot, companyId, user } = params;
   const now = Timestamp.now();
-  // Her `op` birden çok Firestore yazımı üretebilir (bir seri düşümü: eski
+  // Her `op` birden çok veritabanı yazımı üretebilir (bir seri düşümü: eski
   // geçmiş kaydı + defter satırı + defter olayı = 3 yazım). Parti bölme bu
   // yüzden op SAYISINA değil, ürettikleri YAZIM SAYISINA göre yapılır; aksi
   // hâlde 450 op kolayca 500 yazım sınırını aşar ve sayım kaydedilemez.
@@ -220,7 +220,7 @@ export async function saveDepoCount(params: {
   // akışının gereği budur: fiziksel birim depodan çıkmıştır, aynı seri numarası
   // yeniden mal kabul edilebilir, transfer edilebilir ve tüketilebilir.
   //
-  // Bu olay daha önce hiç kaydedilemiyordu: `serialHistory` için Firestore
+  // Bu olay daha önce hiç kaydedilemiyordu: `serialHistory` için eski erişim kurallarında
   // güvenlik kuralı tanımlı değildi, yazma reddediliyordu. Sonuçta sayımdan
   // düşülen seriler sistemde kalıcı olarak "işlem görmüş" kalıyor, mal kabul
   // onları kabul etmiyordu.
@@ -346,7 +346,7 @@ export async function saveDepoCount(params: {
     }
   });
 
-  // Yazım maliyetine göre parti bölme (Firestore sınırı: 500 yazım/batch).
+  // Yazım maliyetine göre parti bölme (veri API'si sınırı: 500 yazım/batch).
   const MAX_WRITES_PER_BATCH = 450;
   let batch = writeBatch(db);
   let pending = 0;
@@ -372,7 +372,7 @@ export async function saveDepoCount(params: {
   }, companyId));
 
   // Details live in a subcollection so large serial-tracked counts cannot exceed
-  // Firestore's per-document size limit. Each row preserves serials removed by
+  // Keeps each document small (the data API caps a request at 4 MB). Each row preserves serials removed by
   // this exact count, making the audit trail independent from current stock.
   for (let i = 0; i < historyItems.length; i += 450) {
     const batch = writeBatch(db);

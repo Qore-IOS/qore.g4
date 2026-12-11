@@ -1,38 +1,52 @@
-
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// REFACTOR: Light mode uses 'neu-btn-universal' + text colors.
-// Dark mode uses Liquid Glass styling via CSS (globals.css)
-// Mobile-optimized: responsive sizing and touch-friendly targets
+// Liquid Glass pill buttons. Colours come only from --qc-* / shadcn tokens, so
+// light and dark share one definition.
+// - `lg-press` (globals.css, components layer): light blooms under the finger
+//   or cursor on pointer-down (GlassLight writes --lg-x/--lg-y); opacity only.
+// - `lg-sheen`: the static top light of the glass body, drawn under the label,
+//   so a consumer's own `bg-*` colour still reads as glass.
+// Press scale is instant on pointer-down (global :active rule); hover is gated
+// to precise pointers; touch gets a 44px minimum hit area.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 neu-btn-universal touch-target",
+  [
+    "lg-press inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium",
+    "text-[14px] leading-none tracking-[-0.01em] select-none",
+    "transition-[background-color,color,opacity] duration-150",
+    "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[color:var(--qc-focus)]",
+    "disabled:pointer-events-none disabled:opacity-40",
+    "[&_svg]:shrink-0",
+    "[@media(pointer:coarse)]:min-h-[44px]",
+  ].join(" "),
   {
     variants: {
       variant: {
-        // Dark mode styles handled by .dark .neu-btn-universal in globals.css
+        // Prominent glass: bronze tint, white label (≥4.5:1 at every stop).
         default:
-          "neu-text-primary dark:text-primary-foreground",
+          "lg-sheen lg-tinted bg-[color:var(--qc-accent-fill)] text-[color:var(--qc-on-accent)] shadow-[var(--qc-accent-glass-shadow)]",
         destructive:
-          "neu-text-destructive dark:text-destructive-foreground",
+          "lg-sheen lg-tinted bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_0_0_1px_rgba(255,255,255,0.12),0_1px_2px_rgba(120,20,10,0.25),0_8px_20px_-8px_rgba(201,55,44,0.55)]",
+        // Clear glass with a light-catching edge.
         outline:
-          "dark:text-foreground",
+          "lg-sheen border-[0.5px] border-[color:var(--qc-glass-edge)] bg-[color:var(--qc-glass-control)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)]",
         secondary:
-          "dark:text-secondary-foreground",
-        ghost: "dark:text-foreground dark:hover:bg-white/5",
-        link: "text-primary underline-offset-4 hover:underline dark:text-primary",
+          "lg-sheen bg-[color:var(--qc-glass-control)] text-[color:var(--qc-ink1)] shadow-[var(--qc-clay-flat)]",
+        // No body at rest; the glass appears under the pointer.
+        ghost:
+          "bg-transparent text-[color:var(--qc-ink1)] [@media(hover:hover)]:hover:bg-[color:var(--qc-glass-control)]",
+        link: "rounded-md text-[color:var(--qc-accent-fill)] underline-offset-4 hover:underline dark:text-[color:var(--qc-accent)]",
       },
       size: {
-        // Responsive sizes: mobile-first approach
-        default: "h-9 sm:h-10 px-3 sm:px-4 py-2 text-xs sm:text-sm",
-        sm: "h-8 sm:h-9 rounded-md px-2.5 sm:px-3 text-xs",
-        lg: "h-10 sm:h-11 rounded-md px-6 sm:px-8 text-sm sm:text-base",
-        icon: "h-9 w-9 sm:h-10 sm:w-10",
-        // Mobile-specific: icon-only button that shows text on larger screens
-        "icon-mobile": "h-9 w-9 sm:h-10 sm:w-auto sm:px-4 sm:py-2",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-[13px]",
+        lg: "h-11 px-6 text-[15px]",
+        icon: "h-9 w-9 [@media(pointer:coarse)]:min-w-[44px]",
+        // Icon-only on phones, icon + label from `sm` up.
+        "icon-mobile": "h-9 w-9 sm:w-auto sm:px-4 [@media(pointer:coarse)]:min-w-[44px]",
       },
     },
     defaultVariants: {

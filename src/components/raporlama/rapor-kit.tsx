@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 import { C, AC, type Accent } from '@/components/cihaz-yonetimi/clay-kit';
+import { accentFill, tint, accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -54,7 +55,7 @@ export function FeatureCard({
         transform: p ? 'translateY(1px) scale(0.99)' : 'none',
       }}
     >
-      <span style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: ac.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+      <span style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
         <Icon size={23} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -80,7 +81,7 @@ export function RaporHead({
         </SoftBtn>
       )}
       {Icon && (
-        <span style={{ width: mobile ? 44 : 50, height: mobile ? 44 : 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: ac.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+        <span style={{ width: mobile ? 44 : 50, height: mobile ? 44 : 50, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
           <Icon size={mobile ? 22 : 24} />
         </span>
       )}
@@ -132,7 +133,7 @@ export function PrimaryBtn({
     <SoftBtn
       onClick={onClick} tone="#fff" disabled={disabled} type={type}
       style={{
-        background: disabled ? C.surface2 : `linear-gradient(180deg, ${ac.accent}, ${ac.primary})`,
+        background: disabled ? C.surface2 : accentFill(ac),
         boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${ac.glow}`,
         ...style,
       }}
@@ -219,7 +220,7 @@ export function Dropdown({
           transition: `box-shadow 200ms ${EASE}`,
         }}
       >
-        {icon && <span style={{ color: ac.primary, display: 'inline-flex', flexShrink: 0 }}>{icon}</span>}
+        {icon && <span style={{ color: accentInk(ac), display: 'inline-flex', flexShrink: 0 }}>{icon}</span>}
         <span style={{ flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600, color: selected ? C.ink1 : C.ink3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {selected ? optLabel(selected) : (placeholder || 'Seçiniz')}
         </span>
@@ -244,7 +245,7 @@ export function Dropdown({
                 style={{
                   all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
                   width: '100%', padding: '11px 12px', borderRadius: 12,
-                  background: on ? ac.primary + '16' : 'transparent', color: on ? ac.primary : C.ink1,
+                  background: on ? tint(ac.primary, 0x16) : 'transparent', color: on ? ac.primary : C.ink1,
                   fontSize: 14, fontWeight: on ? 800 : 600, transition: `background 140ms ${EASE}`,
                 }}
                 onPointerEnter={(e) => { if (!on) e.currentTarget.style.background = C.surface2; }}
@@ -264,20 +265,23 @@ export function Dropdown({
 /* ────────────────────────────────────────────────────────────────────────────
    Clay toggle switch  (matches demo Toggle)
    ──────────────────────────────────────────────────────────────────────────── */
-export function Toggle({ on, onChange, ac = AC }: { on: boolean; onChange: (v: boolean) => void; ac?: Accent }) {
+export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void; ac?: Accent }) {
+  // visionOS/iOS anahtarı: açıkken sistem yeşili; düğme yalnızca transform ile kayar.
   return (
     <button
       type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
+      className="qc-focusable"
       style={{
         all: 'unset', cursor: 'pointer', flexShrink: 0, width: 48, height: 28, borderRadius: 999, position: 'relative',
-        background: on ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : C.surface2,
-        boxShadow: on ? `inset 0 1px 2px rgba(120,80,30,0.3), 0 4px 10px -4px ${ac.glow}` : C.clayInset,
-        transition: `background 240ms ${EASE}, box-shadow 240ms ${EASE}`,
+        background: on ? 'var(--qc-toggle-on)' : C.surface2,
+        boxShadow: on ? 'inset 0 0 0 0.5px rgba(0,0,0,0.06)' : C.clayInset,
+        transition: `background-color 240ms ${EASE}`,
       }}
     >
       <span style={{
-        position: 'absolute', top: 3, left: on ? 23 : 3, width: 22, height: 22, borderRadius: '50%',
-        background: '#fff', boxShadow: '0 2px 5px rgba(90,72,40,0.35)', transition: `left 240ms ${EASE}`,
+        position: 'absolute', top: 3, left: 3, width: 22, height: 22, borderRadius: '50%',
+        background: '#fff', boxShadow: '0 2px 5px rgba(0,0,0,0.25)',
+        transform: on ? 'translateX(20px)' : 'translateX(0)', transition: `transform 240ms ${EASE}`,
       }} />
     </button>
   );
@@ -306,14 +310,14 @@ export function UploadZone({
       style={{
         cursor: 'pointer', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12,
         padding: '40px 24px', borderRadius: C.radius, textAlign: 'center',
-        background: over ? ac.primary + '0F' : C.surface2,
+        background: over ? tint(ac.primary, 0x0F) : C.surface2,
         boxShadow: C.clayInset,
         outline: `2px dashed ${over ? ac.primary : 'rgba(150,128,96,0.35)'}`, outlineOffset: -8,
         transition: `background 200ms ${EASE}, outline-color 200ms ${EASE}`,
       }}
     >
       {onFiles && <input ref={inputRef} type="file" multiple={multiple} accept={acceptAttr} style={{ display: 'none' }} onChange={(e) => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />}
-      <span style={{ width: 56, height: 56, borderRadius: 18, display: 'grid', placeItems: 'center', color: ac.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+      <span style={{ width: 56, height: 56, borderRadius: 18, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
         <UploadCloud size={26} />
       </span>
       <div style={{ fontSize: 15.5, fontWeight: 800, color: C.ink1 }}>Dosyaları sürükleyip bırakın veya seçmek için tıklayın</div>
@@ -353,7 +357,7 @@ export function StateBadge({ on, onLabel = 'Aktif', offLabel = 'Pasif' }: { on: 
   return (
     <span style={{
       display: 'inline-flex', padding: '5px 13px', borderRadius: 999, fontSize: 12.5, fontWeight: 700,
-      background: on ? 'rgba(111,181,133,0.16)' : C.surface2, color: on ? C.waterDeep : C.ink3,
+      background: on ? 'rgba(111,181,133,0.16)' : C.surface2, color: on ? 'var(--qc-success-ink)' : C.ink3,
       boxShadow: on ? 'none' : C.clayInset,
     }}>{on ? onLabel : offLabel}</span>
   );
@@ -365,7 +369,7 @@ export function StateBadge({ on, onLabel = 'Aktif', offLabel = 'Pasif' }: { on: 
 export function ClayDateInput({ value, onChange, ac = AC }: { value: string; onChange?: (v: string) => void; ac?: Accent }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 52, padding: '0 16px', borderRadius: C.radiusSm, background: C.surface2, boxShadow: C.clayInset }}>
-      <span style={{ color: ac.primary, display: 'inline-flex', flexShrink: 0 }}><Calendar size={17} /></span>
+      <span style={{ color: accentInk(ac), display: 'inline-flex', flexShrink: 0 }}><Calendar size={17} /></span>
       <input
         type="date" value={value} onChange={(e) => onChange?.(e.target.value)}
         style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', outline: 'none', color: C.ink1, fontSize: 14.5, fontWeight: 600, fontFamily: 'inherit' }}
@@ -425,7 +429,7 @@ export function ModalHead({
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '22px 24px', borderBottom: `1px solid ${C.line}` }}>
       {Icon && (
-        <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: ac.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+        <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
           <Icon size={22} />
         </span>
       )}
@@ -457,7 +461,7 @@ export function ModalActionRow({
         transition: `transform 200ms ${EASE}, box-shadow 200ms ${EASE}`, transform: p ? 'translateY(1px) scale(0.995)' : 'none',
       }}
     >
-      <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: ac.primary, background: C.surface2, boxShadow: C.clayInset }}>
+      <span style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(ac), background: C.surface2, boxShadow: C.clayInset }}>
         <Icon size={20} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>

@@ -47,7 +47,7 @@ import {
   addDoc,
   setDoc,
   serverTimestamp,
-  type Firestore,
+  type DocumentDatabase,
   where,
   onSnapshot,
   limit,
@@ -250,9 +250,9 @@ function DTPreparingView({ stage, pct, onReload, loadError }: { stage: number; p
                   : loading ? <div style={{ display: 'inline-flex', animation: 'dtSpin 1s linear infinite' }}><RefreshCw size={13} /></div>
                   : <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.ink3 }} />}
               </span>
-              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: done ? C.waterDeep : loading ? '#9A6F1E' : C.ink2 }}>{s.label}</span>
+              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: done ? C.waterDeep : loading ? 'var(--qc-warn-ink)' : C.ink2 }}>{s.label}</span>
               {done && <span style={{ fontSize: 11.5, fontWeight: 700, color: C.waterDeep }}>Hazır</span>}
-              {loading && <span style={{ fontSize: 11.5, fontWeight: 700, color: '#9A6F1E' }}>Yükleniyor</span>}
+              {loading && <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>Yükleniyor</span>}
             </div>
           );
         })}
@@ -306,7 +306,7 @@ function DTScanStatusView({ lastItem, itemCount, totalAdet, pulse, onReload }: {
             <span key={lastItem.qty} style={{
               display: 'inline-flex', alignItems: 'baseline', gap: 4,
               padding: '6px 14px', borderRadius: C.radiusPill,
-              background: 'linear-gradient(180deg, #8FD3A6, #6FB585)',
+              background: 'var(--qc-success-glass)',
               boxShadow: '0 6px 12px -5px rgba(111,181,133,0.7), inset 0 1px 0 rgba(255,255,255,0.4)',
               color: '#fff', animation: pulse ? 'dtCountPop 480ms ease' : 'none',
             }}>
@@ -414,7 +414,7 @@ function DTStepper({ steps }: { steps: { label: string; done: boolean }[] }) {
             <div className="dt-step" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
               <span style={{
                 width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800,
-                background: s.done ? 'linear-gradient(180deg, #8FD3A6, #6FB585)' : cur ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+                background: s.done ? 'var(--qc-success-glass)' : cur ? 'var(--qc-accent-glass)' : C.surface2,
                 boxShadow: (s.done || cur) ? '0 5px 11px -4px rgba(150,128,96,0.4)' : C.clayInset,
                 color: (s.done || cur) ? '#fff' : C.ink3, transition: 'all 320ms ease',
               }}>
@@ -459,7 +459,7 @@ function DTTransferBtn({ enabled, onClick, loading }: { enabled: boolean; onClic
         all: 'unset', cursor: (enabled && !loading) ? 'pointer' : 'not-allowed',
         display: 'inline-flex', alignItems: 'center', gap: 10, height: 48, padding: '0 24px',
         borderRadius: C.radiusSm,
-        background: enabled ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+        background: enabled ? 'var(--qc-accent-glass)' : C.surface2,
         boxShadow: enabled ? (pressed ? 'inset 0 3px 7px rgba(120,80,30,0.3)' : `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`) : C.clayInset,
         color: enabled ? '#fff' : C.ink3, fontWeight: 800, fontSize: 15,
         transition: 'all 240ms ease', transform: pressed ? 'translateY(1px) scale(0.99)' : 'none',
@@ -511,7 +511,7 @@ function DTProductRow({ group, wide, available, meta, onQtyChange, onRemove, onR
       />
       <button onClick={() => onQtyChange(group.key, String(group.adet + 1))} style={{
         all: 'unset', cursor: 'pointer', width: 36, height: 36, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center',
-        background: `radial-gradient(120% 120% at 30% 25%, ${C.accent2}, ${C.accent})`,
+        background: 'var(--qc-accent-glass)',
         boxShadow: `inset 0 1px 1px rgba(255,255,255,0.4), 0 5px 11px -4px ${C.accentGlow}`,
         color: '#fff',
       }}><Plus size={16} /></button>
@@ -633,7 +633,7 @@ function DTEmptyState({ ready, onScan, onManual }: { ready: boolean; onScan: () 
         <button onClick={ready ? onScan : undefined} disabled={!ready} style={{
           all: 'unset', cursor: ready ? 'pointer' : 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: 9, height: 50, padding: '0 22px',
           borderRadius: C.radiusSm, opacity: ready ? 1 : 0.5,
-          background: ready ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : C.surface2,
+          background: ready ? 'var(--qc-accent-glass)' : C.surface2,
           boxShadow: ready ? `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}` : C.clayInset,
           color: ready ? '#fff' : C.ink3, fontWeight: 800, fontSize: 14.5,
         }}><Camera size={19} /> Seri Tarama Başlat</button>
@@ -737,7 +737,7 @@ export default function DirektTransferPanel() {
 
   const transferDataProgress = useMemo(() => {
     // Readiness must reflect the actual arrays the scan handler parses against,
-    // not just the isLoading flags. After depotStock became fast (Admin SDK),
+    // not just the isLoading flags. After depotStock became fast (server action),
     // the green light could turn on while productCodes / barcodeFormats were
     // still streaming in via the slower getScopedDocs path — the first scan then
     // hit an empty formats/products array and failed to parse, while a retry a
@@ -904,7 +904,7 @@ export default function DirektTransferPanel() {
 
   const depotName = useMemo(() => depots.find(d => d.id === selectedDepotId)?.name || '', [depots, selectedDepotId]);
 
-  // OPTIMIZED: Synchronous in-memory lookups instead of async Firestore queries
+  // OPTIMIZED: Synchronous in-memory lookups instead of async database queries
   // This reduces barcode scan time from 1.5-2s to <50ms
   const countStockBySerial = useCallback((stokKodu: string, serial: string): DepoStokItem[] => {
       const key = `${stokKodu}__${serial}`;
@@ -1178,7 +1178,7 @@ export default function DirektTransferPanel() {
 
         // Seri No Defteri olayları AYRI, parçalı bir yazımda işlenir.
         // Sebebi: bir transfer yüzlerce kalem içerebilir ve tek `writeBatch`
-        // Firestore'un 500 işlem sınırına takılır. Stok yazımının atomikliği
+        // veritabanının 500 işlem sınırına takılır. Stok yazımının atomikliği
         // (mevcut davranış) korunur; defter, stok yazımı başarılı olduktan
         // hemen sonra 150'lik partiler hâlinde yazılır.
         const ledgerEvents: SerialEventInput[] = [];
@@ -1306,7 +1306,7 @@ export default function DirektTransferPanel() {
     // DİKKAT — bu fonksiyonun gövdesi try/finally İÇİNDE olmak zorunda.
     //
     // Eskiden `setShipmentLoading(false)` yalnızca mutlu yollarda çağrılıyordu.
-    // Aradaki `await`lerden biri fırlarsa (ör. bir Firestore sorgusu
+    // Aradaki `await`lerden biri fırlarsa (ör. bir veritabanı sorgusu
     // permission-denied alırsa) istisna yukarı gidiyor, bayrak `true` kalıyor
     // ve "Transfer Et" butonu SONSUZA KADAR loading'de kalıyordu — kullanıcıya
     // ne bir hata ne de bir çıkış yolu görünüyordu.
@@ -1578,7 +1578,7 @@ export default function DirektTransferPanel() {
         @keyframes dtSpin { to { transform: rotate(360deg); } }
         @keyframes dtPopIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @keyframes dtRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
-        .dt-shell { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; padding: 14px 24px 22px; -webkit-font-smoothing: antialiased; }
+        .dt-shell { font-family: var(--qc-font); background: var(--qc-shell-bg); color: var(--qc-ink1); min-height: 100vh; padding: 14px 24px 22px; -webkit-font-smoothing: antialiased; }
         /* Mobil: adım göstergesi kompaktlaşır — etiketler gizlenir, yalnızca
            numaralı daireler ve kısa bağlayıcılar kalır. Böylece başlık dar
            ekranda kırpılmadan tek satırda durur. */
@@ -1598,7 +1598,7 @@ export default function DirektTransferPanel() {
       `}</style>
 
       {/* Full-bleed cream backdrop — paneli çevreleyen gri tema zeminini örter */}
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
 
       <div className="dt-shell" style={{ maxWidth: 1680, margin: '0 auto', position: 'relative', zIndex: 1 }}>
 
@@ -1759,7 +1759,7 @@ export default function DirektTransferPanel() {
 
             {/* Ürün Ekle */}
             <DTPanel title="Ürün Ekle" badge={!transferDataReady ? (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: '#9A6F1E', fontSize: 11, fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 999, background: C.amberSoft, color: 'var(--qc-warn-ink)', fontSize: 11, fontWeight: 700 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: C.amber }} /> Hazırlanıyor
               </span>
             ) : undefined}>
@@ -1843,7 +1843,7 @@ export default function DirektTransferPanel() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', color: C.ink1, whiteSpace: 'nowrap' }}>Transfer Listesi</h1>
                   {stepperState.totalKalem > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 11px', borderRadius: C.radiusPill, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `0 5px 12px -4px ${C.accentGlow}`, fontSize: 13.5, fontWeight: 800, color: '#fff' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 11px', borderRadius: C.radiusPill, background: 'var(--qc-accent-glass)', boxShadow: `0 5px 12px -4px ${C.accentGlow}`, fontSize: 13.5, fontWeight: 800, color: '#fff' }}>
                       {stepperState.totalKalem}
                     </span>
                   )}
@@ -1915,7 +1915,7 @@ export default function DirektTransferPanel() {
                     <strong style={{ color: C.accent }}>{stepperState.totalAdet}</strong>
                   </span>
                   {!isBorcMode && !selectedLabId && (
-                    <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: C.radiusPill, background: C.amberSoft, fontSize: 13, fontWeight: 700, color: '#9A6F1E' }}>
+                    <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 14px', borderRadius: C.radiusPill, background: C.amberSoft, fontSize: 13, fontWeight: 700, color: 'var(--qc-warn-ink)' }}>
                       <AlertTriangle size={13} /> Hedef laboratuvar seçin
                     </span>
                   )}

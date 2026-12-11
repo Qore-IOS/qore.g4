@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MK_C } from '@/components/mal-kabul/clay-kit';
 import { haptic } from '@/lib/haptics';
+import { tint } from '@/lib/accent-fill';
 
 const C = MK_C;
 export const HOME_C = {
@@ -342,7 +343,7 @@ export function Ring({ pct, size = 86, stroke = 10, color, track, children, dela
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track || C.surface2} strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={show ? c * (1 - pct) : c}
-          style={{ transition: `stroke-dashoffset 1100ms ${HOME_C.ease}`, filter: `drop-shadow(0 0 5px ${color}55)` }} />
+          style={{ transition: `stroke-dashoffset 1100ms ${HOME_C.ease}`, filter: `drop-shadow(0 0 5px ${tint(color, 0x55)})` }} />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>
     </div>
@@ -373,7 +374,8 @@ export function Card({ children, tone, onClick, hover, pad = 18, style }: {
     ? `linear-gradient(180deg, ${C.waterA09}, ${C.surface2})`
     : tone === 'brown'
       ? `linear-gradient(165deg, ${C.brownTop} 0%, ${C.brownMid} 60%, ${C.brownDeep} 100%)`
-      : `linear-gradient(180deg, ${C.surface} 0%, ${C.surface2} 100%)`;
+      // Liquid Glass gövdesi: 135° parlama + yukarıdan aşağı incelen cam.
+      : `var(--qc-glass-sheen), linear-gradient(180deg, ${C.surface} 0%, ${C.surface2} 100%)`;
   return (
     <div onClick={onClick}
       onPointerEnter={() => canHover && setH(true)}
@@ -388,7 +390,8 @@ export function Card({ children, tone, onClick, hover, pad = 18, style }: {
           ? `inset 0 1px 0 ${C.hi}, 0 18px 40px -18px ${C.accentGlow}, 0 4px 12px -4px rgba(150,128,96,0.3)`
           : (lifted ? `${C.clay}, 0 0 0 1.5px ${C.accent}` : C.clay),
         cursor: onClick ? 'pointer' : 'default',
-        transition: `box-shadow 200ms ${HOME_C.ease}, transform 200ms ${HOME_C.ease}`,
+        // Gölge animasyonu yok (§11); yalnızca transform geçer.
+        transition: `transform 200ms ${HOME_C.ease}`,
         transform: pressed ? 'scale(0.995)' : lifted ? 'translateY(-2px)' : 'none',
         ...style,
       }}>
@@ -456,14 +459,15 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   // Tek harfli sekmeler dokunmatikte 44px'lik hedefe büyür.
   const h = coarse ? 40 : 32;
   return (
-    <div role="tablist" aria-label={label} style={{ display: 'inline-flex', gap: 3, padding: 4, borderRadius: C.radiusPill, background: C.surface2, boxShadow: C.clayInset }}>
+    <div role="tablist" aria-label={label} style={{ display: 'inline-flex', gap: 3, padding: 4, borderRadius: C.radiusPill, background: 'var(--qc-fill)' }}>
       {options.map(o => {
         const on = value === o.v;
         return (
           <button key={o.v} type="button" role="tab" aria-selected={on} aria-label={o.title} title={o.title}
             className="clay-focusable clay-touch-target"
             onClick={(e) => { e.stopPropagation(); if (coarse) haptic(); onChange(o.v); }}
-            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', background: on ? `linear-gradient(180deg, ${C.accent2}, ${C.accent})` : 'transparent', boxShadow: on ? `0 5px 11px -4px ${C.accentGlow}` : 'none', color: on ? C.onBrown : C.ink2, fontSize: 13, fontWeight: 800, transition: `background 200ms ${HOME_C.ease}, color 200ms ${HOME_C.ease}, box-shadow 200ms ${HOME_C.ease}` }}>
+            style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: h, height: h, padding: coarse ? '0 14px' : '0 11px', borderRadius: C.radiusPill, display: 'grid', placeItems: 'center', // tvOS seçimi: beyaz hap, koyu metin (iki temada da).
+              background: on ? C.selectBg : 'transparent', boxShadow: on ? C.selectShadow : 'none', color: on ? C.selectInk : C.ink1, fontSize: 13, fontWeight: on ? 800 : 650, transition: `color 200ms ${HOME_C.ease}, background-color 200ms ${HOME_C.ease}` }}>
             {o.l}
           </button>
         );

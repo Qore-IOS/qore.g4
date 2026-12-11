@@ -91,10 +91,10 @@ export interface ExtendedEfficiencyRow extends EfficiencyRow {
 }
 
 /**
- * Efficiency history record stored in Firestore
+ * Efficiency history record stored in the database
  */
 export interface EfficiencyHistoryRecord {
-  /** Firestore document ID */
+  /** document ID */
   id: string;
   /** Hospital/Laboratory ID */
   hospitalId: string;
@@ -283,10 +283,10 @@ export interface TotalEfficiencyTableRow {
 }
 
 /**
- * Total efficiency record stored in Firestore
+ * Total efficiency record stored in the database
  */
 export interface TotalEfficiencyRecord {
-  /** Firestore document ID */
+  /** document ID */
   id: string;
   /** Efficiency pool ID */
   poolId: string;
@@ -310,7 +310,7 @@ export interface TotalEfficiencyRecord {
  * Total efficiency record summary (for list view)
  */
 export interface TotalEfficiencyRecordSummary {
-  /** Firestore document ID */
+  /** document ID */
   id: string;
   /** Efficiency pool ID */
   poolId: string;

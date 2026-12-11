@@ -54,7 +54,7 @@ const NOTIFICATION_OPTIONS: { key: NotificationTypeUI; label: string }[] = [
   { key: 'stock_threshold', label: 'Stok Eşik Uyarısı' },
 ];
 
-function cleanFirestoreData<T extends Record<string, any>>(data: T): Partial<T> {
+function cleanDocumentData<T extends Record<string, any>>(data: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(data).filter(([, value]) => value !== undefined)
   ) as Partial<T>;
@@ -200,7 +200,7 @@ export default function KullaniciPanel() {
       notificationPreferences: currentUser.notificationsEnabled ? (currentUser.notificationPreferences || []) : [],
     };
 
-    const payload = cleanFirestoreData(userData);
+    const payload = cleanDocumentData(userData);
 
     setIsLoading(true);
     try {
@@ -336,7 +336,7 @@ export default function KullaniciPanel() {
                     <ShieldAlert className="mr-2 h-4 w-4" />Süper Admin Ol
                   </Button>
                 )}
-                <Button onClick={() => openModal()} size="sm" disabled={isLoading} className="dashboard-neu-button">
+                <Button onClick={() => openModal()} size="sm" disabled={isLoading}>
                   <PlusCircle className="mr-2 h-4 w-4" />Yeni Kullanıcı
                 </Button>
               </div>
@@ -353,13 +353,13 @@ export default function KullaniciPanel() {
                 />
               </div>
               <Card className="dashboard-kpi-mini border-border/50">
-                <CardContent className="p-3">
+                <CardContent className="p-3 sm:p-3 md:p-3">
                   <p className="text-xs text-muted-foreground">Toplam Kullanıcı</p>
                   <p className="text-xl font-semibold">{users.length}</p>
                 </CardContent>
               </Card>
               <Card className="dashboard-kpi-mini border-border/50">
-                <CardContent className="p-3">
+                <CardContent className="p-3 sm:p-3 md:p-3">
                   <p className="text-xs text-muted-foreground">Filtrelenen Sonuç</p>
                   <p className="text-xl font-semibold">{filteredUsers.length}</p>
                 </CardContent>

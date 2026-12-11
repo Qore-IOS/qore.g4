@@ -1,3 +1,9 @@
+> **Tarihsel belge.** Bu plan, PostgreSQL/Vercel geçişinden önceki Firebase
+> mimarisini (custom claim, Firestore kuralları, emülatör testleri) anlatır ve
+> artık uygulanmaz. Güncel durumda uygulamada giriş yoktur, `companyId` bir
+> kayıt etiketidir (erişim sınırı değildir) ve erişim dağıtım seviyesinde
+> korunur. Güncel sözleşme: `docs/vercel-postgresql.md`.
+
 # Multi-Tenancy Phase 2 — Loose-Tier Sıkılaştırma
 
 > **Durum: ✅ TAMAMLANDI** — Tüm Phase 2 fazları (A-N) merge edildi. ~85 koleksiyon strict tier'da, dailyConsumptionStats yapısal refactor + service-level kod + CI tamamlandı.

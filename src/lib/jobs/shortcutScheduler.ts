@@ -5,7 +5,7 @@ import {adminDb} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
 import { onSchedule } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentCreated } from '@/lib/jobs/runtime';
 import { FieldValue, Timestamp } from '../data/model';
 import { shortcutHandlers, type ShortcutContext, type ShortcutResult } from './shortcuts/handlers';
 import { deliverShortcutResult } from './shortcuts/delivery';
@@ -341,10 +341,7 @@ async function processShortcut(shortcutRef: DocumentStore.DocumentReference, now
   await executeShortcutRun(shortcutRef, db.collection('shortcutRuns').doc(), 'scheduled');
 }
 
-export const onShortcutRunRequestCreated = functions
-  .region('europe-west1')
-  .firestore.document('shortcutRunRequests/{requestId}')
-  .onCreate(async (snap) => {
+export const onShortcutRunRequestCreated = onDocumentCreated('shortcutRunRequests/{requestId}', async (snap) => {
     const request = snap.data() || {};
     const shortcutId = String(request.shortcutId || '').trim();
     if (!shortcutId) {

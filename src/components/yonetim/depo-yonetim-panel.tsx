@@ -187,7 +187,7 @@ export default function DepoYonetimPanel() {
         description="Yeni depolar ekleyin veya mevcutları düzenleyin."
         backHref="/yonetim/tanimlar"
         rightAction={
-          <Button onClick={openNewDepotModal} size="sm" disabled={isLoading} style={{ background: 'var(--mg-accent)', color: '#0a0a0c', border: 'none', fontWeight: 700 }}>
+          <Button onClick={openNewDepotModal} size="sm" disabled={isLoading} style={{ fontWeight: 700 }}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Yeni Depo
           </Button>

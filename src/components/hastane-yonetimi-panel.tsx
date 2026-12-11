@@ -599,7 +599,7 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
         await invalidateDepoStok();
         toast({
           title: 'Kısmi Başarı',
-          description: `${successCount} kayıt silindi, ${failCount} kayıt silinemedi. Firebase Security Rules kontrol edin.`,
+          description: `${successCount} kayıt silindi, ${failCount} kayıt silinemedi. Bağlantıyı kontrol edip tekrar deneyin.`,
           variant: 'default'
         });
       } else {
@@ -615,7 +615,7 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
       console.error(`[LAB-GROUP-DELETE] Error in deletion process:`, error);
       toast({
         title: 'Silme Hatası',
-        description: `İşlem sırasında hata: ${error.message || 'Bilinmeyen hata'}. Firebase Security Rules kontrol edin.`,
+        description: `İşlem sırasında hata: ${error.message || 'Bilinmeyen hata'}. Bağlantıyı kontrol edip tekrar deneyin.`,
         variant: 'destructive'
       });
     } finally {
@@ -1002,31 +1002,31 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
             }}
           >
             <DialogHeader className="border-b border-black/5 px-6 py-5">
-              <DialogTitle className="flex items-center gap-2 text-[#3D382F]">
-                <FileSpreadsheet className="h-5 w-5 text-[#C98A57]" />
+              <DialogTitle className="flex items-center gap-2 text-[color:var(--qc-ink1)]">
+                <FileSpreadsheet className="h-5 w-5 text-[color:var(--qc-accent)]" />
                 Excel ile Stok Ekleme
               </DialogTitle>
-              <DialogDescription className="text-[#908872]">
+              <DialogDescription className="text-[color:var(--qc-ink2)]">
                 {selectedLabName} laboratuvarına eklenecek gerçek stok verilerini kontrol edin.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 p-6">
               <div className="flex flex-wrap gap-4">
-                <div className="flex items-center gap-2 text-sm text-[#3D382F]">
-                  <CheckCircle className="h-4 w-4 text-[#6FB585]" />
+                <div className="flex items-center gap-2 text-sm text-[color:var(--qc-ink1)]">
+                  <CheckCircle className="h-4 w-4 text-[color:var(--qc-success-ink)]" />
                   <span className="font-semibold">{validRows.length} geçerli satır</span>
-                  <span className="text-[#908872]">({validRows.reduce((sum, row) => sum + row.adet, 0)} adet ürün)</span>
+                  <span className="text-[color:var(--qc-ink2)]">({validRows.reduce((sum, row) => sum + row.adet, 0)} adet ürün)</span>
                 </div>
                 {invalidRows.length > 0 && (
-                  <div className="flex items-center gap-2 text-sm text-[#C0796A]">
+                  <div className="flex items-center gap-2 text-sm text-[color:var(--qc-danger-ink)]">
                     <AlertTriangle className="h-4 w-4" />
                     <span className="font-semibold">{invalidRows.length} hatalı satır atlanacak</span>
                   </div>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[var(--qc-surface2)] px-4 py-3 text-xs leading-5 text-[#908872] shadow-inner">
+              <div className="rounded-2xl bg-[var(--qc-surface2)] px-4 py-3 text-xs leading-5 text-[color:var(--qc-ink2)] shadow-inner">
                 Stok Kodu zorunludur. Lot, miad, seri numarası ve adet sütunları başlık adlarına göre güvenli biçimde eşleştirilir.
               </div>
 
@@ -1047,7 +1047,7 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
                   <TableBody>
                     {parsedRows.map((row, index) => (
                       <TableRow key={`${row.stokKodu}-${index}`} className={!row.valid ? 'bg-[#C0796A]/5' : ''}>
-                        <TableCell className="text-xs text-[#BBB2A0]">{index + 1}</TableCell>
+                        <TableCell className="text-xs text-[color:var(--qc-ink3)]">{index + 1}</TableCell>
                         <TableCell className="font-mono text-xs">{row.stokKodu}</TableCell>
                         <TableCell className="text-sm">{row.stokAdi}</TableCell>
                         <TableCell className="text-xs">{row.lotNumarasi || '-'}</TableCell>
@@ -1056,9 +1056,9 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
                         <TableCell className="text-right font-semibold">{row.adet}</TableCell>
                         <TableCell>
                           {row.valid ? (
-                            <CheckCircle className="h-4 w-4 text-[#6FB585]" />
+                            <CheckCircle className="h-4 w-4 text-[color:var(--qc-success-ink)]" />
                           ) : (
-                            <span className="text-xs text-[#C0796A]">{row.error}</span>
+                            <span className="text-xs text-[color:var(--qc-danger-ink)]">{row.error}</span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -1069,12 +1069,12 @@ export default function LaboratuvarYonetimiPanel({ appearance = 'default' }: Lab
             </div>
 
             <DialogFooter className="gap-2 border-t border-black/5 px-6 py-4">
-              {importProgress && <span className="mr-auto text-sm text-[#908872]">{importProgress}</span>}
+              {importProgress && <span className="mr-auto text-sm text-[color:var(--qc-ink2)]">{importProgress}</span>}
               <Button
                 variant="outline"
                 onClick={() => setIsImportModalOpen(false)}
                 disabled={isImporting}
-                className="rounded-2xl border-0 bg-[var(--qc-surface2)] text-[#3D382F] shadow-md"
+                className="rounded-2xl border-0 bg-[var(--qc-surface2)] text-[color:var(--qc-ink1)] shadow-md"
               >
                 İptal
               </Button>

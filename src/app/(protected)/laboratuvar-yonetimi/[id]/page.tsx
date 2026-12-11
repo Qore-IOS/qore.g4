@@ -127,7 +127,7 @@ export default function LabStockDetailPage() {
 
     setIsDeleting(orphanedId);
     try {
-      // Try to delete even if it doesn't exist - Firebase won't error
+      // Try to delete even if it doesn't exist - deleting a missing document is not an error
       await deleteDoc(doc(db, 'depoStok', orphanedId));
       toast({ title: 'Başarılı', description: 'Kayıt temizlendi. Sayfa yenileniyor...' });
       // Use replace + refresh to force the list page to re-fetch data
@@ -210,7 +210,7 @@ export default function LabStockDetailPage() {
       console.error(`[LAB-DELETE] Error deleting item ${id}:`, error);
       toast({
         title: 'Silme Hatası',
-        description: `Kayıt silinemedi: ${error.message || 'Bilinmeyen hata'}. Firebase Security Rules kontrol edin.`,
+        description: `Kayıt silinemedi: ${error.message || 'Bilinmeyen hata'}. Bağlantıyı kontrol edip tekrar deneyin.`,
         variant: 'destructive'
       });
     } finally {
@@ -304,7 +304,7 @@ export default function LabStockDetailPage() {
       console.error(`[LAB-DEDUCT] Error deducting item ${id}:`, error);
       toast({
         title: 'Stoktan Düşme Hatası',
-        description: `İşlem başarısız: ${error.message || 'Bilinmeyen hata'}. Firebase Security Rules kontrol edin.`,
+        description: `İşlem başarısız: ${error.message || 'Bilinmeyen hata'}. Bağlantıyı kontrol edip tekrar deneyin.`,
         variant: 'destructive'
       });
     } finally {

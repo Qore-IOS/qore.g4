@@ -7,7 +7,7 @@ REM Task Scheduler'a "Oturum acildiginda" tetikleyicisiyle eklenmelidir; eski
 REM 15 dakikada bir calisan "Ceomed Sync" gorevi DEVRE DISI birakilmalidir
 REM (ikisi ayni anda calisirsa ayni irsaliyeler iki kez islenir; belge
 REM kimlikleri deterministik oldugu icin mukerrer stok olusmaz ama ERP ve
-REM Firestore gereksiz yuk alir).
+REM veritabani gereksiz yuk alir).
 REM
 REM Log: watch.log
 REM ============================================================================

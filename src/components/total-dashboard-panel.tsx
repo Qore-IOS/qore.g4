@@ -142,13 +142,16 @@ const NeumorphicCard = ({
 }) => (
   <div className={cn(
     // Light mode - Neumorphic
-    "bg-gray-100 dark:bg-transparent",
+    "bg-gray-100",
     "rounded-2xl",
     // Neumorphic shadow for light mode
     "shadow-[8px_8px_16px_#d1d5db,-8px_-8px_16px_#ffffff]",
-    // Dark mode - Glassmorphic
-    "dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5",
-    "dark:backdrop-blur-xl dark:border dark:border-white/20",
+    // Dark mode - cam yüzey. Eski `dark:bg-transparent` + `dark:bg-gradient-to-br`
+    // ikilisini tailwind-merge çakışma sayıp zemin rengini siliyordu: kart koyu
+    // temada açık gri kalıyor, beyaz metin 1.1:1'e düşüyordu. Kartta
+    // backdrop-filter yok (bulanıklık yalnızca kromda).
+    "dark:bg-[color:var(--qc-surface)]",
+    "dark:border dark:border-white/20",
     "dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)]",
     // Transitions
     hover && "transition-all duration-300",

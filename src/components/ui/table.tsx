@@ -27,7 +27,7 @@ export const Table = React.forwardRef<
       <div className={cn("relative w-full")}>
         <table
           ref={ref}
-          className={cn("q-table w-full caption-bottom text-sm", className)}
+          className={cn("q-table w-full caption-bottom text-sm tabular-nums", className)}
           {...props}
         >
           {children}
@@ -81,7 +81,7 @@ export const TableRow = React.forwardRef<
     <tr
       ref={ref}
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted md:rounded-none",
+        "border-b border-[color:var(--qc-line)] transition-colors [@media(hover:hover)]:hover:bg-[color:var(--qc-fill-2)] data-[state=selected]:bg-[color:var(--qc-fill)] md:rounded-none",
         className
       )}
       {...props}
@@ -120,7 +120,7 @@ export const TableHead = React.forwardRef<
     <th
       ref={ref}
       className={cn(
-        "h-10 px-4 text-left align-middle font-medium text-muted-foreground",
+        "h-9 px-4 text-left align-middle text-[12px] font-semibold tracking-[0.005em] text-[color:var(--qc-ink2)]",
         className
       )}
       {...props}
@@ -137,7 +137,7 @@ export const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("q-td p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("q-td px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ));

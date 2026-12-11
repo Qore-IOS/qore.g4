@@ -90,7 +90,7 @@ export async function calculateDailyStats(
 }
 
 /**
- * Save daily consumption stats to Firestore under the tenant-scoped docId.
+ * Save daily consumption stats to the database under the tenant-scoped docId.
  */
 export async function saveDailyStats(
   date: Date,

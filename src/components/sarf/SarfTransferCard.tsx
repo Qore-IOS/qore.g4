@@ -7,6 +7,7 @@ import type { SarfTransfer } from '@/lib/types';
 import { sarfQrPayload, formatSarfStamp } from '@/lib/sarf-transfer';
 import { QrBox, ItemChips, Meta, PendingPill, DeliveredPill, SARF_AC, sarfMono } from './sarf-ui';
 import { IconQr, IconPrinter } from './sarf-icons';
+import { tint } from '@/lib/accent-fill';
 
 export function SarfTransferCard({
   tr, actionLabel, onAction, onPrint, pendingLabel,
@@ -28,13 +29,13 @@ export function SarfTransferCard({
       display: 'flex', gap: 22, alignItems: 'stretch',
       padding: 20, borderRadius: 'var(--sarf-radius)',
       background: 'linear-gradient(180deg, var(--sarf-surface) 0%, var(--sarf-surface-2) 100%)',
-      boxShadow: delivered ? 'var(--sarf-clay)' : `var(--sarf-clay), 0 0 0 1.5px ${SARF_AC.primary}33`,
+      boxShadow: delivered ? 'var(--sarf-clay)' : `var(--sarf-clay), 0 0 0 1.5px ${tint(SARF_AC.primary, 0x33)}`,
     }}>
       {/* QR bloğu */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         <QrBox value={sarfQrPayload(tr)} size={120} dim={delivered} />
         <span style={{
-          fontSize: 12, fontWeight: 800, color: delivered ? 'var(--sarf-ink-3)' : SARF_AC.primary,
+          fontSize: 12, fontWeight: 800, color: delivered ? 'var(--sarf-ink-3)' : SARF_AC.ink,
           fontFamily: sarfMono, letterSpacing: '0.02em',
         }}>{tr.code}</span>
       </div>
@@ -86,7 +87,7 @@ export function SarfTransferCard({
                   all: 'unset', cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', gap: 10,
                   height: 46, padding: '0 22px', borderRadius: 'var(--sarf-radius-pill)',
-                  background: `radial-gradient(130% 150% at 30% 20%, ${SARF_AC.accent} 0%, ${SARF_AC.primary} 75%)`,
+                  background: SARF_AC.fill,
                   boxShadow: `inset 0 2px 2px rgba(255,255,255,0.4), 0 12px 22px -8px ${SARF_AC.glow}`,
                   color: '#fff', fontWeight: 800, fontSize: 14,
                 }}>

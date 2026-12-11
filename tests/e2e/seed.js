@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * E2E emülatörüne temel veriyi tohumlar.
+ * E2E testleri için izole yerel veritabanına (QORE_LOCAL_DATABASE, loopback
+ * /api/data) temel veriyi tohumlar.
  *
  * Uygulama açılabilmek için asgari bir veri kümesine ihtiyaç duyar: oturum
  * açabilen bir kullanıcı, o kullanıcının şirketi, bir kaynak deposu, bir hedef
@@ -9,18 +10,17 @@
  *
  * ŞİRKET KAPSAMI KRİTİKTİR
  *
- * Firestore kuralları `request.auth.token.companyId` ile doküman
- * `companyId`sini karşılaştırır. Tohumlanan her doküman `E2E_COMPANY_ID`
- * taşır ve kullanıcıya AYNI değer özel talep (custom claim) olarak yazılır.
- * İkisi ayrışırsa uygulama açılır ama her sorgu `permission-denied` alır —
- * ve bu, testte "veri yok" gibi görünür. Bu yüzden ikisi tek yerden gelir.
+ * Uygulamada giriş yoktur; paylaşılan çalışma alanı kimliği
+ * (`src/lib/workspace.ts`) `__legacy__` şirket kapsamıyla çalışır. Tohumlanan
+ * her doküman AYNI kapsamı (`COMPANY_ID`) taşır. İkisi ayrışırsa uygulama
+ * açılır ama paneller boş kalır — ve bu, testte "veri yok" gibi görünür. Bu
+ * yüzden kapsam tek yerden gelir.
  *
- * Admin SDK emülatörde kuralları BYPASS eder; tohumlama her hâlükârda yazar.
- * Kuralların gerçekten doğru olduğunu, uygulamanın istemci SDK'sıyla okuduğu
- * testin kendisi kanıtlar.
+ * Tohumlama doğrudan veri yazar; verinin uygulamada gerçekten göründüğünü,
+ * uygulamanın istemci veri katmanıyla okuduğu testin kendisi kanıtlar.
  */
 
-const admin = require('../../scripts/db/script-store.cjs');
+const store = require('../../scripts/db/script-store.cjs');
 
 const PROJECT_ID = process.env.E2E_PROJECT_ID || 'qore-e2e';
 const COMPANY_ID = '__legacy__';
@@ -87,7 +87,7 @@ const ACCESSIBLE_VIEWS = [
 
 async function tohumla() {
   if (!['127.0.0.1','localhost'].includes(new URL(process.env.APP_BASE_URL || '').hostname)) throw new Error('E2E fixtures require a loopback API.');
-  const db=admin.firestore();
+  const db=store.connect();
   const scope = { companyId: COMPANY_ID };
 
   await db.collection('users').doc(USER.uid).set({
@@ -97,7 +97,7 @@ async function tohumla() {
     name: USER.name,
     role: 'admin',
     accessibleViews: ACCESSIBLE_VIEWS,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: store.FieldValue.serverTimestamp(),
   });
 
   // ── ana veri ───────────────────────────────────────────────────────────

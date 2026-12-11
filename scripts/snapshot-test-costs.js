@@ -3,7 +3,7 @@
  *
  * Tüm `testDefinitions` belgeleri için aylık maliyet hesabını çalıştırıp
  * sonuçları `testCostSnapshots/{YYYY-MM}` dokümanı altına yazar. Cron veya
- * Firebase Functions scheduled trigger olarak çağrılabilir (örn ayın 1'i,
+ * Zamanlanmış bir iş olarak çağrılabilir (örn ayın 1'i,
  * 02:00).
  *
  * Kullanım:
@@ -12,10 +12,10 @@
  *   node scripts/snapshot-test-costs.js --dry-run
  *
  * Gerekli env:
- *   GOOGLE_APPLICATION_CREDENTIALS, APP_BASE_URL
+ *   APP_BASE_URL
  */
-const admin = require('./db/script-store.cjs');
-const { initAdmin } = require('./lib/database-project');
+const store = require('./db/script-store.cjs');
+const { connectDatabase } = require('./lib/database-project');
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
@@ -27,12 +27,10 @@ function currentMonthKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-// Kimlik bilgisi ve proje kimliği çözümü scripts/lib/firebase-project.js'te
-// ortaklaştırıldı: eksik/yanlış GOOGLE_APPLICATION_CREDENTIALS durumunda ham
-// ENOENT yerine ne yapılacağını söyleyen bir hata verir, proje kimliğini de
-// env yoksa `.firebaserc`'den çözer.
+// Bağlantı scripts/lib/database-project.js'te ortaklaştırıldı: APP_BASE_URL
+// yoksa ne yapılacağını söyleyen bir hatayla durur.
 function init() {
-  return initAdmin(admin, { quiet: true }).db;
+  return connectDatabase().db;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -251,7 +249,7 @@ async function main() {
 
   const snapshot = {
     monthKey: targetMonth,
-    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    generatedAt: store.FieldValue.serverTimestamp(),
     periotAy: 1,
     summary: {
       realTotalSpendTL: realTotalSpend,

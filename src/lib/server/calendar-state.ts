@@ -1,8 +1,8 @@
 /**
  * OAuth "state" parametresi için kısa ömürlü doğrulama kayıtları.
  * State, hangi kullanıcının hangi sağlayıcıya bağlandığını CSRF'e karşı korumalı
- * biçimde taşır. Firestore'da saklanır, callback'te bir kez okunup silinir.
- * Yalnızca sunucu tarafı (Admin SDK).
+ * biçimde taşır. veritabanında saklanır, callback'te bir kez okunup silinir.
+ * Yalnızca sunucu tarafı (adminDb); /api/data bu koleksiyonu reddeder.
  */
 import crypto from 'crypto';
 import { adminDb } from '../data/admin';

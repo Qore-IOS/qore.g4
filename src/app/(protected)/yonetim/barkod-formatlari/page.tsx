@@ -193,7 +193,7 @@ export default function BarkodFormatlariPage() {
         description="GS1, DataMatrix ve özel barkod format kurallarını yönetin."
         backHref="/yonetim/tanimlar"
         rightAction={
-          <Button onClick={openNew} className="gap-2" style={{ background: 'var(--mg-accent)', color: '#0a0a0c', border: 'none', fontWeight: 700 }}>
+          <Button onClick={openNew} className="gap-2" style={{ fontWeight: 700 }}>
             <PlusCircle className="h-4 w-4" />
             Yeni Format
           </Button>

@@ -1,5 +1,5 @@
 /**
- * Clay tutanak tasarım sistemi — Cloud Functions (WhatsApp/e-posta PDF) sürümü.
+ * Clay tutanak tasarım sistemi — arka plan işleri (WhatsApp/e-posta PDF) sürümü.
  * İstemci tarafındaki src/lib/pdf/clay-tutanak.ts ile aynı tasarımı üretir;
  * fark yalnızca varlık (font/logo) yükleme yöntemidir. Doküman px birimiyle
  * oluşturulur (A4 = 794×1123) ki ölçüler CSS px ile birebir eşleşsin.

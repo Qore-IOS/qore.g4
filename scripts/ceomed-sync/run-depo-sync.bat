@@ -1,5 +1,5 @@
 @echo off
-REM Ceomed Merkez Depo -> Firestore sync (gunde 1 kez)
+REM Ceomed Merkez Depo -> Qore veritabani sync (gunde 1 kez)
 setlocal
 cd /d %~dp0
 

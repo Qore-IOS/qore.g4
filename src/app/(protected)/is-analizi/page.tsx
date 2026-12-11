@@ -207,10 +207,10 @@ function HospitalSettingsModal({ open, onOpenChange }: { open: boolean, onOpenCh
 export default function IsAnaliziPage() {
     const {
         isLoading, error, aggregatedData, filteredData, filters,
-        setFilters, loadHospitalDefinitions, resetFilters, loadDataFromFirestore, resetAnalysisData,
-        showAllData, loadAllDataFromFirestore, processingProgress, viewMode, setViewMode,
+        setFilters, loadHospitalDefinitions, resetFilters, loadDataFromDatabase, resetAnalysisData,
+        showAllData, loadAllDataFromDatabase, processingProgress, viewMode, setViewMode,
         // Yeni summary-based state
-        useSummaryMode, dashboardData, filterOptions: storeFilterOptions, loadFilterOptionsFromFirestore,
+        useSummaryMode, dashboardData, filterOptions: storeFilterOptions, loadFilterOptionsFromDatabase,
         setCompanyScope
     } = useLbysDataStore();
     const { toast } = useToast();
@@ -233,20 +233,20 @@ export default function IsAnaliziPage() {
 
     useEffect(() => {
         loadHospitalDefinitions();
-        loadFilterOptionsFromFirestore();
+        loadFilterOptionsFromDatabase();
         // Load initial data based on default date range
         if (filters.dateRange.from && filters.dateRange.to) {
-            loadDataFromFirestore({ from: filters.dateRange.from, to: filters.dateRange.to });
+            loadDataFromDatabase({ from: filters.dateRange.from, to: filters.dateRange.to });
         }
-    }, [loadHospitalDefinitions, loadFilterOptionsFromFirestore, loadDataFromFirestore, currentCompanyId, isSuperAdmin]);
+    }, [loadHospitalDefinitions, loadFilterOptionsFromDatabase, loadDataFromDatabase, currentCompanyId, isSuperAdmin]);
 
     // This effect triggers a re-fetch whenever the date range filter changes.
     useEffect(() => {
-        // showAll true ise loadAllDataFromFirestore zaten çağrılmış olacak
+        // showAll true ise loadAllDataFromDatabase zaten çağrılmış olacak
         if (!filters.showAll && filters.dateRange.from && filters.dateRange.to) {
-            loadDataFromFirestore({ from: filters.dateRange.from, to: filters.dateRange.to });
+            loadDataFromDatabase({ from: filters.dateRange.from, to: filters.dateRange.to });
         }
-    }, [filters.dateRange, filters.showAll, loadDataFromFirestore]);
+    }, [filters.dateRange, filters.showAll, loadDataFromDatabase]);
 
     const handleDateChange = (dateRange: DateRange | undefined) => {
         // Tarih seçildiğinde showAll'ı kapat
@@ -594,7 +594,7 @@ export default function IsAnaliziPage() {
                 <CardContent className="p-4 flex flex-wrap gap-2 md:gap-4 items-end">
                     <div className="flex flex-col gap-1.5 flex-grow min-w-[200px]">
                         <Label className="text-xs font-semibold text-slate-500 uppercase">Tarih Aralığı</Label>
-                        <DatePickerWithRange date={filters.dateRange} setDate={handleDateChange} className="[&_button]:!bg-white [&_button]:!border-gray-200 [&_button]:!shadow-sm" />
+                        <DatePickerWithRange date={filters.dateRange} setDate={handleDateChange} />
                     </div>
                     <FilterGroup title="Hastaneler" options={filterOptions.hospitals} selected={filters.selectedHospitals} onChange={(val) => setFilters({ selectedHospitals: val })} />
                     <FilterGroup title="ASM'ler" options={filterOptions.asms} selected={filters.selectedAsms} onChange={(val) => setFilters({ selectedAsms: val })} />

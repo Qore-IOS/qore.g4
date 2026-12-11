@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { useIsMobile } from '@/components/maliyet-gozlem/useIsMobile';
+import { tint } from '@/lib/accent-fill';
 
 // ────────────────────────────────────────────────────────────────────────────
 // YonetimShell — sayfa kabuğu (mg-root tema + edge-to-edge background)
@@ -179,12 +180,12 @@ export function YonetimTile({
             width: 40,
             height: 40,
             borderRadius: 12,
-            background: color + '18',
+            background: tint(color, 0x18),
             color,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            border: '1px solid ' + color + '33',
+            border: '1px solid ' + tint(color, 0x33),
           }}
         >
           <Icon size={18} />

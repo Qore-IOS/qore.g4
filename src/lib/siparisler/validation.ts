@@ -55,7 +55,7 @@ const NULL_BYTE_PATTERN = /\x00|%00|\\0/g;
 export const STOCK_CODE_PATTERN = /^[A-Za-z0-9\-_.]+$/;
 
 /**
- * Firestore document ID pattern
+ * document ID pattern
  */
 export const DOCUMENT_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 

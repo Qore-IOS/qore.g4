@@ -13,6 +13,7 @@ import {
   C, AC, useMode, ClayPage, RaporHead, Card, SoftBtn, PrimaryBtn, IconBtn,
   ClayInput, Dropdown, Toggle, FieldLabel, StateBadge, EmptyBlock, Modal, ModalHead,
 } from '@/components/raporlama/rapor-kit';
+import { accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -36,7 +37,7 @@ function Section({ title, disabled, children }: { title: string; disabled?: bool
   return (
     <div style={{ borderRadius: C.radiusSm, padding: 14, background: C.surface2, boxShadow: C.clayInset, opacity: disabled ? 0.5 : 1, transition: 'opacity 200ms ease' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontSize: 13.5, fontWeight: 800, color: C.ink1 }}>
-        <SlidersHorizontal size={16} style={{ color: AC.primary }} /> {title}
+        <SlidersHorizontal size={16} style={{ color: accentInk(AC) }} /> {title}
       </div>
       <div style={{ pointerEvents: disabled ? 'none' : 'auto' }}>
         {children}
@@ -244,7 +245,7 @@ export default function SeriNoFormatPanel() {
         <Card style={{ padding: mobile ? 14 : '16px 18px' }}>
           {isLoading ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '20px 6px', fontSize: 14, fontWeight: 700, color: C.ink2 }}>
-              <Loader2 size={18} style={{ animation: 'cySpin 1s linear infinite', color: AC.primary }} /> Yükleniyor…
+              <Loader2 size={18} style={{ animation: 'cySpin 1s linear infinite', color: accentInk(AC) }} /> Yükleniyor…
             </div>
           ) : formats.length === 0 ? (
             <EmptyBlock icon={<Barcode size={26} />} text="Henüz tanımlı bir barkod formatı yok." sub="Yeni bir seri numarası formatı oluşturmak için 'Yeni Format' butonunu kullanın." />
@@ -441,8 +442,8 @@ export default function SeriNoFormatPanel() {
                         onChange={v => setEditing(p => ({ ...p!, serial: normalizePos(v) }))}
                       />
                       <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderRadius: 12, background: C.amberSoft, boxShadow: C.clayInset }}>
-                        <Info size={16} style={{ color: '#9A6F1E', flexShrink: 0, marginTop: 2 }} />
-                        <div style={{ fontSize: 12.5, color: '#9A6F1E', fontWeight: 500, lineHeight: 1.45 }}>
+                        <Info size={16} style={{ color: 'var(--qc-warn-ink)', flexShrink: 0, marginTop: 2 }} />
+                        <div style={{ fontSize: 12.5, color: 'var(--qc-warn-ink)', fontWeight: 500, lineHeight: 1.45 }}>
                           <strong>Bilgi:</strong> Başlangıç ve Uzunluk alanlarını 0 bırakırsanız, sistem barkodun <em>geri kalanını</em> seri numarası olarak alır.
                         </div>
                       </div>

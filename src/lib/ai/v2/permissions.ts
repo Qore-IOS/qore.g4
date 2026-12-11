@@ -7,7 +7,7 @@ const ADMIN_ROLES = new Set(['super_admin', 'admin', 'admin_developer']);
 
 /**
  * Build a permission context from a User profile.
- * The engine uses this to bound every Firestore query.
+ * The engine uses this to bound every database query.
  */
 export function buildPermissionContext(user: Partial<User> & { uid: string }): PermissionContext {
   const role = (user.role ?? 'user') as PermissionContext['role'];

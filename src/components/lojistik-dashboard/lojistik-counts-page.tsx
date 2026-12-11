@@ -478,16 +478,16 @@ export default function LojistikCountsPage() {
         <div>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[#587169] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200 dark:focus-visible:ring-fuchsia-300/30"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[color:var(--qc-ink2)] transition-colors hover:bg-white/60 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:text-[#a994b5] dark:hover:bg-white/5 dark:hover:text-fuchsia-200 dark:focus-visible:ring-fuchsia-300/30"
             onClick={() => router.push(LOJISTIK_HOME_PATH)}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Lojistik ana sayfa
           </button>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[#0f2a24] dark:text-[#f4ecfa] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[color:var(--qc-ink1)] sm:text-4xl">
             Sayımlar
           </h1>
-          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[#587169] dark:text-[#a994b5] sm:text-base">
+          <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-[color:var(--qc-ink2)] sm:text-base">
             Yetkili laboratuvarlarınızın ürün grubu kapsamını, sayım ilerlemesini
             ve raporlama dosyalarını dönem bazında yönetin.
           </p>
@@ -497,14 +497,14 @@ export default function LojistikCountsPage() {
           <div className="min-w-[210px]">
             <label
               htmlFor="logistics-count-period"
-              className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]"
+              className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]"
             >
               Dönem
             </label>
             <Select value={period} onValueChange={setPeriod}>
               <SelectTrigger
                 id="logistics-count-period"
-                className="min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[#29473f] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]"
+                className="min-h-11 rounded-xl border-emerald-950/10 bg-white/85 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:bg-[#160e1e]/85 dark:text-[#d6bfe3]"
               >
                 <SelectValue placeholder="Dönem seçin" />
               </SelectTrigger>
@@ -519,7 +519,7 @@ export default function LojistikCountsPage() {
           </div>
           <Button
             variant="outline"
-            className="min-h-11 rounded-xl border-emerald-950/10 bg-white/80 font-bold text-[#29473f] hover:bg-emerald-50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10"
+            className="min-h-11 rounded-xl border-emerald-950/10 bg-white/80 font-bold text-[color:var(--qc-ink2)] hover:bg-emerald-50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10"
             onClick={() => {
               setProductQuery('');
               setSelectedProductCode(null);
@@ -543,7 +543,7 @@ export default function LojistikCountsPage() {
 
       {data?.assignedGroupNames.length ? (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-950/10 bg-white/65 px-4 py-3 text-sm dark:border-fuchsia-300/15 dark:bg-white/[0.035]">
-          <span className="font-bold text-[#29473f] dark:text-[#d6bfe3]">
+          <span className="font-bold text-[color:var(--qc-ink2)]">
             Ürün kapsamı:
           </span>
           {data.assignedGroupNames.map((group) => (
@@ -572,16 +572,16 @@ export default function LojistikCountsPage() {
       <section className={`${panelClass} overflow-hidden`}>
         <div className="flex flex-col gap-2 border-b border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-extrabold text-[#0f2a24] dark:text-[#f4ecfa]">
+            <h2 className="text-lg font-extrabold text-[color:var(--qc-ink1)]">
               {periodLabel} laboratuvar durumu
             </h2>
-            <p className="mt-1 text-sm font-medium text-[#587169] dark:text-[#a994b5]">
+            <p className="mt-1 text-sm font-medium text-[color:var(--qc-ink2)]">
               Bir satıra tıklayarak ürün bazlı sayım detayını açın.
             </p>
           </div>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-emerald-950/10 bg-white/70 px-3 py-2 text-sm font-bold text-[#29473f] hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:opacity-50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10 dark:focus-visible:ring-fuchsia-300/30 sm:self-auto"
+            className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-emerald-950/10 bg-white/70 px-3 py-2 text-sm font-bold text-[color:var(--qc-ink2)] hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 disabled:opacity-50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/10 dark:focus-visible:ring-fuchsia-300/30 sm:self-auto"
             onClick={() => void refetch()}
             disabled={isFetching}
           >
@@ -593,7 +593,7 @@ export default function LojistikCountsPage() {
         </div>
 
         {isLoading ? (
-          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+          <div className="flex min-h-[360px] items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
             Yetkili laboratuvarlar hazırlanıyor…
           </div>
@@ -602,7 +602,7 @@ export default function LojistikCountsPage() {
             <p className="font-bold text-rose-700 dark:text-rose-300">
               Sayım verileri alınamadı
             </p>
-            <p className="mt-2 max-w-lg text-sm text-[#587169] dark:text-[#a994b5]">
+            <p className="mt-2 max-w-lg text-sm text-[color:var(--qc-ink2)]">
               {error instanceof Error
                 ? error.message
                 : 'Beklenmeyen bir veri hatası oluştu.'}
@@ -619,7 +619,7 @@ export default function LojistikCountsPage() {
         ) : data?.labs.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] border-separate border-spacing-0 text-left">
-              <thead className="bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] dark:bg-white/[0.035] dark:text-[#a994b5]">
+              <thead className="bg-[#f7fcf9]/95 text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)] dark:bg-white/[0.035] dark:text-[#a994b5]">
                 <tr>
                   <th className="px-5 py-4">Lab Adı</th>
                   <th className="px-4 py-4">Sayım</th>
@@ -638,10 +638,10 @@ export default function LojistikCountsPage() {
                     onClick={() => openLabDetail(lab.id)}
                   >
                     <td className="border-t border-emerald-950/10 px-5 py-4 dark:border-fuchsia-300/15">
-                      <span className="block max-w-[340px] truncate font-extrabold text-[#29473f] dark:text-[#d6bfe3]">
+                      <span className="block max-w-[340px] truncate font-extrabold text-[color:var(--qc-ink2)]">
                         {lab.name}
                       </span>
-                      <span className="mt-1 block text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                      <span className="mt-1 block text-xs font-semibold text-[color:var(--qc-ink3)]">
                         {lab.countedProductCount}/{lab.requiredProductCount} ürün
                         · {lab.sessionCount} kayıt
                       </span>
@@ -702,10 +702,10 @@ export default function LojistikCountsPage() {
               className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65"
               aria-hidden="true"
             />
-            <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">
+            <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">
               Yetkili laboratuvar bulunamadı
             </p>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-[#587169] dark:text-[#a994b5]">
+            <p className="mt-2 max-w-lg text-sm leading-6 text-[color:var(--qc-ink2)]">
               Yönetim panelindeki kullanıcı kaydına laboratuvar ve laboratuvar
               grubu atandığında bu dönem tablosu otomatik oluşur.
             </p>
@@ -723,10 +723,10 @@ export default function LojistikCountsPage() {
           <DialogHeader className="border-b border-emerald-950/10 px-5 py-4 text-left dark:border-fuchsia-300/15 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <DialogTitle className="text-xl font-black text-[#0f2a24] dark:text-[#f4ecfa]">
+                <DialogTitle className="text-xl font-black text-[color:var(--qc-ink1)]">
                   {selectedLab?.name}
                 </DialogTitle>
-                <DialogDescription className="mt-1 text-[#587169] dark:text-[#a994b5]">
+                <DialogDescription className="mt-1 text-[color:var(--qc-ink2)]">
                   {periodLabel} · {selectedLab?.countedProductCount || 0}/
                   {selectedLab?.requiredProductCount || 0} ürün sayıldı
                 </DialogDescription>
@@ -747,12 +747,12 @@ export default function LojistikCountsPage() {
             <div>
               <label
                 htmlFor="lab-detail-search"
-                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] dark:text-[#a994b5]"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)]"
               >
                 Ürün ara
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#70857e]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--qc-ink3)]" />
                 <Input
                   id="lab-detail-search"
                   value={detailSearch}
@@ -765,7 +765,7 @@ export default function LojistikCountsPage() {
             <div>
               <label
                 htmlFor="lab-detail-status"
-                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] dark:text-[#a994b5]"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)]"
               >
                 Sayım durumu
               </label>
@@ -791,7 +791,7 @@ export default function LojistikCountsPage() {
             <div>
               <label
                 htmlFor="lab-detail-group"
-                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] dark:text-[#a994b5]"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)]"
               >
                 Laboratuvar grubu
               </label>
@@ -816,7 +816,7 @@ export default function LojistikCountsPage() {
 
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[1120px] border-separate border-spacing-0 text-left">
-              <thead className="sticky top-0 z-10 bg-[#edf8f2]/95 text-xs font-extrabold uppercase tracking-[0.06em] text-[#587169] backdrop-blur dark:bg-[#1b1025]/95 dark:text-[#a994b5]">
+              <thead className="sticky top-0 z-10 bg-[#edf8f2]/95 text-xs font-extrabold uppercase tracking-[0.06em] text-[color:var(--qc-ink2)] backdrop-blur dark:bg-[#1b1025]/95 dark:text-[#a994b5]">
                 <tr>
                   <th className="px-5 py-3">Ürün</th>
                   <th className="px-4 py-3">Lab Grubu</th>
@@ -834,20 +834,20 @@ export default function LojistikCountsPage() {
                   visibleDetailProducts.map((product) => (
                     <tr key={product.stokKodu} className="text-sm">
                       <td className="border-t border-emerald-950/10 px-5 py-3 dark:border-fuchsia-300/15">
-                        <span className="block max-w-[300px] truncate font-bold text-[#29473f] dark:text-[#d6bfe3]">
+                        <span className="block max-w-[300px] truncate font-bold text-[color:var(--qc-ink2)]">
                           {product.stokAdi}
                         </span>
-                        <span className="mt-1 block font-mono text-xs text-[#70857e] dark:text-[#8e7c9a]">
+                        <span className="mt-1 block font-mono text-xs text-[color:var(--qc-ink3)]">
                           {product.stokKodu}
                         </span>
                       </td>
-                      <td className="max-w-[220px] border-t border-emerald-950/10 px-4 py-3 text-[#587169] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
+                      <td className="max-w-[220px] border-t border-emerald-950/10 px-4 py-3 text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
                         {product.labGroupLabel}
                       </td>
                       <td className="border-t border-emerald-950/10 px-4 py-3 dark:border-fuchsia-300/15">
                         <ProductCountChip counted={product.isCounted} />
                       </td>
-                      <td className="border-t border-emerald-950/10 px-4 py-3 text-right font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                      <td className="border-t border-emerald-950/10 px-4 py-3 text-right font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                         {product.countedQuantity ?? '—'}
                       </td>
                       <td className="border-t border-emerald-950/10 px-4 py-3 text-right dark:border-fuchsia-300/15">
@@ -856,7 +856,7 @@ export default function LojistikCountsPage() {
                       <td
                         className={`border-t border-emerald-950/10 px-4 py-3 text-right font-bold dark:border-fuchsia-300/15 ${
                           product.difference == null || product.difference === 0
-                            ? 'text-[#587169] dark:text-[#a994b5]'
+                            ? 'text-[color:var(--qc-ink2)]'
                             : product.difference > 0
                               ? 'text-emerald-700 dark:text-emerald-300'
                               : 'text-rose-700 dark:text-rose-300'
@@ -874,7 +874,7 @@ export default function LojistikCountsPage() {
                       <td className="border-t border-emerald-950/10 px-4 py-3 text-right font-semibold dark:border-fuchsia-300/15">
                         {product.totalTests ?? '—'}
                       </td>
-                      <td className="whitespace-nowrap border-t border-emerald-950/10 px-4 py-3 text-xs text-[#587169] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
+                      <td className="whitespace-nowrap border-t border-emerald-950/10 px-4 py-3 text-xs text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
                         {formatDate(product.countedAt)}
                       </td>
                     </tr>
@@ -883,7 +883,7 @@ export default function LojistikCountsPage() {
                   <tr>
                     <td
                       colSpan={9}
-                      className="px-6 py-16 text-center text-sm font-semibold text-[#587169] dark:text-[#a994b5]"
+                      className="px-6 py-16 text-center text-sm font-semibold text-[color:var(--qc-ink2)]"
                     >
                       Seçili filtrelere uygun ürün bulunamadı.
                     </td>
@@ -933,10 +933,10 @@ export default function LojistikCountsPage() {
           <DialogHeader className="border-b border-emerald-950/10 px-5 py-4 text-left dark:border-fuchsia-300/15 sm:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <DialogTitle className="text-xl font-black text-[#0f2a24] dark:text-[#f4ecfa]">
+                <DialogTitle className="text-xl font-black text-[color:var(--qc-ink1)]">
                   Ürün Arama
                 </DialogTitle>
-                <DialogDescription className="mt-1 text-[#587169] dark:text-[#a994b5]">
+                <DialogDescription className="mt-1 text-[color:var(--qc-ink2)]">
                   {periodLabel} döneminde sayılmış benzersiz ürünleri ve
                   laboratuvar dağılımını görüntüleyin.
                 </DialogDescription>
@@ -957,12 +957,12 @@ export default function LojistikCountsPage() {
             <aside className="flex min-h-0 flex-col border-b border-emerald-950/10 bg-white/55 p-4 dark:border-fuchsia-300/15 dark:bg-white/[0.025] md:border-b-0 md:border-r">
               <label
                 htmlFor="count-product-search"
-                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[#587169] dark:text-[#a994b5]"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.07em] text-[color:var(--qc-ink2)]"
               >
                 Sayılmış ürünler
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#70857e]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--qc-ink3)]" />
                 <Input
                   id="count-product-search"
                   value={productQuery}
@@ -971,7 +971,7 @@ export default function LojistikCountsPage() {
                   className="min-h-11 rounded-xl border-emerald-950/10 bg-white pl-10 dark:border-fuchsia-300/20 dark:bg-white/5"
                 />
               </div>
-              <p className="mt-3 text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+              <p className="mt-3 text-xs font-semibold text-[color:var(--qc-ink3)]">
                 {filteredUniqueProducts.length} benzersiz ürün
               </p>
               <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
@@ -986,7 +986,7 @@ export default function LojistikCountsPage() {
                         className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/45 dark:focus-visible:ring-fuchsia-300/30 ${
                           selected
                             ? 'border-emerald-300 bg-emerald-100/80 text-emerald-900 dark:border-fuchsia-300/35 dark:bg-fuchsia-300/10 dark:text-fuchsia-100'
-                            : 'border-emerald-950/10 bg-white/70 text-[#29473f] hover:bg-emerald-50 dark:border-fuchsia-300/15 dark:bg-white/[0.035] dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/[0.07]'
+                            : 'border-emerald-950/10 bg-white/70 text-[color:var(--qc-ink2)] hover:bg-emerald-50 dark:border-fuchsia-300/15 dark:bg-white/[0.035] dark:text-[#d6bfe3] dark:hover:bg-fuchsia-300/[0.07]'
                         }`}
                         onClick={() =>
                           setSelectedProductCode(product.stokKodu)
@@ -1007,7 +1007,7 @@ export default function LojistikCountsPage() {
                     );
                   })
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-emerald-950/15 p-6 text-center text-sm font-semibold text-[#587169] dark:border-fuchsia-300/20 dark:text-[#a994b5]">
+                  <div className="rounded-2xl border border-dashed border-emerald-950/15 p-6 text-center text-sm font-semibold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/20 dark:text-[#a994b5]">
                     Bu dönemde sayılmış ürün bulunamadı.
                   </div>
                 )}
@@ -1033,7 +1033,7 @@ export default function LojistikCountsPage() {
             <div className="min-h-0 overflow-auto">
               {selectedProductCode ? (
                 <table className="w-full min-w-[700px] border-separate border-spacing-0 text-left">
-                  <thead className="sticky top-0 z-10 bg-[#edf8f2]/95 text-xs font-extrabold uppercase tracking-[0.06em] text-[#587169] backdrop-blur dark:bg-[#1b1025]/95 dark:text-[#a994b5]">
+                  <thead className="sticky top-0 z-10 bg-[#edf8f2]/95 text-xs font-extrabold uppercase tracking-[0.06em] text-[color:var(--qc-ink2)] backdrop-blur dark:bg-[#1b1025]/95 dark:text-[#a994b5]">
                     <tr>
                       <th className="px-5 py-3">Hastane / Laboratuvar</th>
                       <th className="px-4 py-3 text-right">Sayılan</th>
@@ -1046,7 +1046,7 @@ export default function LojistikCountsPage() {
                   <tbody>
                     {selectedProductRows.map(({ lab, product }) => (
                       <tr key={lab.id} className="text-sm">
-                        <td className="border-t border-emerald-950/10 px-5 py-4 font-bold text-[#29473f] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
+                        <td className="border-t border-emerald-950/10 px-5 py-4 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#d6bfe3]">
                           {lab.name}
                         </td>
                         <td className="border-t border-emerald-950/10 px-4 py-4 text-right font-extrabold dark:border-fuchsia-300/15">
@@ -1059,7 +1059,7 @@ export default function LojistikCountsPage() {
                           className={`border-t border-emerald-950/10 px-4 py-4 text-right font-bold dark:border-fuchsia-300/15 ${
                             product.difference == null ||
                             product.difference === 0
-                              ? 'text-[#587169] dark:text-[#a994b5]'
+                              ? 'text-[color:var(--qc-ink2)]'
                               : product.difference > 0
                                 ? 'text-emerald-700 dark:text-emerald-300'
                                 : 'text-rose-700 dark:text-rose-300'
@@ -1074,7 +1074,7 @@ export default function LojistikCountsPage() {
                         <td className="border-t border-emerald-950/10 px-4 py-4 text-right dark:border-fuchsia-300/15">
                           {product.openTestQuantity ?? '—'}
                         </td>
-                        <td className="whitespace-nowrap border-t border-emerald-950/10 px-4 py-4 text-xs text-[#587169] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
+                        <td className="whitespace-nowrap border-t border-emerald-950/10 px-4 py-4 text-xs text-[color:var(--qc-ink2)] dark:border-fuchsia-300/15 dark:text-[#a994b5]">
                           {formatDate(product.countedAt)}
                         </td>
                       </tr>
@@ -1087,10 +1087,10 @@ export default function LojistikCountsPage() {
                     className="h-9 w-9 text-emerald-500/65 dark:text-fuchsia-300/65"
                     aria-hidden="true"
                   />
-                  <p className="mt-4 font-bold text-[#29473f] dark:text-[#d6bfe3]">
+                  <p className="mt-4 font-bold text-[color:var(--qc-ink2)]">
                     Bir ürün seçin
                   </p>
-                  <p className="mt-2 max-w-sm text-sm leading-6 text-[#587169] dark:text-[#a994b5]">
+                  <p className="mt-2 max-w-sm text-sm leading-6 text-[color:var(--qc-ink2)]">
                     Seçtiğiniz ürünün hangi hastane veya laboratuvarda kaç adet
                     sayıldığı burada gösterilecek.
                   </p>
@@ -1109,12 +1109,12 @@ export default function LojistikCountsPage() {
       >
         <DialogContent className="border-emerald-950/10 bg-[#f7fcf9] dark:border-fuchsia-300/20 dark:bg-[#120b19]">
           <DialogHeader>
-            <DialogTitle className="text-[#0f2a24] dark:text-[#f4ecfa]">
+            <DialogTitle className="text-[color:var(--qc-ink1)]">
               {uploadTarget?.kind === 'kumulatif'
                 ? 'Kümülatif dosyası yükle'
                 : 'Cihaz üstü dosyası yükle'}
             </DialogTitle>
-            <DialogDescription className="text-[#587169] dark:text-[#a994b5]">
+            <DialogDescription className="text-[color:var(--qc-ink2)]">
               {uploadTarget?.labName} · {periodLabel}. Dosya, ilgili raporlama
               panelinde aynı laboratuvar ve dönem seçildiğinde hazır görünecek.
             </DialogDescription>
@@ -1123,7 +1123,7 @@ export default function LojistikCountsPage() {
           <div className="space-y-3">
             <label
               htmlFor="logistics-calculation-files"
-              className="block text-sm font-bold text-[#29473f] dark:text-[#d6bfe3]"
+              className="block text-sm font-bold text-[color:var(--qc-ink2)]"
             >
               PDF, TXT veya CSV dosyaları
             </label>
@@ -1145,10 +1145,10 @@ export default function LojistikCountsPage() {
                     key={`${file.name}-${file.size}`}
                     className="flex items-center justify-between gap-3 py-1"
                   >
-                    <span className="truncate font-semibold text-[#29473f] dark:text-[#d6bfe3]">
+                    <span className="truncate font-semibold text-[color:var(--qc-ink2)]">
                       {file.name}
                     </span>
-                    <span className="shrink-0 text-xs text-[#70857e] dark:text-[#8e7c9a]">
+                    <span className="shrink-0 text-xs text-[color:var(--qc-ink3)]">
                       {(file.size / 1024).toLocaleString('tr-TR', {
                         maximumFractionDigits: 1,
                       })}{' '}

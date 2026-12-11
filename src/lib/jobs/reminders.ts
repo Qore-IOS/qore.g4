@@ -345,7 +345,7 @@ export const cleanupExpiredIrsaliyeDosyalari = onSchedule(
                             logger.warn(`Storage file not found or already deleted: ${data.storagePath}`);
                         }
                     }
-                    // Delete from Firestore
+                    // Delete from the database
                     writeBatch.delete(docSnap.ref);
                 }
                 await writeBatch.commit();

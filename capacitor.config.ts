@@ -23,10 +23,10 @@ const config: CapacitorConfig = {
      * `https` ŞART.
      *
      * Varsayılan `http://localhost` güvenli olmayan bir kaynaktır; orada
-     * IndexedDB ve dolayısıyla Firestore'un kalıcı önbelleği ile Firebase
-     * Auth'un oturum saklaması güvenilmez çalışır. Terminalin tamamı
-     * çevrimdışı açılabilmeye dayanıyor — bu satır masaüstündeki `app://`
-     * özel protokolünün Android'deki karşılığıdır.
+     * IndexedDB, localStorage ve `crypto` gibi güvenli bağlam API'leri
+     * güvenilmez çalışır. Terminal yerel tercihlerini ve bekleyen işlemler
+     * defterini cihazda saklar — bu satır masaüstündeki `app://` özel
+     * protokolünün Android'deki karşılığıdır.
      */
     androidScheme: 'https',
   },
@@ -63,9 +63,9 @@ const config: CapacitorConfig = {
 
   plugins: {
     /**
-     * Firestore/Auth ağ isteklerini Capacitor'ın yerel HTTP köprüsüne
-     * ÇEVİRME. Firebase Web SDK kendi taşıma katmanını (fetch + WebChannel)
-     * kullanır; araya girmek uzun ömürlü dinleyicileri bozar.
+     * Veri API'si isteklerini Capacitor'ın yerel HTTP köprüsüne ÇEVİRME.
+     * İstemci standart `fetch` kullanır ve sunucunun CORS izin listesine
+     * (`QORE_ALLOWED_ORIGINS`) göre çalışır; araya girmek bu davranışı değiştirir.
      */
     CapacitorHttp: { enabled: false },
     CapacitorCookies: { enabled: false },

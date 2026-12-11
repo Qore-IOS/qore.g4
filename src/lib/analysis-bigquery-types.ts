@@ -6,7 +6,7 @@
  * MİMARİ:
  * - Ham test verileri BigQuery'de "fact table" olarak tutulacak
  * - Detaylı sorgular (doktor bazlı TAT, spesifik test analizleri) BigQuery'den yapılacak
- * - Summary veriler Firestore'dan, detay veriler BigQuery'den gelecek
+ * - Summary veriler veritabanından, detay veriler BigQuery'den gelecek
  *
  * SCHEMA:
  * Dataset: qore_analytics
@@ -479,7 +479,7 @@ export function excelRowToBigQueryRecord(
 
 /**
  * BigQuery servis arayüzü
- * Implementasyon Cloud Function veya Next.js API route'da yapılacak
+ * Implementasyon arka plan işi (src/lib/jobs) veya Next.js API route'da yapılacak
  */
 export interface BigQueryService {
   /**

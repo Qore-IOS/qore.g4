@@ -1,9 +1,10 @@
 /**
  * @fileoverview Terminal — Bekleyen İşlemler.
  *
- * Çevrimdışı yapılan işlemler burada listelenir. Gönderme işini Firestore'un
- * kendi kuyruğu yapar — bu ekran GÖRÜNÜRLÜK sağlar, ikinci bir gönderim
- * mantığı çalıştırmaz (iki kuyruk aynı işlemi iki kez gönderebilirdi).
+ * Arka planda gönderilen işlemler burada listelenir. Bu ekran GÖRÜNÜRLÜK
+ * sağlar, ikinci bir gönderim mantığı çalıştırmaz (aynı işlemi iki kez
+ * göndermek çift stok kaydı doğurabilirdi). Başarısız işlemler otomatik
+ * yeniden denenmez; kullanıcının işlemi tekrarlaması gerekir.
  *
  * Kayıtlar cihazda saklanır; uygulama kapanıp açılsa da liste durur.
  */

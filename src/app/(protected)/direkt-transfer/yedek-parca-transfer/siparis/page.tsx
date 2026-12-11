@@ -337,7 +337,7 @@ export default function YedekParcaSiparisPage() {
                     <td className="px-3 py-2 text-right">{item.mevcut}</td>
                     <td className="px-3 py-2 text-right">{item.max}</td>
                     <td className="px-3 py-2"><div className="flex justify-end items-center gap-1.5"><button onClick={() => updateQty(item.stokKodu, item.siparisAdedi - 1)} className="cihaz-tool-item w-7 h-7 text-sm">-</button><input type="number" min={1} value={item.siparisAdedi} onChange={(e) => updateQty(item.stokKodu, Number(e.target.value || 1))} className="w-20 text-center text-lg font-bold rounded-lg border" style={{ borderColor: 'var(--dashboard-stroke)', background: 'var(--dashboard-surface)', color: 'var(--dashboard-accent)' }} /><button onClick={() => updateQty(item.stokKodu, item.siparisAdedi + 1)} className="cihaz-tool-item w-7 h-7 text-sm">+</button></div></td>
-                    <td className="px-3 py-2 text-right"><button onClick={() => removeRow(item.stokKodu)} className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" style={{ color: '#B91C1C' }} /></button></td>
+                    <td className="px-3 py-2 text-right"><button onClick={() => removeRow(item.stokKodu)} className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" style={{ color: 'var(--qc-danger-ink)' }} /></button></td>
                   </tr>
                 ))}
               </tbody>

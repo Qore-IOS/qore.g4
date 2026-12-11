@@ -1,5 +1,5 @@
 /**
- * Ceomed merkez depo stoklarını çekip Firestore'a yazar.
+ * Ceomed merkez depo stoklarını çekip veritabanına yazar.
  * Hangi depolar: depots koleksiyonunda ceomedEnabled=true olan ve ceomedDepoKodu dolu olanlar.
  *
  * Yazılan koleksiyon: ceomedDepoStok/{depotId}
@@ -8,15 +8,12 @@
  *
  * Günde 1 kez çalıştırılması önerilir.
  */
-const admin = require('../db/script-store.cjs');
+const store = require('../db/script-store.cjs');
 const { login } = require('./login');
 const { fetchMerkezDepoListesi, extractDepoStock } = require('./fetchMerkezDepoListesi');
 
-function initFirestore() {
-  if (!admin.apps.length) {
-    admin.initializeApp();
-  }
-  return admin.firestore();
+function connectStore() {
+  return store.connect();
 }
 
 function key(item) {
@@ -71,7 +68,7 @@ function computeDiff(prevItems, currItems) {
 }
 
 async function syncOnce() {
-  const db = initFirestore();
+  const db = connectStore();
   const depotsSnap = await db
     .collection('depots')
     .where('ceomedEnabled', '==', true)
@@ -124,7 +121,7 @@ async function syncOnce() {
         lastDiff: diff,
         previousSyncedAt: existing.exists ? existing.get('syncedAt') || null : null,
         companyId: tenantId,
-        syncedAt: admin.firestore.FieldValue.serverTimestamp(),
+        syncedAt: store.FieldValue.serverTimestamp(),
       });
 
       console.log(

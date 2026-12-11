@@ -110,7 +110,7 @@ export async function autoScanIrsaliyeFile(input: AutoScanInput): Promise<AutoSc
     const result = scanData as ScanApiResponse;
     const matchedItems = (result.items || []).filter(i => i.stokKodu && i.matchedBy !== 'none' && i.convertedQuantity > 0);
     if (matchedItems.length === 0) {
-      // Hiçbir ürün eşleşmediyse Firestore'a yazmıyoruz — kullanıcı manuel
+      // Hiçbir ürün eşleşmediyse veritabanına yazmıyoruz — kullanıcı manuel
       // moddan deneyebilsin.
       return { ok: false, itemCount: result.items?.length ?? 0, matchedCount: 0, error: 'Hiç ürün eşleşmedi.' };
     }

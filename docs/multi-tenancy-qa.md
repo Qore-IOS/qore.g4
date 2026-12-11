@@ -1,3 +1,9 @@
+> **Tarihsel belge.** Bu plan, PostgreSQL/Vercel geçişinden önceki Firebase
+> mimarisini (custom claim, Firestore kuralları, emülatör testleri) anlatır ve
+> artık uygulanmaz. Güncel durumda uygulamada giriş yoktur, `companyId` bir
+> kayıt etiketidir (erişim sınırı değildir) ve erişim dağıtım seviyesinde
+> korunur. Güncel sözleşme: `docs/vercel-postgresql.md`.
+
 # Multi-Tenancy QA & Test Rehberi
 
 Faz 8 — Multi-tenancy refaktöringinin (Faz 0–7) staging ve production'da doğrulanması için checklist.

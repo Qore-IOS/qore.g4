@@ -15,7 +15,7 @@ import type { Receipt } from "./invoice-types";
 import type { LedgerEntry } from "./finance-types";
 import type { CariFirma } from "./types";
 import { getScopedDocs, scopedQuery } from "../document-helpers";
-import { createAuditEvent, type Scope } from "./firestore";
+import { createAuditEvent, type Scope } from "./db";
 
 const RECEIPT_COLLECTION = "cariReceipts";
 const INVOICE_COLLECTION = "cariInvoices";

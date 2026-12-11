@@ -43,8 +43,8 @@ if (result.error || result.status !== 0) {
     '\n[qore-terminal] Android arayüz paketi üretilemedi.\n\n' +
       'En sık iki sebep:\n' +
       '  • Kökte bağımlılıklar kurulu değil → önce `npm install`\n' +
-      '  • .env.local dosyasında Firebase anahtarları eksik\n' +
-      '    (apphosting.yaml içindekilerle aynı NEXT_PUBLIC_FIREBASE_* değerleri)\n',
+      '  • .env.local dosyasında NEXT_PUBLIC_API_BASE_URL eksik\n' +
+      '    (uygulamanın Vercel adresi, ör. https://uygulama.vercel.app)\n',
   );
   process.exit(1);
 }

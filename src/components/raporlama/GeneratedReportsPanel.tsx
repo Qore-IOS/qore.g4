@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, limit, onSnapshot, orderBy, query as firestoreQuery, where } from '../../lib/data/client';
+import { collection, limit, onSnapshot, orderBy, query as documentQuery, where } from '../../lib/data/client';
 import {
   Download, ExternalLink, FileText, Inbox, Mail, MessageCircle,
   Monitor, RefreshCw,
@@ -12,6 +12,7 @@ import { db } from '../../lib/data/client';
 import {
   C, AC, ClayPage, useMode, Card, RaporHead, SoftBtn, Pill, EmptyBlock,
 } from '@/components/raporlama/rapor-kit';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -155,8 +156,8 @@ function RunItem({ run, active, onClick }: { run: ShortcutRun; active: boolean; 
       style={{
         all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8,
         padding: '14px 16px', borderRadius: C.radius,
-        background: active ? `${AC.primary}12` : C.surfaceHi,
-        boxShadow: active ? `inset 0 0 0 1.5px ${AC.primary}30, ${C.clayFlat}` : p ? C.clayPress : C.clayFlat,
+        background: active ? `${tint(AC.primary, 0x12)}` : C.surfaceHi,
+        boxShadow: active ? `inset 0 0 0 1.5px ${tint(AC.primary, 0x30)}, ${C.clayFlat}` : p ? C.clayPress : C.clayFlat,
         transition: `box-shadow 200ms ${EASE}, transform 200ms ${EASE}`,
         transform: p && !active ? 'translateY(1px) scale(0.99)' : 'none',
         textAlign: 'left',
@@ -272,7 +273,7 @@ export function GeneratedReportsPanel({ focusRunId }: { focusRunId?: string }) {
   useEffect(() => {
     if (!currentUser?.uid) { setRuns([]); setLoading(false); return; }
     setLoading(true);
-    const q = firestoreQuery(
+    const q = documentQuery(
       collection(db, 'shortcutRuns'),
       where('createdByUid', '==', currentUser.uid),
       orderBy('createdAt', 'desc'),
@@ -302,7 +303,7 @@ export function GeneratedReportsPanel({ focusRunId }: { focusRunId?: string }) {
   const listPane = (
     <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 20px', borderBottom: `1px solid ${C.line}` }}>
-        <span style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center', color: AC.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
+        <span style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center', color: accentInk(AC), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: C.clayFlat }}>
           <FileText size={18} />
         </span>
         <span style={{ fontSize: 16, fontWeight: 800, color: C.ink1 }}>Rapor Geçmişi</span>
@@ -310,7 +311,7 @@ export function GeneratedReportsPanel({ focusRunId }: { focusRunId?: string }) {
 
       {loading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '24px 20px', fontSize: 14, fontWeight: 700, color: C.ink2 }}>
-          <RefreshCw size={17} style={{ animation: 'cySpin 1s linear infinite', color: AC.primary }} /> Yükleniyor…
+          <RefreshCw size={17} style={{ animation: 'cySpin 1s linear infinite', color: accentInk(AC) }} /> Yükleniyor…
         </div>
       ) : reportRuns.length === 0 ? (
         <EmptyBlock icon={<Inbox size={26} />} text="Henüz oluşturulmuş rapor bulunmuyor." />

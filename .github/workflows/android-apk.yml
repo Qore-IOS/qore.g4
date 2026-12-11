@@ -5,9 +5,8 @@ name: Android APK
 # yok ve olması da gerekmiyor — burada üretilen APK, iş akışı çıktısı olarak
 # indirilip telefona doğrudan kurulabiliyor.
 #
-# Firebase istemci anahtarları `apphosting.yaml` içinde açık hâlde duruyor
-# (istemci anahtarlarıdır, erişimi Firestore kuralları belirler), bu yüzden
-# iş akışının hiçbir gizli değere ihtiyacı yok.
+# Paket yalnızca uygulamanın herkese açık API adresini (`NEXT_PUBLIC_API_BASE_URL`)
+# taşır; veritabanı parolası veya başka bir gizli değer pakete girmez.
 on:
   workflow_dispatch:
   pull_request:

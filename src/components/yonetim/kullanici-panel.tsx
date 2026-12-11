@@ -59,9 +59,9 @@ const NOTIFICATION_OPTIONS: { key: NotificationTypeUI; label: string }[] = [
 
 /**
  * Removes properties with `undefined` values from an object.
- * This is useful for cleaning data before sending it to Firestore.
+ * This is useful for cleaning data before sending it to the database.
  */
-function cleanFirestoreData<T extends Record<string, any>>(data: T): Partial<T> {
+function cleanDocumentData<T extends Record<string, any>>(data: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(data).filter(([, value]) => value !== undefined)
   ) as Partial<T>;
@@ -83,8 +83,8 @@ export default function KullaniciPanel() {
   const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      // Token'ı yenileyerek custom claim'lerin (companyId, isSuperAdmin) güncel
-      // olduğundan emin ol. Firestore Security Rules bu claim'leri kontrol eder.
+      // Uygulama girişi yoktur; kimlik `src/lib/workspace.ts` içindeki paylaşılan
+      // çalışma alanıdır ve token yenileme bir şey değiştirmez.
       if (isSuperAdmin) {
         const auth = getAuth(app);
         if (auth.currentUser) await auth.currentUser.getIdToken(true);
@@ -173,7 +173,7 @@ export default function KullaniciPanel() {
       notificationPreferences: currentUser.notificationsEnabled ? (currentUser.notificationPreferences || []) : [],
     };
     
-    const payload = cleanFirestoreData(userData);
+    const payload = cleanDocumentData(userData);
 
     setIsLoading(true);
     try {

@@ -1,4 +1,4 @@
-import { COLLECTION_GUIDE_PROMPT } from './firestoreSchema';
+import { COLLECTION_GUIDE_PROMPT } from './collectionSchema';
 import { getGeminiApiKey } from './geminiClient';
 
 const validatedApiKey = getGeminiApiKey();

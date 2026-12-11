@@ -6,6 +6,7 @@ import {
   plToday, plParse, plDow, plRelative, plAddMin, plWorkMinutes, plDurLabel,
   type Task, type Mode, type Accent,
 } from './pl-primitives';
+import { accentInk, tint } from '@/lib/accent-fill';
 
 type Filter = 'today' | 'all' | 'done';
 
@@ -126,7 +127,7 @@ const PlMeetingCard = ({ t, i, ac, mobile, showDate, onToggle, onToggleSub, onAd
   const submit = () => { const v = subInput.trim(); if (v) { onAddSub(v); setSubInput(''); } };
 
   return (
-    <div style={{ borderRadius: 'var(--radius-lg)', background: pri.card, boxShadow: open ? `var(--clay), 0 0 0 1.5px ${pri.solid}66` : 'var(--clay)', overflow: 'hidden', transition: 'box-shadow 300ms var(--ease-fluid)', animation: `plPopIn ${240 + Math.min(i, 10) * 50}ms var(--ease-fluid)`, opacity: t.done ? 0.66 : 1 }}>
+    <div style={{ borderRadius: 'var(--radius-lg)', background: pri.card, boxShadow: open ? `var(--clay), 0 0 0 1.5px ${tint(pri.solid, 0x66)}` : 'var(--clay)', overflow: 'hidden', transition: 'box-shadow 300ms var(--ease-fluid)', animation: `plPopIn ${240 + Math.min(i, 10) * 50}ms var(--ease-fluid)`, opacity: t.done ? 0.66 : 1 }}>
       <div onClick={() => setOpen((o: boolean) => !o)} style={{ position: 'relative', padding: mobile ? 17 : 20, cursor: 'pointer' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13 }}>
           <PlCheck done={t.done} onClick={onToggle} color={pri.solid} size={mobile ? 26 : 28} />
@@ -209,7 +210,7 @@ const PlDayLoad = ({ mobile, tasks }: { mobile: boolean; tasks: Task[] }) => {
   const state = pct === 0 ? { l: 'Boş gün', c: 'var(--water-deep)', bg: 'rgba(111,181,133,0.14)', ico: 'check', msg: 'Henüz saatli görev yok' }
     : pct < 45 ? { l: 'Rahat', c: 'var(--water-deep)', bg: 'rgba(111,181,133,0.14)', ico: 'check', msg: 'Günün bol boş zamanı var' }
     : pct < 75 ? { l: 'Dengeli', c: 'var(--sky)', bg: 'rgba(124,168,222,0.16)', ico: 'clock', msg: 'Akışında, kontrollü bir gün' }
-    : pct < 100 ? { l: 'Yoğun', c: '#9A6F1E', bg: 'var(--amber-soft)', ico: 'bolt', msg: 'Gün hızlı doluyor' }
+    : pct < 100 ? { l: 'Yoğun', c: 'var(--qc-warn-ink)', bg: 'var(--amber-soft)', ico: 'bolt', msg: 'Gün hızlı doluyor' }
     : { l: 'Dolu', c: 'var(--danger)', bg: 'rgba(192,121,106,0.16)', ico: 'bolt', msg: 'Mesai neredeyse tamamen dolu' };
   const SI = PLIco[state.ico];
   const slots = WORK / 30;
@@ -238,7 +239,7 @@ const PlDayLoad = ({ mobile, tasks }: { mobile: boolean; tasks: Task[] }) => {
 
 const PlEmpty = ({ ac, onAdd }: any) => (
   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, padding: '60px 30px', textAlign: 'center', animation: 'plPopIn 320ms var(--ease-fluid)' }}>
-    <div style={{ width: 88, height: 88, borderRadius: '30%', display: 'grid', placeItems: 'center', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', color: ac.primary, animation: 'plBob 2.6s ease-in-out infinite' }}><PLIco.inbox s={40} /></div>
+    <div style={{ width: 88, height: 88, borderRadius: '30%', display: 'grid', placeItems: 'center', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', color: accentInk(ac), animation: 'plBob 2.6s ease-in-out infinite' }}><PLIco.inbox s={40} /></div>
     <div>
       <div style={{ fontSize: 19, fontWeight: 800, color: 'var(--ink-1)' }}>Burada görev yok</div>
       <div style={{ fontSize: 14.5, color: 'var(--ink-2)', fontWeight: 500, marginTop: 6 }}>Yeni bir görev ekleyerek planlamaya başla.</div>

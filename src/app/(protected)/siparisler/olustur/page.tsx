@@ -94,7 +94,7 @@ function PrimaryBtn({
         width: '100%', height: 52, borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, ${C.accentLight} 0%, ${C.accent} 100%)`,
+          : 'var(--qc-accent-glass)',
         boxShadow: disabled
           ? C.clayInset
           : pressed ? 'inset 0 3px 7px rgba(120,80,30,0.28)' : `inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px ${C.accentGlow}`,
@@ -128,7 +128,7 @@ function GreenBtn({
         height: 52, padding: '0 24px', borderRadius: C.rsm,
         background: disabled
           ? C.surface2
-          : `linear-gradient(180deg, #8FD3A6 0%, ${C.waterSolid} 100%)`,
+          : 'var(--qc-success-glass)',
         boxShadow: disabled ? C.clayInset : pressed
           ? 'inset 0 3px 7px rgba(30,100,60,0.28)'
           : 'inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 22px -10px rgba(111,181,133,0.5)',
@@ -363,7 +363,7 @@ export default function SiparisOlusturPage() {
   if (isLoadingAuth) {
     return (
       <>
-        <div aria-hidden style={{ position: 'fixed', inset: 0, background: C.surface2, zIndex: 0 }} />
+        <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
           <Loader2 style={{ width: 30, height: 30, color: C.accent, animation: 'spin 1s linear infinite' }} />
         </div>
@@ -378,7 +378,7 @@ export default function SiparisOlusturPage() {
         @keyframes olusturIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       `}</style>
 
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
 
       <div style={{ position: 'relative', zIndex: 1, maxWidth: 1280, margin: '0 auto', padding: `24px clamp(16px, 3vw, 40px) 100px`, minHeight: '100vh' }}>
 
@@ -436,7 +436,7 @@ export default function SiparisOlusturPage() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 14, fontWeight: 800,
                   background: step.done
-                    ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})`
+                    ? 'var(--qc-accent-glass)'
                     : step.active
                       ? `linear-gradient(180deg, ${C.surfaceHi}, ${C.surface2})`
                       : C.surface2,
@@ -626,7 +626,7 @@ export default function SiparisOlusturPage() {
                     display: 'flex', alignItems: 'center', gap: 7,
                     height: 44, padding: '0 16px', borderRadius: C.rsm,
                     background: manualStockCode && Number(manualQty) > 0
-                      ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})`
+                      ? 'var(--qc-accent-glass)'
                       : C.surface2,
                     boxShadow: manualStockCode && Number(manualQty) > 0
                       ? `0 6px 14px -4px ${C.accentGlow}`
@@ -708,7 +708,7 @@ export default function SiparisOlusturPage() {
                           width: 20, height: 20, borderRadius: '50%',
                           display: 'grid', placeItems: 'center',
                           fontSize: 10, fontWeight: 800,
-                          background: s.done ? `linear-gradient(180deg, ${C.accentLight}, ${C.accent})` : C.surface2,
+                          background: s.done ? 'var(--qc-accent-glass)' : C.surface2,
                           boxShadow: s.done ? `0 4px 10px -3px ${C.accentGlow}` : C.clayInset,
                           color: s.done ? '#fff' : C.ink3, flexShrink: 0,
                         }}>

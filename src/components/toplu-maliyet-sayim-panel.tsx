@@ -517,7 +517,7 @@ export default function TopluMaliyetSayimPanel({
             })}
           </div>
 
-          <div className="fixed bottom-0 left-0 right-0 border-t border-[var(--dashboard-stroke)] bg-[var(--dashboard-bg)]/95 backdrop-blur-md px-4 sm:px-6 py-3">
+          <div className="fixed bottom-0 left-[var(--qc-nav-w,0px)] right-0 border-t border-[var(--dashboard-stroke)] bg-[var(--dashboard-bg)]/95 backdrop-blur-md px-4 sm:px-6 py-3">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
               <span className="text-xs text-[var(--dashboard-muted)]">
                 {selectedLocationIds.size} {locationTypeLabel.toLocaleLowerCase('tr')} seçildi
@@ -668,7 +668,7 @@ export default function TopluMaliyetSayimPanel({
             </div>
           </div>
 
-          <div className="fixed bottom-0 left-0 right-0 border-t border-[var(--dashboard-stroke)] bg-[var(--dashboard-bg)]/95 backdrop-blur-md px-4 sm:px-6 py-3">
+          <div className="fixed bottom-0 left-[var(--qc-nav-w,0px)] right-0 border-t border-[var(--dashboard-stroke)] bg-[var(--dashboard-bg)]/95 backdrop-blur-md px-4 sm:px-6 py-3">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
               <span className="text-xs text-[var(--dashboard-muted)]">
                 {periodLabel} · {grandTotals.total} ürün kapsamda

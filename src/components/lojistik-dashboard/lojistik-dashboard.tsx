@@ -69,10 +69,10 @@ function FeatureCard({
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-[#0f2a24] dark:text-[#f4ecfa]">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-[color:var(--qc-ink1)]">
               {title}
             </h2>
-            <p className="mt-1 text-sm font-medium text-[#587169] dark:text-[#a994b5]">
+            <p className="mt-1 text-sm font-medium text-[color:var(--qc-ink2)]">
               {description}
             </p>
           </div>
@@ -98,10 +98,10 @@ function FeatureCard({
             className="mx-auto h-8 w-8 text-emerald-600/70 dark:text-fuchsia-300/70"
             aria-hidden="true"
           />
-          <p className="mt-4 text-base font-bold text-[#29473f] dark:text-[#d6bfe3]">
+          <p className="mt-4 text-base font-bold text-[color:var(--qc-ink2)]">
             {bodyTitle}
           </p>
-          <p className="mt-2 text-sm leading-6 text-[#587169] dark:text-[#a994b5]">
+          <p className="mt-2 text-sm leading-6 text-[color:var(--qc-ink2)]">
             {bodyDescription}
           </p>
         </div>
@@ -126,10 +126,10 @@ function OrderRow({
     <div className="border-t border-emerald-950/5 px-3 py-2.5 first:border-t-0 dark:border-fuchsia-300/10">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[#29473f] dark:text-[#d6bfe3]">
+          <p className="truncate text-sm font-bold text-[color:var(--qc-ink2)]">
             {order.markaAdi}
           </p>
-          <p className="mt-0.5 text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+          <p className="mt-0.5 text-xs font-semibold text-[color:var(--qc-ink3)]">
             {order.donem} · {order.toplamKalem} kalem · {order.toplamAdet} adet
           </p>
         </div>
@@ -144,7 +144,7 @@ function OrderRow({
             </span>
           )}
           {date && (
-            <p className="mt-1 text-[10px] font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+            <p className="mt-1 text-[10px] font-semibold text-[color:var(--qc-ink3)]">
               {date.toLocaleDateString('tr-TR')}
             </p>
           )}
@@ -183,10 +183,10 @@ function SupplierOrderCard({
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-[#0f2a24] dark:text-[#f4ecfa]">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-[color:var(--qc-ink1)]">
               Tedarikçi Sipariş
             </h2>
-            <p className="mt-1 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+            <p className="mt-1 text-sm font-semibold text-[color:var(--qc-ink2)]">
               {openCount > 0
                 ? `${openCount} açık sipariş · ${openTotalAdet} adet`
                 : 'Markalara otomatik sipariş'}
@@ -209,7 +209,7 @@ function SupplierOrderCard({
       <div className="my-5 h-px bg-emerald-950/10 dark:bg-fuchsia-300/15" />
 
       {isLoading ? (
-        <div className="flex flex-1 items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+        <div className="flex flex-1 items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
           Siparişler hazırlanıyor…
         </div>
@@ -223,14 +223,14 @@ function SupplierOrderCard({
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           {/* Açık siparişler */}
           <div className="flex min-h-0 flex-1 flex-col">
-            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">
+            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">
               Açık Siparişler
             </p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white/55 dark:border-fuchsia-300/15 dark:bg-white/[0.035]">
               {openOrders.length === 0 ? (
                 <div className="flex h-full min-h-24 flex-col items-center justify-center p-4 text-center">
                   <Boxes className="h-6 w-6 text-emerald-500/60 dark:text-fuchsia-300/60" aria-hidden="true" />
-                  <p className="mt-2 text-xs font-bold text-[#29473f] dark:text-[#d6bfe3]">
+                  <p className="mt-2 text-xs font-bold text-[color:var(--qc-ink2)]">
                     Bekleyen sipariş yok
                   </p>
                 </div>
@@ -246,13 +246,13 @@ function SupplierOrderCard({
 
           {/* Son siparişler */}
           <div className="flex min-h-0 flex-1 flex-col">
-            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#587169] dark:text-[#a994b5]">
+            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--qc-ink2)]">
               Son Siparişler
             </p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white/55 dark:border-fuchsia-300/15 dark:bg-white/[0.035]">
               {recentOrders.length === 0 ? (
                 <div className="flex h-full min-h-24 flex-col items-center justify-center p-4 text-center">
-                  <p className="text-xs font-bold text-[#29473f] dark:text-[#d6bfe3]">
+                  <p className="text-xs font-bold text-[color:var(--qc-ink2)]">
                     Tamamlanan sipariş yok
                   </p>
                 </div>
@@ -327,15 +327,15 @@ export default function LojistikDashboard() {
               Lojistik çalışma alanı
             </span>
           </div>
-          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[#0f2a24] dark:text-[#f4ecfa] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-[color:var(--qc-ink1)] sm:text-4xl">
             Ana Sayfa
           </h1>
-          <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-[#587169] dark:text-[#a994b5] sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-[color:var(--qc-ink2)] sm:text-base">
             Yetkili laboratuvarlarınızdaki dönemsel sayım ve rapor hazırlıklarını
             tek ekrandan izleyin.
           </p>
         </div>
-        <div className="inline-flex min-h-11 items-center gap-2 self-start rounded-2xl border border-emerald-950/10 bg-white/75 px-4 py-2 text-sm font-bold text-[#29473f] shadow-sm backdrop-blur dark:border-fuchsia-300/15 dark:bg-[#160e1e]/70 dark:text-[#d6bfe3] sm:self-auto">
+        <div className="inline-flex min-h-11 items-center gap-2 self-start rounded-2xl border border-emerald-950/10 bg-white/75 px-4 py-2 text-sm font-bold text-[color:var(--qc-ink2)] shadow-sm backdrop-blur dark:border-fuchsia-300/15 dark:bg-[#160e1e]/70 dark:text-[#d6bfe3] sm:self-auto">
           <CalendarDays className="h-4 w-4 text-emerald-600 dark:text-fuchsia-300" />
           {periodLabel} dönemi
         </div>
@@ -352,10 +352,10 @@ export default function LojistikDashboard() {
                 <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-2xl font-black tracking-[-0.025em] text-[#0f2a24] dark:text-[#f4ecfa]">
+                <h2 className="text-2xl font-black tracking-[-0.025em] text-[color:var(--qc-ink1)]">
                   Sayımlar
                 </h2>
-                <p className="mt-1 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+                <p className="mt-1 text-sm font-semibold text-[color:var(--qc-ink2)]">
                   {totalLabs > 0
                     ? `${completedLabs}/${totalLabs} laboratuvar tamamlandı`
                     : 'Yetkili laboratuvar özeti'}
@@ -379,7 +379,7 @@ export default function LojistikDashboard() {
 
           <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white/55 dark:border-fuchsia-300/15 dark:bg-white/[0.035]">
             {isLoading ? (
-              <div className="flex h-full min-h-72 items-center justify-center gap-2 text-sm font-semibold text-[#587169] dark:text-[#a994b5]">
+              <div className="flex h-full min-h-72 items-center justify-center gap-2 text-sm font-semibold text-[color:var(--qc-ink2)]">
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                 Sayım durumu hazırlanıyor…
               </div>
@@ -390,7 +390,7 @@ export default function LojistikDashboard() {
                 </p>
                 <button
                   type="button"
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white px-4 py-2 text-sm font-bold text-[#29473f] hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3]"
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-950/10 bg-white px-4 py-2 text-sm font-bold text-[color:var(--qc-ink2)] hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/50 dark:border-fuchsia-300/20 dark:bg-white/5 dark:text-[#d6bfe3]"
                   onClick={(event) => {
                     event.stopPropagation();
                     void refetch();
@@ -405,7 +405,7 @@ export default function LojistikDashboard() {
             ) : data?.labs.length ? (
               <div className="max-h-[365px] overflow-y-auto">
                 <table className="w-full table-fixed border-separate border-spacing-0 text-left">
-                  <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-[10px] font-extrabold uppercase tracking-[0.04em] text-[#587169] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
+                  <thead className="sticky top-0 z-10 bg-[#f7fcf9]/95 text-[10px] font-extrabold uppercase tracking-[0.04em] text-[color:var(--qc-ink2)] backdrop-blur dark:bg-[#160e1e]/95 dark:text-[#a994b5]">
                     <tr>
                       <th className="w-[37%] px-3 py-3">Lab Adı</th>
                       <th className="w-[21%] px-1.5 py-3">Sayım</th>
@@ -419,11 +419,11 @@ export default function LojistikDashboard() {
                         key={lab.id}
                         className="border-t border-emerald-950/5 text-sm dark:border-fuchsia-300/10"
                       >
-                        <td className="border-t border-emerald-950/5 px-3 py-3 font-bold text-[#29473f] dark:border-fuchsia-300/10 dark:text-[#d6bfe3]">
+                        <td className="border-t border-emerald-950/5 px-3 py-3 font-bold text-[color:var(--qc-ink2)] dark:border-fuchsia-300/10 dark:text-[#d6bfe3]">
                           <span className="block truncate" title={lab.name}>
                             {lab.name}
                           </span>
-                          <span className="mt-1 block text-xs font-semibold text-[#70857e] dark:text-[#8e7c9a]">
+                          <span className="mt-1 block text-xs font-semibold text-[color:var(--qc-ink3)]">
                             {lab.countedProductCount}/{lab.requiredProductCount}{' '}
                             ürün
                           </span>
@@ -460,10 +460,10 @@ export default function LojistikDashboard() {
                   className="h-8 w-8 text-emerald-500/60 dark:text-fuchsia-300/60"
                   aria-hidden="true"
                 />
-                <p className="mt-4 text-sm font-bold text-[#29473f] dark:text-[#d6bfe3]">
+                <p className="mt-4 text-sm font-bold text-[color:var(--qc-ink2)]">
                   Atanmış laboratuvar bulunamadı
                 </p>
-                <p className="mt-2 max-w-xs text-sm leading-6 text-[#587169] dark:text-[#a994b5]">
+                <p className="mt-2 max-w-xs text-sm leading-6 text-[color:var(--qc-ink2)]">
                   Yönetim panelinden laboratuvar ve laboratuvar grubu ataması
                   yapıldığında özet burada görünecek.
                 </p>

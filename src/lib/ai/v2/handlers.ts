@@ -1,5 +1,5 @@
 /**
- * Tool handlers — actual Firestore queries.
+ * Tool handlers — actual database queries.
  *
  * Every handler is permission-aware: it filters by companyId, assigned labs,
  * assigned depots and brand. Handlers MUST never return data the user isn't
@@ -96,7 +96,7 @@ function err(label: string, error: unknown): ToolCallResult {
       ok: false,
       label,
       data: null,
-      notice: 'Bu sorgu için Firestore composite index eksik. Daha basit filtre veya alternatif tool dene.',
+      notice: 'Bu sorgu çalıştırılamadı. Daha basit filtre veya alternatif tool dene.',
     };
   }
   return { ok: false, label, data: null, notice: message };
@@ -127,7 +127,7 @@ function normaliseFaultStatus(input?: string): string[] | null {
 /**
  * Add a where-clause with automatic alias expansion.
  * If the value has aliases registered (e.g. "closed" → ["cozuldu","closed"]),
- * uses Firestore `in` (server-side OR) so any equivalent value matches.
+ * uses an `in` filter (server-side OR) so any equivalent value matches.
  */
 function whereAliased(
   q: Query<DocumentData>,
@@ -143,7 +143,7 @@ function whereAliased(
 }
 
 /**
- * Try a Firestore query; if it fails with FAILED_PRECONDITION (missing
+ * Try a database query; if it fails with FAILED_PRECONDITION (missing
  * composite index) OR returns empty, fall back to a "loose" version that
  * keeps only the named "required" filters and applies the rest in memory.
  *

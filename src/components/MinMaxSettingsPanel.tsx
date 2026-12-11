@@ -486,7 +486,7 @@ export default function MinMaxSettingsPanel({ isOpen, onClose, target, targetTyp
             <Upload className="w-3.5 h-3.5" /> Excel Yükle
             <input id="minmax-excel-update" type="file" accept=".xlsx,.xls" className="hidden" onChange={handleExcelUpsertRules} />
           </label>
-          <button onClick={handleResetRules} disabled={isLoading} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors hover:bg-red-50" style={{ color: '#B91C1C' }}>
+          <button onClick={handleResetRules} disabled={isLoading} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors hover:bg-red-50" style={{ color: 'var(--qc-danger-ink)' }}>
             <Trash2 className="w-3.5 h-3.5" /> Sıfırla
           </button>
         </div>

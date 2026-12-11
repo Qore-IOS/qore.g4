@@ -10,8 +10,8 @@
 *   **Language:** TypeScript.
 *   **UI Library:** React 18+ with ShadCN UI components and Lucide Icons for iconography.
 *   **Styling:** Tailwind CSS. The theme is defined in `src/app/globals.css` using CSS variables for light and dark modes.
-*   **Backend & Database:** Firebase. Use Firestore for the database and Firebase Authentication for user management.
-*   **AI Functionality:** Genkit, specifically using the Google AI provider for features like smart order suggestions.
+*   **Backend & Database:** Vercel. Neon PostgreSQL (Vercel Marketplace, `DATABASE_URL`) stores documents as JSONB behind the app's own `/api/data` route; private Vercel Blob stores files; Vercel Cron triggers background jobs. There is no application login — access is controlled at the deployment level.
+*   **AI Functionality:** Gemini and OpenAI clients on the server for features like smart order suggestions and the data query assistant.
 *   **State Management:** Primarily component-level state (`useState`, `useMemo`, `useCallback`) and React Context for global concerns (Authentication, Global Scanner).
 
 ## 2. Core Architectural Concepts
@@ -19,8 +19,8 @@
 ### 2.1. Single-Page Application (SPA) Shell
 
 The application operates like a Single-Page Application within the `src/app/page.tsx` component. This file is the central hub.
-*   It handles user authentication state via a context.
-*   Upon successful login, it fetches all necessary data collections from Firestore (products, hospitals, warehouse stock, orders, etc.) and stores them in top-level state arrays.
+*   It reads the shared workspace identity from a context (there is no login).
+*   On load, it fetches all necessary data collections through the data API (products, hospitals, warehouse stock, orders, etc.) and stores them in top-level state arrays.
 *   It maintains a `currentView` state variable (`AppView` type) which determines which "panel" (component) is currently visible.
 *   It passes down the master data and relevant state-setting functions as props to all child panel components.
 *   Navigation between panels is handled by updating the `currentView` state, not by changing the URL.
@@ -33,17 +33,15 @@ A `GlobalScannerProvider` wraps the entire application.
 *   When `Enter` is pressed, it processes the buffer. If the buffer content is a 61-character string, it calls a callback function.
 *   This callback function can be registered by any component (like `AnaPanel` or `SiparisSevkiyatPanel`) using the `useScannerContext`. This allows the active panel to define how a globally scanned barcode is handled.
 
-### 2.3. Firebase Integration
+### 2.3. Data Layer Integration
 
-*   **Authentication (`src/contexts/auth-context.tsx`):**
-    *   Uses Firebase Authentication (`onAuthStateChanged`).
-    *   Manages `currentUser` (Firebase user object) and `currentUserProfile` (data from Firestore `users` collection).
-    *   Protected routes: Unauthenticated users are redirected to `/login`.
-    *   An `isAdmin` state is determined by the user's role in their Firestore profile or by a hardcoded admin UID for bootstrapping.
-*   **Firestore (`src/lib/firebase.ts`):**
-    *   The primary data source.
+*   **Workspace identity (`src/contexts/auth-context.tsx`, `src/lib/workspace.ts`):**
+    *   A shared operator identity with full permissions; it is not a session or credential.
+    *   Personnel records in `users` are operational data without passwords or auth accounts.
+*   **Data API (`src/lib/data/client.ts` → `/api/data` → PostgreSQL):**
+    *   The primary data source, with a document-style API (`collection`, `doc`, `getDocs`, `writeBatch`, `onSnapshot` polling).
     *   `HomePage` fetches all required data on load.
-    *   All data modifications (creating, updating, deleting) should be done via Firestore SDK calls within the relevant components.
+    *   All data modifications (creating, updating, deleting) go through the data client; server code uses `adminDb` from `src/lib/data/admin.ts`.
 
 ## 3. Data Models (`src/lib/types.ts`)
 
@@ -52,7 +50,7 @@ Define the following TypeScript interfaces:
 *   **`ProductCode`**: Represents a product definition. Fields: `id`, `stokKodu` (stock code), `stokAdi` (name), `urunGrubu` ('kit' or 'sarf'), `ambalajDegeri` (number of tests per kit, if applicable).
 *   **`DepoStokItem`**: Represents a single, serialized item in the main warehouse or a hospital. This is the central inventory record. Fields: `id`, `stokKodu`, `stokAdi`, `lotNumarasi`, `miad` (exp. date as "dd.MM.yyyy"), `seriNumarasi`, `rafAdresi` (shelf address in warehouse), `isShipped` (boolean), `sevkTarihi` (shipment date), `hedefKurum` (destination hospital name).
 *   **`Hospital`**: A hospital definition. Fields: `id`, `name`.
-*   **`User`**: A user profile stored in Firestore. Fields: `uid`, `email`, `role` ('admin' or 'user'), `name`, `accessibleViews` (array of `AppView` keys).
+*   **`User`**: A personnel record stored in the `users` collection (not an auth account). Fields: `uid`, `email`, `role` ('admin' or 'user'), `name`, `accessibleViews` (array of `AppView` keys).
 *   **`Order`**: A shipment order. Fields: `id`, `kurumAdi` (hospital name), `orderItems` (array of `OrderItem`), `olusturmaTarihi`, `durum` ('yeni', 'toplaniyor', 'sevk edildi').
 *   **`Shipment`**: A record of a shipment. Fields: `id`, `orderId` (if from an order), `kurumAdi`, `sevkEdilenUrunSeriNumaralari` (array of strings), `sevkTarihi`.
 *   **`ConsumptionRecord`**: A record of a product being used at a hospital. Fields: `id`, `stokKodu`, `stokAdi`, `seriNumarasi`, `hospitalName`, `consumptionTimestamp`, `consumptionType`.
@@ -70,7 +68,7 @@ Implement the following panels as React components.
     3.  Checks for duplicates in the current session (`scannedItems` state) and in the main warehouse stock (`depoStok` prop).
     4.  Adds the new, valid item to a local `scannedItems` list.
     5.  The user can select items from this list and assign a shelf address (`rafAdresi`) and a delivery note number (`irsaliyeNumarasi`) via modals.
-    6.  A "Mal Kabul" (Goods Receipt) process finalizes the items, which would involve saving them to the `depoStok` collection in Firestore.
+    6.  A "Mal Kabul" (Goods Receipt) process finalizes the items, which would involve saving them to the `depoStok` collection.
 
 ### `StokYonetimiPanel` (Warehouse Stock Management)
 *   **Function:** View and search the central warehouse inventory.
@@ -85,13 +83,13 @@ Implement the following panels as React components.
     1.  **Tab 1: Order Creation:**
         *   User selects a hospital.
         *   User adds products and quantities to a new order list, either manually or via Excel upload.
-        *   An AI suggestion button (`suggestOrderQuantities` Genkit flow) can propose an order quantity for a product based on its stock and average consumption.
-        *   On creation, the order is saved to the `orders` collection in Firestore.
+        *   An AI suggestion button (server-side AI handler) can propose an order quantity for a product based on its stock and average consumption.
+        *   On creation, the order is saved to the `orders` collection.
     2.  **Tab 2: Picking & Shipment:**
         *   Displays a list of "yeni" (new) orders.
         *   Clicking "Start Picking" generates a picking list based on available warehouse stock, prioritizing items with the earliest expiry date (FIFO/FEFO).
         *   A picking modal opens, registering a new barcode handler with `GlobalScannerProvider`. The user scans the serial numbers of the items on the picking list to confirm.
-        *   Once all items are picked, the "Complete & Ship" button updates the `DepoStokItem` records in Firestore (sets `isShipped` to true, adds `sevkTarihi` and `hedefKurum`), updates the order status, and creates a `Shipment` record.
+        *   Once all items are picked, the "Complete & Ship" button updates the `DepoStokItem` records (sets `isShipped` to true, adds `sevkTarihi` and `hedefKurum`), updates the order status, and creates a `Shipment` record.
     3.  **Tab 3: Direct Transfer:**
         *   Allows shipping an item without a formal order.
         *   User selects a hospital, scans a single item's barcode.
@@ -118,7 +116,7 @@ Implement the following panels as React components.
     2.  Panel registers a barcode handler.
     3.  When a user scans a product's 61-character barcode, the system finds that item in the selected hospital's stock (`hospitalStocks` derived from `depoStok`).
     4.  The item is removed from the hospital's stock (in the data model, this could mean deleting it or moving it to a `ConsumptionRecord` collection).
-    5.  A `ConsumptionRecord` is created in Firestore.
+    5.  A `ConsumptionRecord` is created in the database.
     6.  A "Show Consumption History" button opens a modal to view recent consumptions for that hospital, filterable by time.
 
 ### `VerimlilikHesaplamaPanel` (Efficiency Calculation)
@@ -134,7 +132,7 @@ Implement the following panels as React components.
         *   `Ana Tüketim (Hesaplanan)` = (Devir + Giren) - Ay Sonu
         *   `Bilinen Fire` = Kontrol + Kalibrasyon + Tekrar
         *   `Bilinmeyen Fire` = Ana Tüketim - Kümülatif Total
-        *   Results are displayed in tables and charts. The entire `EfficiencyData` object is saved to Firestore.
+        *   Results are displayed in tables and charts. The entire `EfficiencyData` object is saved to the database.
 
 ### `YonetimPanel` (Admin Panel)
 *   **Function:** Master data management. Accessible only to admin users.
@@ -143,12 +141,12 @@ Implement the following panels as React components.
     *   `addressDefinitions` collection.
     *   `hospitals` collection.
     *   `users` collection (including setting accessible panels/views for each user).
-*   All operations directly modify the Firestore collections.
+*   All operations directly modify the database collections.
 *   Supports both manual entry via modals and bulk upload/download via Excel for each data type.
 
-## 5. AI Flows (Genkit)
+## 5. AI Flows
 
-Implement Genkit flows for specific AI-powered features.
+Implement server-side AI handlers (Gemini or OpenAI) for specific AI-powered features.
 
 *   **`smart-stock-suggestions.ts`**:
     *   Defines a flow `suggestOrderQuantities`.

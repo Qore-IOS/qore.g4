@@ -138,7 +138,7 @@ export function AIChatbot() {
     try {
       const history = messages.map((m) => ({ role: m.role, content: m.content }));
 
-      // Attach Firebase ID token so the server can scope the engine to this user.
+      // Attach the shared workspace token (src/lib/workspace.ts) so the server can scope the engine.
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         const idToken = await getAuth().currentUser?.getIdToken();

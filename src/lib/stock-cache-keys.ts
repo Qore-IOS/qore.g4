@@ -1,8 +1,8 @@
 /**
  * @fileoverview depoStok önbellek anahtarlarının MALİYET sınıflandırması.
  *
- * NEDEN AYRI BİR MODÜL: burada verilen karar doğrudan Firestore faturasına
- * yazılıyor (aşağıya bakın), bu yüzden React'ten bağımsız ve test edilebilir
+ * NEDEN AYRI BİR MODÜL: burada verilen karar doğrudan veritabanı ve fonksiyon
+ * çağrı maliyetine yazılıyor (aşağıya bakın), bu yüzden React'ten bağımsız ve test edilebilir
  * olmalı. `useStockUpdateListener` bu yardımcıları kullanır.
  *
  * ARKA PLAN — üretimde günlük kotayı tüketen okuma patlaması:
@@ -16,7 +16,8 @@
  *
  *     okuma ≈ (yazma) × (açık sekme) × (depoStok belge sayısı)
  *
- * Faturada bir saatte 190 yazmaya karşılık 4,2 milyon okuma olarak göründü.
+ * Eski belge deposunun faturasında bir saatte 190 yazmaya karşılık 4,2 milyon
+ * okuma olarak göründü.
  *
  * Sınıflandırma bu çarpanı kırar: ucuz (depo/lab filtreli) sorgular anında
  * yenilenir, pahalı (koleksiyon geneli) sorgular seyrek yenilenir.
@@ -25,8 +26,8 @@
 /**
  * Koleksiyonun TAMAMINI okuyan depoStok sorgularının ikinci anahtar parçaları.
  *
- * Firestore okumayı BELGE BAŞINA faturalar; `.select()` ile alan sayısını
- * kısmak bant genişliğini azaltır, okuma SAYISINI azaltmaz. Bu yüzden bu
+ * `.select()` ile alan sayısını kısmak bant genişliğini azaltır, okunan BELGE
+ * sayısını azaltmaz. Bu yüzden bu
  * sorguların her yenilenişi koleksiyon boyutu kadar okumadır.
  *
  * Yeni bir koleksiyon geneli depoStok sorgusu eklenirse anahtarı BURAYA da

@@ -89,7 +89,7 @@ export async function applySeasonalMinMax(
       ...depolar.map(id => ({ koleksiyon: 'depots' as const, id })),
     ];
 
-    // Firestore toplu yazma sınırı 500; güvenli tarafta kalmak için 400.
+    // Veri API'sinin toplu yazma sınırı 500; güvenli tarafta kalmak için 400.
     let batch = adminDb.batch();
     let bekleyen = 0;
     const gonder = async () => {

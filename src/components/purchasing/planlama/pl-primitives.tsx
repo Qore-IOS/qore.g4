@@ -5,6 +5,7 @@ import {
   Search, X, Plus, ChevronLeft, ChevronRight, Check, Calendar, List,
   Clock, Zap, CornerDownRight, Pencil, Trash2, BarChart2, Inbox, Info,
 } from 'lucide-react';
+import { accentFill, accentInk, tint } from '@/lib/accent-fill';
 
 /* ─────────────────────────── types ─────────────────────────── */
 export type Priority = 'high' | 'mid' | 'low';
@@ -115,7 +116,7 @@ export const PlCheck = ({ done, onClick, color, size = 26 }: { done: boolean; on
       all: 'unset', cursor: 'pointer', width: size, height: size, minWidth: size, minHeight: size, aspectRatio: '1 / 1', borderRadius: '50%', flexShrink: 0,
       display: 'grid', placeItems: 'center', boxSizing: 'border-box',
       background: done ? (color || 'var(--water-solid)') : 'var(--surface-hi)',
-      border: done ? 'none' : `2px solid ${color ? color + '88' : 'var(--ink-3)'}`,
+      border: done ? 'none' : `2px solid ${color ? tint(color, 0x88) : 'var(--ink-3)'}`,
       boxShadow: done ? `0 5px 12px -5px ${(color || '#6FB585')}99` : 'var(--clay-flat)',
       color: '#fff', transition: 'all 220ms var(--ease-fluid)',
     }}
@@ -154,7 +155,7 @@ export const PlBtn = ({ variant = 'ghost', ico, ac, onClick, children, style }: 
     transition: 'all 200ms var(--ease-fluid)',
   };
   if (variant === 'primary')
-    return <button onClick={onClick} style={{ ...base, color: '#fff', background: `linear-gradient(180deg, ${ac.accent}, ${ac.primary})`, boxShadow: `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`, ...style }}>{I && <I s={17} />}{children}</button>;
+    return <button onClick={onClick} style={{ ...base, color: '#fff', background: accentFill(ac), boxShadow: `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`, ...style }}>{I && <I s={17} />}{children}</button>;
   return <button onClick={onClick} style={{ ...base, color: 'var(--ink-2)', background: 'var(--surface-hi)', boxShadow: 'var(--clay-flat)', ...style }}>{I && <I s={17} />}{children}</button>;
 };
 
@@ -164,7 +165,7 @@ export const PlIconBtn = ({ onClick, hot, ac, size = 46, children, ariaLabel }: 
     style={{
       all: 'unset', cursor: 'pointer', width: size, height: size, minWidth: size, minHeight: size, aspectRatio: '1 / 1', borderRadius: hot ? '50%' : 'var(--radius-sm)', display: 'grid', placeItems: 'center', flexShrink: 0, boxSizing: 'border-box',
       color: hot ? '#fff' : 'var(--ink-2)',
-      background: hot ? `linear-gradient(180deg, ${ac.accent}, ${ac.primary})` : 'var(--surface-hi)',
+      background: hot ? accentFill(ac) : 'var(--surface-hi)',
       boxShadow: hot ? `0 12px 22px -10px ${ac.glow}, inset 0 1px 0 rgba(255,255,255,0.35)` : 'var(--clay)',
       transition: 'all 200ms var(--ease-fluid)',
     }}
@@ -194,7 +195,7 @@ export const PlModalHead = ({ ico, title, onClose, ac }: any) => {
   const I = PLIco[ico] || PLIco.plus;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 18px 16px', borderBottom: '1px solid var(--line)' }}>
-      <span style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', color: ac.primary, background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}><I s={20} /></span>
+      <span style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)' }}><I s={20} /></span>
       <h3 style={{ margin: 0, flex: 1, fontSize: 20, fontWeight: 800, color: 'var(--ink-1)' }}>{title}</h3>
       <button onClick={onClose} aria-label="Kapat" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, borderRadius: '50%', display: 'grid', placeItems: 'center', color: 'var(--ink-2)', background: 'var(--surface-hi)', boxShadow: 'var(--clay)' }}><X size={18} /></button>
     </div>
@@ -224,7 +225,7 @@ export const PL_CSS = `
   --line: rgba(90,72,40,0.07);
   --accent: var(--qc-accent); --accent-2: var(--qc-accent2); --accent-glow: rgba(201,138,87,0.24);
   --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: #4E9E6B;
+  --water: rgba(124,191,140,0.30); --water-edge: rgba(110,184,128,0.55); --water-solid: #6FB585; --water-deep: var(--qc-water-deep);
   --amber: #E0A33E; --amber-soft: rgba(224,163,62,0.16); --amber-glow: rgba(224,163,62,0.45);
   --ready: #6FB585; --ready-glow: rgba(111,181,133,0.5);
   --danger: #C0796A; --violet: #9B86D6; --sky: #7CA8DE;
@@ -235,7 +236,7 @@ export const PL_CSS = `
   --clay-flat: inset 0 1px 1px rgba(255,255,255,0.85), 0 4px 12px -7px rgba(150,128,96,0.28);
   --ease-fluid: cubic-bezier(.22, 1, .36, 1);
 
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--qc-font);
   color: var(--ink-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -246,7 +247,7 @@ export const PL_CSS = `
     var(--bg-0);
 }
 /* satın-alma edge-to-edge: force the single cream backdrop everywhere */
-body.mg-edge-body:has(.pl-root) { background: var(--qc-bg0) !important; }
+body.mg-edge-body:has(.pl-root) { background: transparent !important; }
 .pl-root *, .pl-root *::before, .pl-root *::after { box-sizing: border-box; }
 .pl-root button:focus-visible, .pl-root input:focus-visible, .pl-root textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pl-root ::-webkit-scrollbar { width: 9px; height: 9px; }

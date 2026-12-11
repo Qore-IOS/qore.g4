@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { tint } from '@/lib/accent-fill';
 
 const COLLECTION_NAME = 'malKabulTransactions';
 const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
@@ -104,7 +105,7 @@ export default function MalKabulGecmisPage() {
   // Reset to page 1 when filter or page size changes
   useEffect(() => { setPage(1); }, [selectedBrand, pageSize]);
 
-  // Brand list derived from fetched data — no separate Firestore round-trip needed
+  // Brand list derived from fetched data — no separate database round-trip needed
   const brands = useMemo(() => {
     const seen = new Set<string>();
     allRows.forEach(r => (r.brands || []).forEach(b => seen.add(b)));
@@ -338,7 +339,7 @@ export default function MalKabulGecmisPage() {
             {allRows.map(row => {
               const checked = selectedTransactions.has(row.id);
               return (
-                <label key={row.id} className="flex min-h-[60px] cursor-pointer items-center gap-4 rounded-xl px-4 py-3 transition-colors duration-200" style={{ background: checked ? `${MK_C.accent}12` : MK_C.surface2, boxShadow: checked ? `inset 0 0 0 2px ${MK_C.accent}55` : MK_C.clayFlat }}>
+                <label key={row.id} className="flex min-h-[60px] cursor-pointer items-center gap-4 rounded-xl px-4 py-3 transition-colors duration-200" style={{ background: checked ? `${tint(MK_C.accent, 0x12)}` : MK_C.surface2, boxShadow: checked ? `inset 0 0 0 2px ${tint(MK_C.accent, 0x55)}` : MK_C.clayFlat }}>
                   <Checkbox checked={checked} onCheckedChange={() => toggleTransaction(row.id)} aria-label={`${row.transactionId || row.id} işlemini seç`} className="h-5 w-5" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold" style={{ color: MK_C.ink1 }}>{(row.brands || []).join(', ') || 'Marka belirtilmemiş'}</span>
@@ -352,7 +353,7 @@ export default function MalKabulGecmisPage() {
 
           <DialogFooter className="gap-2 px-7 pb-6 pt-2" style={{ borderTop: `1px solid ${MK_C.line}` }}>
             <button type="button" disabled={exporting} onClick={() => setBulkDialogOpen(false)} className="min-h-11 cursor-pointer rounded-xl px-5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50" style={{ color: MK_C.ink2, background: MK_C.surface2, boxShadow: MK_C.clayFlat }}>Vazgeç</button>
-            <button type="button" disabled={exporting || selectedTransactions.size === 0} onClick={handleBulkExport} className="min-h-11 cursor-pointer rounded-xl px-5 text-sm font-bold text-white transition-opacity duration-200 disabled:cursor-not-allowed disabled:opacity-50" style={{ background: MK_C.waterDeep, boxShadow: MK_C.clay }}>
+            <button type="button" disabled={exporting || selectedTransactions.size === 0} onClick={handleBulkExport} className="min-h-11 cursor-pointer rounded-xl px-5 text-sm font-bold text-white transition-opacity duration-200 disabled:cursor-not-allowed disabled:opacity-50" style={{ background: 'var(--qc-success-glass)', boxShadow: MK_C.clay }}>
               {exporting ? <><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Hazırlanıyor…</> : <><Download className="mr-2 inline h-4 w-4" />Seçilenleri Excel'e İndir</>}
             </button>
           </DialogFooter>

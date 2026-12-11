@@ -14,12 +14,17 @@
 - **React 18.2.0** with TypeScript 5
 - **Node.js 22** (uses built-in test runner)
 
-### Backend & Database
-- **Firebase** - Complete backend platform
-  - Firestore for database
-  - Firebase Authentication for user management
-  - Firebase Functions for serverless backend
-  - Firebase Storage for file uploads
+### Backend & Database (Vercel)
+- **Neon PostgreSQL** (Vercel Marketplace) — `DATABASE_URL`, server-only, `pg` pool
+  - Documents live as JSONB in `qore_documents`; outbox/job tables `qore_outbox`,
+    `qore_job_runs`, `qore_worker_leases`
+- **Private Vercel Blob** — `BLOB_READ_WRITE_TOKEN`, served through `/api/files`
+- **Vercel Cron** — calls `/api/jobs` with `Authorization: Bearer <CRON_SECRET>`
+- **No application login** — `src/lib/workspace.ts` is a shared operator identity,
+  not a credential. Protect the deployment with Vercel Deployment Protection or
+  an access layer in front of it.
+- Firebase (SDK, Auth, Firestore, Storage, Functions, FCM) has been removed. Do
+  not reintroduce it. Operational contract: `docs/vercel-postgresql.md`.
 
 ### UI & Styling
 - **Tailwind CSS** - Utility-first styling
@@ -35,9 +40,10 @@
 - **React Context** - Authentication, Global Scanner, Loading states
 
 ### AI & Intelligence
-- **Genkit** with Google AI provider
+- **Gemini** (`@google/generative-ai`) and **OpenAI** clients in `src/lib/ai`
 - **Anthropic SDK** (@anthropic-ai/sdk)
-- AI-powered order suggestions and cross-location transfer recommendations
+- AI query engine (`src/lib/ai/smartQueryEngine.ts`, `src/lib/ai/v2`) reading
+  documents through the server-side data layer
 
 ### Specialized Features
 - **Barcode Processing** - Custom HID scanner integration
@@ -52,7 +58,7 @@
 
 ### 1. Single-Page Application Shell
 - **Central Hub:** `src/app/page.tsx` is the main orchestrator
-- All data fetched from Firestore on load and stored in top-level state
+- Data is read through `src/lib/data/client.ts` → `/api/data` → PostgreSQL
 - Navigation via `currentView` state (AppView type), not URL routing
 - Data flows down via props to panel components
 
@@ -65,56 +71,65 @@
   - Callback registration system via `useScannerContext`
 - **Usage:** Panels like `AnaPanel` or `SiparisSevkiyatPanel` register callbacks
 
-### 3. Firebase Integration Patterns
-- **Authentication:** `src/contexts/auth-context.tsx`
-  - Uses `onAuthStateChanged` for auth state
-  - Role-based access control (admin/user)
-  - Protected routes with redirect to `/login`
-- **Firestore:** `src/lib/firebase.ts`
-  - Primary data source
-  - Real-time listeners where needed
-  - All CRUD operations through Firebase SDK
+### 3. Data Layer (PostgreSQL via `/api/data`)
+- **Workspace identity:** `src/contexts/auth-context.tsx` exposes the shared
+  `workspaceIdentity` from `src/lib/workspace.ts` (super admin, `__legacy__`
+  company scope). There is no sign-in, session or password.
+- **Client:** `src/lib/data/client.ts` — a document-style API (`collection`,
+  `doc`, `query`, `where`, `getDocs`, `writeBatch`, `runTransaction`,
+  `onSnapshot`) implemented by the app's own adapter (`factory.ts`, `model.ts`).
+  `onSnapshot` polls every 15 s while the page is visible; there is no offline
+  cache or offline write queue.
+- **Route:** `src/app/api/data/route.ts` → `src/lib/data/postgres.ts`.
+  Batches are SERIALIZABLE transactions (max 500 operations, 4 MB request).
+  Collections in `src/lib/data/server-only-collections.ts` (calendar OAuth
+  tokens/states) are rejected with 403 and are only reachable server-side.
+- **Server:** `src/lib/data/admin.ts` (`adminDb`) or `server-client.ts`.
+  Never import a server-only module into client components.
+- **Files:** `src/lib/data/files.ts` (client) and
+  `src/lib/server/storage-bucket.ts` (server, private Blob).
 
 ### 4. Loading State Management
 - **Global Loading Context:** See `GLOBAL_LOADING_USAGE.md`
 - **Synced Loading Hook:** `useSyncedLoading` for coordinated loading states
 - Use `useGlobalLoading` for app-wide loading indicators
 
-### 5. Multi-Tenancy (companyId isolation)
+### 5. Multi-Tenancy (companyId tags)
 
-Every Firestore document carries a `companyId` field. Each tenant only sees its
-own data; SuperAdmin sees everything.
+Documents keep their `companyId` field and existing payloads stay compatible.
+Company tags are **record labels, not user access boundaries**: there is no
+login, and the shared workspace identity is a super admin with the
+`__legacy__` scope, so everyone can access the entire workspace. Access control
+is deployment-level (Vercel Deployment Protection or an access proxy).
 
-**Source of truth:**
-- `request.auth.token.companyId` (custom claim set by `onUserClaimSync` Cloud
-  Function on every `users/{uid}` write).
-- Client reads via `useAuth().currentCompanyId` (refreshed from token on auth
-  state change, falls back to users doc).
+**Helpers (keep using them so payloads stay consistent):**
 
-**Three enforcement layers:**
-
-1. **Reads** — `scopedQuery()` in `src/lib/firestore-helpers.ts` injects
-   `where('companyId', '==', X)` for non-superadmin sessions. All hooks in
-   `src/hooks/useFirebaseQueries.ts` use it.
+1. **Reads** — `scopedQuery()` / `getScopedDocs()` in
+   `src/lib/document-helpers.ts`. All hooks in `src/hooks/useDatabaseQueries.ts`
+   use them.
 2. **Writes** — `withCompanyScope(payload, currentCompanyId)` in
    `src/lib/company-scope.ts` attaches companyId to every new doc.
-3. **Server enforcement** — `firestore.rules` denies cross-tenant reads/writes
-   via `inCompany()` / `writingInCompany()` helpers using token claims.
+3. **Background jobs** (`src/lib/jobs`) must propagate the source doc's
+   companyId into any notification or derived doc they create.
 
-**When adding a new collection:**
-1. Use `scopedQuery()` in any new read hook.
-2. Wrap writes with `withCompanyScope()`.
-3. Add a `match /<collectionName>/{id}` block to `firestore.rules` with
-   `inCompany()` / `writingInCompany()`.
-4. If the query uses orderBy or extra where clauses, add a composite index
-   to `firestore.indexes.json` starting with `companyId ASC`.
+**When adding a new collection:** use `scopedQuery()` for reads and
+`withCompanyScope()` for writes. No rules or index files are needed; if the
+collection holds secrets, add it to `SERVER_ONLY_COLLECTIONS` and access it
+only through `adminDb`.
 
-**Cloud Function writes** must propagate the source doc's companyId into any
-notification or derived doc they create — see `functions/src/index.ts`
-`faultInterventionReminder` and `maintenanceUpcomingReminder` for the pattern.
+**History:** `docs/multi-tenancy-migration.md` and `docs/multi-tenancy-qa.md`
+describe the pre-migration claim/rules model and are kept as history only.
 
-**Migration history:** `docs/multi-tenancy-migration.md`. QA checklist:
-`docs/multi-tenancy-qa.md`.
+### 6. Background Jobs and Outbox
+
+- Job declarations live in `src/lib/jobs` (`runtime.ts` provides
+  `onDocumentCreated` / `onDocumentUpdated` / `onDocumentWritten` /
+  `onSchedule`). Document changes are written to `qore_outbox` in the same SQL
+  transaction; `/api/jobs` processes the queue and scheduled jobs.
+- Vercel Cron runs `0 6 * * *` (Hobby plan, once a day). Delivery is
+  at-least-once; external calls (mail/WhatsApp) may repeat.
+- Request handling and outbox execution stay separate. Never send messages to
+  external recipients from tests.
 
 ## Key Data Models
 
@@ -225,21 +240,28 @@ Non-negotiables pulled forward:
 
 ### Commands
 ```bash
-pnpm dev          # Dev server on port 9002 with Turbo
-pnpm build        # Production build
-pnpm typecheck    # TypeScript validation
+export QORE_LOCAL_DATABASE=/tmp/qore-local-db  # local PGlite (never in production)
+pnpm db:local     # create the local database schema
+pnpm dev          # Dev server on port 9002
+pnpm build        # Source guards + production build
+pnpm typecheck    # TypeScript ratchet (new errors only; do not update the baseline to hide errors)
 pnpm lint         # ESLint validation
-pnpm test         # Run test suite
-pnpm test:coverage # Test with coverage
+pnpm test         # Business test suite (Node test runner)
+pnpm test:db      # PostgreSQL adapter integration tests
+pnpm test:e2e     # Playwright browser/API workflow (loopback + isolated local SQL)
+pnpm db:migrate   # Apply schema to DATABASE_URL (runs on Vercel build)
 ```
 
-### Firebase Operations
+### Data Operations
 - **Never skip hooks** in git operations
-- **Prefer client-side Firebase** for search operations (see recent PR #249)
-- **Use Firestore security rules** defined in `firestore.rules` (DSL, wired in `firebase.json`)
-- **Firebase Functions** located in `/functions` directory
+- Client reads/writes go through `src/lib/data/client.ts`; server code uses
+  `adminDb` from `src/lib/data/admin.ts`
+- SQL transactions and the durable outbox must remain atomic
+- Background jobs belong in `src/lib/jobs`, not in request handlers
+- ERP/maintenance scripts use `scripts/db/script-store.cjs` (HTTP client for
+  `/api/data`, needs `APP_BASE_URL`)
 - **Multi-tenancy:** see the "Multi-Tenancy" section above before adding new
-  Firestore queries or collections
+  queries or collections
 
 ### Best Practices
 
@@ -268,14 +290,15 @@ pnpm test:coverage # Test with coverage
 - See `GLOBAL_LOADING_USAGE.md` for detailed patterns
 
 #### 5. Error Handling
-- Use `useFirebaseOperation` hook for Firebase operations
+- Use `useDatabaseOperation` hook for data operations
 - Provide user-friendly error messages
 - Log errors for debugging
 - Use toast notifications (sonner) for user feedback
 
 #### 6. Date Handling
 - Use `date-fns` for date operations
-- Store dates in Firestore as timestamps
+- Store dates as data-layer `Timestamp` values (JSONB-encoded)
+- Never compare formatted date strings; parse them first
 - Display dates in "dd.MM.yyyy" format (Turkish locale)
 - Consider timezone implications
 
@@ -304,32 +327,27 @@ pnpm test:coverage # Test with coverage
     useGlobalLoading.ts   # Loading state
     useHidScanner.ts      # HID scanner
   /lib
-    firebase.ts           # Firebase config
+    /data                 # client.ts, admin.ts, postgres.ts, files.ts
+    /jobs                 # background jobs + outbox handlers
+    workspace.ts          # shared operator identity (no login)
     types.ts              # TypeScript types
   /actions
     stokActions.ts        # Stock operations
     searchActions.ts      # Search operations
   /store
     lbys-data-store.ts    # Zustand store
-/functions
-  /src
-    index.ts              # Firebase Functions
-/tests                    # Test files
+/scripts/db                # migrate, local DB, script-store HTTP client
+/tests                    # Test files (tests/data, tests/e2e, business suites)
 /docs
   quality-assurance.md    # QA guidelines
 ```
 
-## AI Features (Genkit Flows)
+## AI Features
 
-### Order Quantity Suggestions
-- Flow: `suggestOrderQuantities`
-- Input: Hospital, product, consumption, stock, lead time
-- Output: Suggested quantity with reasoning
-
-### Cross-Location Transfer
-- Flow: `suggestCrossLocationTransfer`
-- Input: Multi-hospital inventory data
-- Output: Transfer recommendations to prevent waste
+- Chat / query engine: `src/lib/ai/chat.ts`, `smartQueryEngine.ts`, `v2/`
+- Providers: Gemini (`geminiClient.ts`) and OpenAI (`openaiClient.ts`,
+  `OPENAI_API_KEY`, optional `OPENAI_MODEL`)
+- Collection guide for the model: `src/lib/ai/collectionSchema.ts`
 
 ## Testing Strategy
 
@@ -356,24 +374,22 @@ Focus on barcode utilities that power supply-chain operations:
 
 ### Adding a New Data Model
 1. Define interface in `src/lib/types.ts` (include `companyId?: string`)
-2. Create Firestore collection
-3. Update security rules in `firestore.rules` (add a `match` block with
-   `inCompany()` / `writingInCompany()`)
-4. Add CRUD operations using `scopedQuery()` for reads and
+2. Pick a collection name (collections are created on first write in
+   `qore_documents`; no rules or index files)
+3. Add CRUD operations using `scopedQuery()` for reads and
    `withCompanyScope()` for writes
-5. If the query needs orderBy / extra where, add `(companyId ASC, ...)`
-   composite index to `firestore.indexes.json`
-6. Update admin panel for management
+4. If it stores secrets, add it to `SERVER_ONLY_COLLECTIONS` and use `adminDb`
+5. Update admin panel for management
 
 ### Implementing Barcode Features
 1. Use `useScannerContext` for callback registration
 2. Parse barcode with `useBarcodeParser`
 3. Validate format (61 characters)
-4. Check duplicates in current state and Firestore
+4. Check duplicates in current state and the database
 5. Provide visual feedback to user
 
 ### Adding AI Features
-1. Define Genkit flow in `/functions/src`
+1. Add the handler under `src/lib/ai` (server-side)
 2. Set up input/output schemas
 3. Write prompt with clear instructions
 4. Test with various inputs
@@ -381,29 +397,33 @@ Focus on barcode utilities that power supply-chain operations:
 
 ## Security Considerations
 
-- **Authentication:** Firebase Auth with role-based access
-- **Authorization:** Firestore security rules
+- **Authentication:** none in the app by design — use Vercel Deployment
+  Protection or an access proxy; `/api/data`, `/api/files` and AI routes are
+  otherwise open to anyone who can reach the deployment
+- **Server-only data:** `SERVER_ONLY_COLLECTIONS` are rejected by `/api/data`
+- **Secrets:** `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET` stay
+  server-side; never expose them with a `NEXT_PUBLIC_` prefix
 - **Data Validation:** Zod schemas for form validation
 - **API Keys:** Environment variables, never commit
 - **User Permissions:** Accessible views per user role
 
 ## Deployment
 
-- **Firebase Hosting:** Configured in `firebase.json`
-- **App Hosting:** Configuration in `apphosting.yaml`
-- **Environment:** Production and staging environments
-- **CI/CD:** GitHub Actions for automated deployment
+- **Vercel:** `vercel.json` runs `pnpm db:migrate && pnpm build` and defines the
+  `/api/jobs` cron
+- **Environment:** see `env.example` and `docs/vercel-postgresql.md`
+- **Health:** `/api/health/admin` must report `ready: true`
+- **Packaged terminals:** `NEXT_PUBLIC_API_BASE_URL` points at the Vercel URL
 
 ## Recent Changes & Patterns
 
-### Search Panel Optimization (PR #250)
-- Switched from server actions to client-side Firebase
-- Implemented session grouping for better UX
-- Fixed MIAD display issues
-- Improved performance significantly
+### Firebase → Vercel/PostgreSQL migration
+- Firebase SDKs, rules, emulators, Functions and FCM removed
+- Data API, outbox jobs, private Blob files and Vercel Cron added
+- See `docs/vercel-postgresql.md`
 
 ### Key Patterns to Follow
-1. Client-side Firebase queries over server actions
+1. Use the shared data hooks (`useDatabaseQueries.ts`) and document helpers
 2. Session-based grouping for search results
 3. Virtual scrolling for large datasets
 4. Debounced inputs for search/filter operations
@@ -413,13 +433,14 @@ Focus on barcode utilities that power supply-chain operations:
 
 ### Common Issues
 1. **Barcode scanner not working:** Check GlobalScannerProvider wrapping
-2. **Firebase permissions:** Verify Firestore rules
+2. **Data API errors:** Check `/api/health/admin`, `DATABASE_URL` and the
+   deployment protection settings
 3. **Build failures:** Run `pnpm typecheck` to identify issues
 4. **State not updating:** Check React Query cache invalidation
 
 ### Debug Tools
 - React Query Devtools (included in dev mode)
-- Firebase Emulator Suite for local testing
+- Local PGlite database (`QORE_LOCAL_DATABASE`, `pnpm db:local`)
 - Browser DevTools for network inspection
 - Console logs with structured error messages
 
@@ -430,7 +451,8 @@ Focus on barcode utilities that power supply-chain operations:
 - [Quality Assurance](docs/quality-assurance.md) - Testing guidelines
 - [Global Loading Usage](GLOBAL_LOADING_USAGE.md) - Loading state patterns
 - [Next.js Documentation](https://nextjs.org/docs)
-- [Firebase Documentation](https://firebase.google.com/docs)
+- [Vercel / PostgreSQL contract](docs/vercel-postgresql.md)
+- [Neon on Vercel](https://vercel.com/marketplace/neon)
 - [ShadCN UI](https://ui.shadcn.com/)
 
 ## Branch Strategy
@@ -459,5 +481,5 @@ When working on this codebase:
 
 ---
 
-Last Updated: 2026-01-12
+Last Updated: 2026-12-09
 Version: 1.0.0

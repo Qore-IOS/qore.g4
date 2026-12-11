@@ -61,7 +61,7 @@ export type Audience = {
 const db = adminDb;
 
 /**
- * Creates the initial, broad targeting keys. The Cloud Function will do the final filtering.
+ * Creates the initial, broad targeting keys. The notification job will do the final filtering.
  */
 function getTargetKeys(ctx: {
   includeAdmins?: boolean;
@@ -120,7 +120,7 @@ export function buildHrefForResource(
 }
 
 /**
- * Creates the notification document in Firestore. The cloud function will handle the fan-out.
+ * Creates the notification document in the database. The notification job will handle the fan-out.
  */
 export async function createNotification(payload: Omit<NotificationDoc, 'createdAt' | 'readBy'>) {
   const href = payload.href || buildHrefForResource(payload.resource, {

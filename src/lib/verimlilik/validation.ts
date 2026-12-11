@@ -115,7 +115,7 @@ export function securityCheck(value: string, maxLength = 500): SecurityCheckResu
 }
 
 /**
- * Sanitizes a document ID for Firestore
+ * Sanitizes a document ID for the document store
  * @param id - The document ID to sanitize
  * @returns Sanitized document ID
  */

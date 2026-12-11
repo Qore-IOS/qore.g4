@@ -74,7 +74,7 @@ export default function TestCostDetailModal({ open, onOpenChange, testDef, allTe
             getDocs(scopedQuery('assets', currentCompanyId, isSuperAdmin)),
             getDocs(scopedQuery('personnel', currentCompanyId, isSuperAdmin)),
             // Sevk edilmiş stok sunucuda özetlenir; API erişilemezse
-            // eski belge-belge Firestore yoluna düşülür.
+            // eski belge-belge okuma yoluna düşülür.
             fetchDepoStokCounts(currentCompanyId, isSuperAdmin).catch(async () => {
               const snap = await getDocs(
                 scopedQuery('depoStok', currentCompanyId, isSuperAdmin, where('isShipped', '==', true)),

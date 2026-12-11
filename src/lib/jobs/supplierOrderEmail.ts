@@ -1,6 +1,6 @@
 import {adminDb,FieldValue,Timestamp} from '../data/admin';
 import {resolveStorageBucket} from '@/lib/server/storage-bucket';
-import * as functions from '@/lib/jobs/runtime';
+import { onDocumentCreated } from '@/lib/jobs/runtime';
 import { logger } from '@/lib/jobs/runtime';
 import * as nodemailer from 'nodemailer';
 import * as exceljs from 'exceljs';
@@ -164,11 +164,7 @@ async function buildExcelBuffer(orderId: string, order: SupplierOrderDoc): Promi
   return buffer as unknown as Buffer;
 }
 
-export const onSupplierOrderCreatedSendMail = functions
-  .region('europe-west1')
-  .runWith({ timeoutSeconds: 120, memory: '512MB' })
-  .firestore.document('supplierOrders/{orderId}')
-  .onCreate(async (snap, context) => {
+export const onSupplierOrderCreatedSendMail = onDocumentCreated('supplierOrders/{orderId}', async (snap, context) => {
     const orderId = context.params.orderId as string;
     const order = snap.data() as SupplierOrderDoc;
 

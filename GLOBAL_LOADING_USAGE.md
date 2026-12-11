@@ -12,7 +12,7 @@ Aşağıdaki işlemler için **hiçbir kod değişikliği gerekmez**, loading an
 
 ✅ **React Query Mutations** - Tüm `useMutation` çağrıları otomatik
 ✅ **React Query Queries** - İlk yükleme sırasında otomatik
-✅ **Firebase Queries** - `useFirebaseQueries` ile yapılan tüm sorgular
+✅ **Veri Sorguları** - `useDatabaseQueries` ile yapılan tüm sorgular
 
 Yani sipariş, mal kabul, transfer, arama gibi sayfalarda **React Query kullanıyorsanız zaten otomatik çalışıyor!**
 
@@ -20,7 +20,7 @@ Yani sipariş, mal kabul, transfer, arama gibi sayfalarda **React Query kullanı
 
 Sadece şu durumlarda manuel olarak eklemeniz gerekir:
 
-- Direkt Firebase write işlemleri (setDoc, updateDoc, deleteDoc)
+- Direkt veritabanı write işlemleri (setDoc, updateDoc, deleteDoc)
 - React Query dışında yapılan API çağrıları
 - Uzun hesaplama işlemleri
 - Custom async operasyonlar
@@ -55,17 +55,16 @@ export default function SearchPanel() {
 
 **Hiçbir ek kod gerekmez! React Query otomatik loading'i halleder.**
 
-### Yöntem 2: Firebase Write İşlemleri
+### Yöntem 2: Veritabanı Write İşlemleri
 
 ```tsx
 'use client';
 
-import { useFirebaseOperation } from '@/hooks/useFirebaseOperation';
-import { setDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useDatabaseOperation } from '@/hooks/useDatabaseOperation';
+import { db, setDoc, doc } from '@/lib/data/client';
 
 export default function MalKabulPage() {
-  const { executeWithLoading } = useFirebaseOperation();
+  const { executeWithLoading } = useDatabaseOperation();
 
   const handleMalKabul = async (data: any) => {
     await executeWithLoading(async () => {

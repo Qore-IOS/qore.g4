@@ -12,6 +12,7 @@ import {
 import { searchProductLedger, type LedgerRow, type StockSummary, type SearchResult, type ProductMatch, type SerialLedgerSummary } from '@/actions/searchActions';
 import { useAuth } from '@/contexts/auth-context';
 import { MK_C, MkClayStyles } from '@/components/mal-kabul/clay-kit';
+import { tint } from '@/lib/accent-fill';
 
 // ── Extra tones for transaction-type badges (cream-clay palette) ──────────────
 const C = MK_C;
@@ -92,7 +93,7 @@ function SearchBar({ value, onChange, onSubmit, onClear, busy }: {
           {value && (
             <button type="button" onClick={onClear} aria-label="Temizle" style={{ all: 'unset', cursor: 'pointer', width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', color: C.ink3, background: C.surface2, boxShadow: C.clayInset }}><X size={15} /></button>
           )}
-          <button type="submit" aria-label="Ara" style={{ all: 'unset', cursor: 'pointer', height: 46, padding: '0 22px', borderRadius: C.radiusPill, display: 'inline-flex', alignItems: 'center', gap: 8, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 16px -7px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
+          <button type="submit" aria-label="Ara" style={{ all: 'unset', cursor: 'pointer', height: 46, padding: '0 22px', borderRadius: C.radiusPill, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--qc-accent-glass)', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 16px -7px ${C.accentGlow}`, color: '#fff', fontWeight: 800, fontSize: 14.5 }}>
             Ara
           </button>
         </div>
@@ -149,7 +150,7 @@ function Pager({ page, pages, onPrev, onNext }: { page: number; pages: number; o
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <button onClick={page > 1 ? onPrev : undefined} style={btn(page > 1)}><ChevronRight size={14} style={{ transform: 'rotate(180deg)' }} /> Önceki</button>
-      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 44, padding: '0 12px', borderRadius: C.radiusSm, background: `linear-gradient(180deg, ${C.accent2}, ${C.accent})`, boxShadow: `0 6px 12px -5px ${C.accentGlow}`, color: '#fff', fontSize: 14.5, fontWeight: 800 }}>{page}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 44, padding: '0 12px', borderRadius: C.radiusSm, background: 'var(--qc-accent-glass)', boxShadow: `0 6px 12px -5px ${C.accentGlow}`, color: '#fff', fontSize: 14.5, fontWeight: 800 }}>{page}</span>
       <button onClick={page < pages ? onNext : undefined} style={btn(page < pages)}>Sonraki <ArrowRight size={14} /></button>
     </div>
   );
@@ -317,7 +318,7 @@ function DetailView({ prod, stock, txns, serialLedger, onBack, wide }: {
                   ? `linear-gradient(135deg, rgba(143,211,166,0.28) 0%, rgba(111,181,133,0.14) 100%)`
                   : `linear-gradient(135deg, rgba(160,192,230,0.28) 0%, rgba(124,168,222,0.14) 100%)`;
               return (
-                <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderRadius: C.radius, background: gradBg, boxShadow: `inset 0 1px 1px rgba(255,255,255,0.8), 0 6px 14px -8px ${col}44`, animation: `mkPopIn ${280 + i * 60}ms ease` }}>
+                <div key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 12, padding: '13px 20px', borderRadius: C.radius, background: gradBg, boxShadow: `inset 0 1px 1px rgba(255,255,255,0.8), 0 6px 14px -8px ${tint(col, 0x44)}`, animation: `mkPopIn ${280 + i * 60}ms ease` }}>
                   <span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', color: col, background: 'rgba(255,255,255,0.7)', boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.9)' }}>{isBorc ? <HandCoins size={18} /> : isLab ? <Building2 size={18} /> : <Warehouse size={18} />}</span>
                   <div>
                     <div style={{ fontSize: 11, fontWeight: 700, color: col, textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.8 }}>{isBorc ? 'Borç' : isLab ? 'Laboratuvar' : 'Depo'}</div>
@@ -395,7 +396,7 @@ function MatchRow({ p, onPick, i }: { p: ProductMatch; onPick: () => void; i: nu
         <div style={{ fontSize: 17, fontWeight: 800, color: C.ink1, letterSpacing: '-0.01em' }}>{p.stokAdi}</div>
         <div style={{ fontSize: 13, color: C.ink2, fontWeight: 600, fontFamily: 'ui-monospace, monospace', marginTop: 3 }}>{p.stokKodu}{p.anaBirim ? ` · ${p.anaBirim}` : ''}</div>
       </div>
-      <span style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: `radial-gradient(120% 120% at 30% 25%, ${C.accent2}, ${C.accent})`, boxShadow: `0 6px 12px -4px ${C.accentGlow}` }}><ArrowRight size={19} /></span>
+      <span style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', background: 'var(--qc-accent-glass)', boxShadow: `0 6px 12px -4px ${C.accentGlow}` }}><ArrowRight size={19} /></span>
     </button>
   );
 }
@@ -567,7 +568,7 @@ export default function AramaPanel() {
 
   return (
     <>
-      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'linear-gradient(120deg, var(--qc-glow-1) 0%, transparent 55%), linear-gradient(225deg, var(--qc-glow-2) 0%, transparent 55%), var(--qc-bg0)', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'fixed', inset: 0, background: 'var(--qc-app-bg)', zIndex: 0 }} />
       <div className="mk-shell" style={{ minHeight: '100vh', position: 'relative', zIndex: 1 }}>
       <MkClayStyles />
       <SearchBar value={draft} onChange={setDraft} onSubmit={handleSearch} onClear={clearAll} busy={isSearching} />

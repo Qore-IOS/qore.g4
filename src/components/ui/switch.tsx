@@ -7,131 +7,57 @@ interface SwitchProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onCheckedChange?: (checked: boolean) => void;
 }
 
+/**
+ * Apple-style switch over a native checkbox (keeps form/keyboard semantics).
+ * The knob moves with `transform` only; colours come from tokens, so light
+ * and dark share one definition. Touch gets a 44px hit area around the
+ * 38×22 visual track.
+ */
 const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
-  ({ className, checked, onCheckedChange, ...props }, ref) => {
-    
+  ({ className, checked, onCheckedChange, onChange, disabled, ...props }, ref) => {
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (onCheckedChange) {
-        onCheckedChange(e.target.checked);
-      }
-      if (props.onChange) {
-        props.onChange(e);
-      }
+      onCheckedChange?.(e.target.checked);
+      onChange?.(e);
     };
 
     return (
-      <div className={cn("toggle-wrapper font-sans text-[0.75rem]", className)}>
-        <style jsx>{`
-          /* --- LIGHT MODE STYLES (Neumorphic) --- */
-          .toggle-wrapper {
-             display: flex;
-             justify-content: center;
-             align-items: center;
-             position: relative;
-             border-radius: .5em;
-             padding: .125em;
-             background-image: linear-gradient(to bottom, #d5d5d5, #e8e8e8);
-             box-shadow: 0 1px 1px rgb(255 255 255 / .6);
-          }
-          :global(.dark) .toggle-wrapper {
-             /* DARK MODE OVERRIDE (Glass) */
-             background-image: none;
-             background-color: rgba(255,255,255,0.05);
-             border: 1px solid rgba(255,255,255,0.1);
-             box-shadow: 0 0 10px rgba(0,0,0,0.5);
-          }
-
-          .toggle-container {
-             display: flex;
-             align-items: center;
-             position: relative;
-             border-radius: .375em;
-             width: 3em;
-             height: 1.5em;
-             background-color: #e8e8e8;
-             box-shadow: inset 0 0 .0625em .125em rgb(255 255 255 / .2), inset 0 .0625em .125em rgb(0 0 0 / .4);
-             transition: background-color .4s linear;
-          }
-          :global(.dark) .toggle-container {
-             background-color: rgba(0,0,0,0.5);
-             box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
-          }
-
-          .toggle-checkbox:checked + .toggle-container {
-             background-color: #f3b519;
-          }
-          :global(.dark) .toggle-checkbox:checked + .toggle-container {
-             background-color: #f3b519; /* Keep gold or change to neon green/blue */
-             box-shadow: 0 0 15px #f3b519; /* Neon glow in dark mode */
-          }
-
-          .toggle-button {
-             display: flex;
-             justify-content: center;
-             align-items: center;
-             position: absolute;
-             left: .0625em;
-             border-radius: .3125em;
-             width: 1.375em;
-             height: 1.375em;
-             background-color: #e8e8e8;
-             box-shadow: inset 0 -.0625em .0625em .125em rgb(0 0 0 / .1), inset 0 -.125em .0625em rgb(0 0 0 / .2), inset 0 .1875em .0625em rgb(255 255 255 / .3), 0 .125em .125em rgb(0 0 0 / .5);
-             transition: left .4s;
-          }
-          :global(.dark) .toggle-button {
-             background-color: #333;
-             box-shadow: none;
-             border: 1px solid rgba(255,255,255,0.2);
-          }
-          
-          .toggle-checkbox {
-             appearance: none;
-             position: absolute;
-             z-index: 1;
-             border-radius: inherit;
-             width: 100%;
-             height: 100%;
-             opacity: 0;
-             cursor: pointer;
-          }
-          
-          .toggle-checkbox:checked + .toggle-container > .toggle-button {
-             left: 1.5625em;
-          }
-          .toggle-button-circles-container {
-             display: grid;
-             grid-template-columns: repeat(3, min-content);
-             gap: .125em;
-          }
-          :global(.dark) .toggle-button-circles-container {
-            display: none;
-          }
-          .toggle-button-circle {
-             border-radius: 50%;
-             width: .125em;
-             height: .125em;
-             background-image: radial-gradient(circle at 50% 0, #f5f5f5, #c4c4c4);
-          }
-        `}</style>
-
-        <input 
-          type="checkbox" 
-          className="toggle-checkbox" 
+      <span
+        className={cn(
+          "group/switch relative inline-flex h-[22px] w-[38px] shrink-0 items-center",
+          disabled && "opacity-50",
+          className
+        )}
+      >
+        <input
+          type="checkbox"
+          role="switch"
+          className="peer absolute inset-0 z-[1] m-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed [@media(pointer:coarse)]:-inset-[11px] [@media(pointer:coarse)]:h-[44px] [@media(pointer:coarse)]:w-[60px]"
           checked={checked}
           onChange={handleChange}
+          disabled={disabled}
           ref={ref}
           {...props}
         />
-        <div className="toggle-container">
-          <div className="toggle-button">
-             <div className="toggle-button-circles-container">
-              {[...Array(12)].map((_, i) => (
-                <div key={i} className="toggle-button-circle"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-full bg-[color:var(--qc-fill)] transition-colors duration-200",
+            // visionOS/iOS: açık anahtar sistem yeşili.
+            "peer-checked:bg-[color:var(--qc-toggle-on)]",
+            "peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--qc-focus)]"
+          )}
+        />
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute left-[2px] top-[2px] h-[18px] w-[18px] rounded-full bg-white",
+            "shadow-[0_0_0_0.5px_rgba(0,0,0,0.04),0_2px_4px_rgba(0,0,0,0.18)]",
+            "transition-transform duration-200 ease-in-out motion-reduce:transition-none",
+            "peer-checked:translate-x-[16px]"
+          )}
+        />
+      </span>
     )
   }
 )

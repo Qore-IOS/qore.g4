@@ -13,6 +13,7 @@ import type { Hospital, Depot } from '@/lib/types';
 import {
   AC, MLIco, MlCard, MlBtn, MlPill, MlPageHead, type Accent, type Mode,
 } from './ml-primitives';
+import { tint, accentInk } from '@/lib/accent-fill';
 
 const nameOf = (x: any) => x?.name || x?.ad || x?.stokAdi || '—';
 
@@ -49,7 +50,7 @@ const ChooserCard = ({ ico, title, sub, ac, onClick }: any) => {
   return (
     <button onClick={onClick} onPointerDown={() => setP(true)} onPointerUp={() => setP(false)} onPointerLeave={() => setP(false)}
       style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '30px 20px', borderRadius: 'var(--radius-lg)', background: 'linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%)', boxShadow: p ? 'var(--clay-press)' : 'var(--clay)', transition: 'transform 220ms var(--ease-fluid), box-shadow 220ms', transform: p ? 'translateY(2px) scale(0.98)' : 'none' }}>
-      <span style={{ width: 58, height: 58, borderRadius: 18, display: 'grid', placeItems: 'center', color: ac.primary, background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: 'var(--clay-flat)' }}><I s={28} /></span>
+      <span style={{ width: 58, height: 58, borderRadius: 18, display: 'grid', placeItems: 'center', color: accentInk(ac), background: 'radial-gradient(120% 120% at 30% 24%, #FFFFFF, #ECE4D4 82%)', boxShadow: 'var(--clay-flat)' }}><I s={28} /></span>
       <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink-1)' }}>{title}</div>
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-3)' }}>{sub}</div>
     </button>
@@ -108,7 +109,7 @@ export const MlSayim = ({ ac = AC, mode, go, onExit, onStartCount, onJoin, fire,
         <>
           <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
             <MlBtn variant={tab === 'new' ? 'primary' : undefined} ac={ac} onClick={() => setTab('new')}>Yeni Sayım</MlBtn>
-            <MlBtn ico="bell" ac={ac} onClick={() => setTab('invites')} style={tab === 'invites' ? { boxShadow: `inset 0 0 0 1.5px ${ac.primary}66`, color: ac.primary } : null}>Bekleyen Davetler{invitedCount ? ` (${invitedCount})` : ''}</MlBtn>
+            <MlBtn ico="bell" ac={ac} onClick={() => setTab('invites')} style={tab === 'invites' ? { boxShadow: `inset 0 0 0 1.5px ${tint(ac.primary, 0x66)}`, color: accentInk(ac) } : null}>Bekleyen Davetler{invitedCount ? ` (${invitedCount})` : ''}</MlBtn>
           </div>
 
           {tab === 'new' ? (
@@ -135,7 +136,7 @@ export const MlSayim = ({ ac = AC, mode, go, onExit, onStartCount, onJoin, fire,
                 const joined = me?.status === 'joined';
                 return (
                   <MlCard key={iv.id} pad={16} style={{ display: 'flex', alignItems: 'center', gap: 14, animation: `mlPopIn ${240 + i * 70}ms var(--ease-fluid)` }}>
-                    <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: ac.primary, background: `${ac.primary}16` }}>{iv.locationType === 'depot' ? <MLIco.building s={20} /> : <MLIco.flask s={20} />}</span>
+                    <span style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 12, display: 'grid', placeItems: 'center', color: accentInk(ac), background: `${tint(ac.primary, 0x16)}` }}>{iv.locationType === 'depot' ? <MLIco.building s={20} /> : <MLIco.flask s={20} />}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-1)' }}>{iv.locationName}</div>
                       <div style={{ fontSize: 12.5, color: 'var(--ink-2)', marginTop: 2 }}>{iv.createdByName} · {iv.participants?.length || 0} kişi</div>
@@ -162,7 +163,7 @@ export const MlSayim = ({ ac = AC, mode, go, onExit, onStartCount, onJoin, fire,
               <button key={l.id} onClick={() => onStartCount({ id: l.id, name: nameOf(l) }, chooser)}
                 style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 14, padding: '15px 18px', borderRadius: 'var(--radius)', background: 'linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%)', boxShadow: 'var(--clay)', animation: `mlPopIn ${200 + Math.min(i, 12) * 40}ms var(--ease-fluid)`, transition: 'transform 160ms var(--ease-fluid)' }}
                 onPointerDown={(e) => (e.currentTarget.style.transform = 'scale(0.99)')} onPointerUp={(e) => (e.currentTarget.style.transform = '')} onPointerLeave={(e) => (e.currentTarget.style.transform = '')}>
-                <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center', color: ac.primary, background: `${ac.primary}16` }}>{chooser === 'lab' ? <MLIco.flask s={19} /> : <MLIco.building s={19} />}</span>
+                <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center', color: accentInk(ac), background: `${tint(ac.primary, 0x16)}` }}>{chooser === 'lab' ? <MLIco.flask s={19} /> : <MLIco.building s={19} />}</span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink-1)' }}>{nameOf(l)}</span>
                 <MLIco.chevR s={18} />
               </button>
@@ -226,7 +227,7 @@ export const MlGecmis = ({ ac = AC, mode, onBack, onOpen, fire }: any) => {
       </div>
 
       <MlCard pad={16} style={{ marginBottom: 18 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12 }}><span style={{ color: ac.primary, display: 'inline-flex' }}><MLIco.filter s={17} /></span><span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-2)' }}>Filtreler</span></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12 }}><span style={{ color: accentInk(ac), display: 'inline-flex' }}><MLIco.filter s={17} /></span><span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-2)' }}>Filtreler</span></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {filters.map(f => { const I = MLIco[f.ic]; return (
             <button key={f.l} onClick={() => fire({ title: f.l + ' filtresi' })} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7, height: 40, padding: '0 15px', borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)', boxShadow: 'var(--clay-inset)', color: 'var(--ink-2)', fontSize: 13, fontWeight: 700 }}><I s={15} /> {f.l} <MLIco.chevD s={14} /></button>
@@ -245,13 +246,13 @@ export const MlGecmis = ({ ac = AC, mode, onBack, onOpen, fire }: any) => {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 <div onClick={() => onOpen?.(h.id)} style={{ flex: 1, minWidth: 0, cursor: onOpen ? 'pointer' : 'default' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
-                    <MlPill tone={h.kind === 'depot' ? 'accent' : 'blue'}>{h.kind === 'depot' ? <><MLIco.building s={12} /> DEPO</> : <><MLIco.flask s={12} /> LAB</>}</MlPill>
+                    <MlPill tone={h.kind === 'depot' ? 'accent' : 'blue'}>{h.kind === 'depot' ? <><MLIco.building s={12} /> Depo</> : <><MLIco.flask s={12} /> Lab</>}</MlPill>
                     <span style={{ fontSize: mobile ? 15 : 16.5, fontWeight: 800, color: 'var(--ink-1)', letterSpacing: '-0.01em' }}>{h.loc}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 9, flexWrap: 'wrap', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-2)' }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MLIco.calendar s={13} /> {h.date}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MLIco.user s={13} /> {h.user}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: ac.primary, fontWeight: 800 }}><MLIco.box s={13} /> {h.count} ürün</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: accentInk(ac), fontWeight: 800 }}><MLIco.box s={13} /> {h.count} ürün</span>
                   </div>
                   {h.brands.length > 0 && (
                     <div style={{ display: 'flex', gap: 7, marginTop: 11, flexWrap: 'wrap' }}>
@@ -259,7 +260,7 @@ export const MlGecmis = ({ ac = AC, mode, onBack, onOpen, fire }: any) => {
                     </div>
                   )}
                 </div>
-                <button onClick={() => del(h)} aria-label="Sil" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: 'var(--danger)', background: 'var(--surface-2)', boxShadow: 'var(--clay-flat)' }}><MLIco.trash s={17} /></button>
+                <button onClick={() => del(h)} aria-label="Sil" style={{ all: 'unset', cursor: 'pointer', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: 'var(--qc-danger-ink)', background: 'var(--surface-2)', boxShadow: 'var(--clay-flat)' }}><MLIco.trash s={17} /></button>
               </div>
             </MlCard>
           ))}
@@ -288,22 +289,22 @@ export const MlToplu = ({ ac = AC, mode, go, onStartCount, fire, hospitals }: an
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0 4px 12px' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-2)' }}>{sel.size} / {labs.length} seçildi</span>
-        <button onClick={() => setSel(allSel ? new Set() : new Set(labs.map(l => l.id)))} style={{ all: 'unset', cursor: 'pointer', color: ac.primary, fontSize: 13.5, fontWeight: 800 }}>{allSel ? 'Seçimi Temizle' : 'Tümünü Seç'}</button>
+        <button onClick={() => setSel(allSel ? new Set() : new Set(labs.map(l => l.id)))} style={{ all: 'unset', cursor: 'pointer', color: accentInk(ac), fontSize: 13.5, fontWeight: 800 }}>{allSel ? 'Seçimi Temizle' : 'Tümünü Seç'}</button>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {shown.map((l, i) => {
           const on = sel.has(l.id);
           return (
-            <button key={l.id} onClick={() => toggle(l.id)} style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 14, padding: '15px 18px', borderRadius: 'var(--radius)', background: on ? `linear-gradient(180deg, ${ac.accent}1e, ${ac.primary}14)` : 'linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%)', boxShadow: on ? `var(--clay), inset 0 0 0 1.5px ${ac.primary}` : 'var(--clay)', animation: `mlPopIn ${180 + Math.min(i, 12) * 40}ms var(--ease-fluid)`, transition: 'box-shadow 200ms' }}>
+            <button key={l.id} onClick={() => toggle(l.id)} style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 14, padding: '15px 18px', borderRadius: 'var(--radius)', background: on ? `linear-gradient(180deg, ${tint(ac.accent, 0x1e)}, ${tint(ac.primary, 0x14)})` : 'linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%)', boxShadow: on ? `var(--clay), inset 0 0 0 1.5px ${ac.primary}` : 'var(--clay)', animation: `mlPopIn ${180 + Math.min(i, 12) * 40}ms var(--ease-fluid)`, transition: 'box-shadow 200ms' }}>
               <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', background: on ? `radial-gradient(circle at 30% 30%, ${ac.accent}, ${ac.primary})` : 'var(--surface-2)', boxShadow: on ? `0 4px 9px -3px ${ac.glow}` : 'var(--clay-inset)', border: on ? 'none' : '2px solid var(--ink-3)', boxSizing: 'border-box' }}>{on && <MLIco.check s={15} />}</span>
-              <span style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 10, display: 'grid', placeItems: 'center', color: ac.primary, background: `${ac.primary}16` }}><MLIco.flask s={17} /></span>
+              <span style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 10, display: 'grid', placeItems: 'center', color: accentInk(ac), background: `${tint(ac.primary, 0x16)}` }}><MLIco.flask s={17} /></span>
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink-1)' }}>{nameOf(l)}</span>
             </button>
           );
         })}
         {shown.length === 0 && <EmptyBox ico="flask" text="Laboratuvar bulunamadı" />}
       </div>
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
+      <div style={{ position: 'fixed', left: 'var(--qc-nav-w, 0px)', right: 0, bottom: 0, zIndex: 40, padding: mobile ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '12px 24px 16px', background: 'linear-gradient(0deg, var(--bg-0) 72%, transparent)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderRadius: 'var(--radius-lg)', background: 'linear-gradient(180deg, var(--surface-hi), var(--surface-2))', boxShadow: '0 -8px 24px -12px rgba(150,128,96,0.4), var(--clay)' }}>
           <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>{sel.size} laboratuvar seçildi</span>
           <MlBtn ico="download" ac={ac} onClick={() => fire({ title: 'Excel şablonu indiriliyor' })}>Şablon</MlBtn>

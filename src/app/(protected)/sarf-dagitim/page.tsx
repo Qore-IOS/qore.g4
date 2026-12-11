@@ -77,7 +77,7 @@ const ClinicCard = ({
             display: 'inline-flex', alignItems: 'center', gap: 7, alignSelf: 'flex-start',
             padding: '6px 12px', borderRadius: 'var(--sarf-radius-pill)',
             background: 'var(--sarf-surface-2)', boxShadow: 'var(--sarf-clay-inset)',
-            fontSize: 12, fontWeight: 700, color: SARF_AC.primary,
+            fontSize: 12, fontWeight: 700, color: SARF_AC.ink,
           }}>
             <IconQr /> Mahal QR
           </span>

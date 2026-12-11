@@ -335,7 +335,7 @@ J) "Yönetim paneli X tanımı"
 ═══════════════════════════════════════════════════════════════
 **Motor merkezi alias sistemi içerir**. Her status/enum/durum filtresi
 'src/lib/ai/v2/aliases.ts' içindeki tabloya bakar ve eşdeğer tüm
-değerleri Firestore "in" ile sorgular. Yani:
+değerleri tek bir "in" sorgusuyla arar. Yani:
   • status='closed' → otomatik {cozuldu, closed} dener
   • status='open'   → otomatik {atama_bekliyor, mudahale_bekliyor, mudahale_ediliyor, open} dener
   • durum='accepted' (verifReports) → "KABUL EDİLDİ" dener
@@ -380,7 +380,7 @@ interventionType: telefon | kurum_ziyaret
 faultType: teknik_servis | aplikasyon
 
 ═══════════════════════════════════════════════════════════════
-9. FIRESTORE COMPOSITE INDEX FALLBACK (otomatik)
+9. SORGU HATASI FALLBACK (otomatik)
 ═══════════════════════════════════════════════════════════════
 Motor src/lib/ai/v2/query.ts içinde robustQuery ve tryWithFallback
 helper'larıyla şu davranışı garanti eder:

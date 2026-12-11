@@ -167,7 +167,7 @@ export default function HareketsizStokRaporuPanel() {
             return res;
         };
 
-        const codeChunks = chunk(Array.from(selectedStockCodes), 30); // Firestore `in` query limit
+        const codeChunks = chunk(Array.from(selectedStockCodes), 30); // `in` query chunk size
         const docsToDelete: string[] = [];
 
         for (const chunk of codeChunks) {

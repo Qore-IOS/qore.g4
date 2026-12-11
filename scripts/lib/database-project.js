@@ -1,3 +1,4 @@
-const {db}=require('../db/script-store.cjs');
-function initAdmin(){if(!process.env.APP_BASE_URL)throw new Error('APP_BASE_URL is required');return {db,projectId:'workspace'};}
-module.exports={initAdmin,resolveProjectId:()=> 'workspace'};
+const store=require('../db/script-store.cjs');
+/** Shared entry point for maintenance scripts: checks APP_BASE_URL and returns the document client. */
+function connectDatabase(){return {db:store.connect(),projectId:'workspace'};}
+module.exports={connectDatabase,resolveProjectId:()=> 'workspace'};

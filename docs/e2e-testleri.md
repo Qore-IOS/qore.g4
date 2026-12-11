@@ -15,38 +15,39 @@ otomatik yanıtlar.
 ## Nasıl koşar
 
 ```bash
-npm run test:e2e
+pnpm test:e2e
 ```
 
-Zincir:
+Zincir (`playwright.config.ts`):
 
 ```
-firebase emulators:exec --config firebase.e2e.json --project qore-e2e
-  ├─ Firestore (8080) + Auth (9099) emülatörlerini kaldırır
-  ├─ FIRESTORE_EMULATOR_HOST / FIREBASE_AUTH_EMULATOR_HOST'u ortama yazar
-  ├─ node tests/e2e/seed.js      → temel veriyi tohumlar
-  └─ playwright test
-       └─ webServer: next dev    → uygulamayı emülatör bayrağıyla başlatır
+playwright test
+  ├─ webServer: pnpm db:local && next dev -p 9002 --hostname 127.0.0.1
+  │    └─ QORE_LOCAL_DATABASE=/tmp/qore-e2e-db (veya E2E_DATABASE_DIR)
+  │       → izole yerel PostgreSQL (PGlite) dizini
+  ├─ globalSetup: tests/e2e/setup.ts → seed.js temel veriyi tohumlar
+  └─ specs/*.spec.ts
 ```
 
-Emülatör kabuğu dışarıda olduğu için tohumlama, uygulama ve testler **aynı**
-emülatöre bakar. Koşu bitince emülatör kapanır ve veri kaybolur.
+Tohumlama, uygulama ve testler **aynı** loopback API'ye
+(`APP_BASE_URL=http://127.0.0.1:9002`) ve aynı yerel SQL dizinine bakar.
 
 ### Ön koşullar
 
 | Gereksinim | Not |
 |---|---|
-| Java | Firestore emülatörü için (`java -version`) |
-| `firebase-tools` | `devDependencies`'te; `npx firebase` ile çağrılır |
+| Node 22 + pnpm | `pnpm install --frozen-lockfile` |
 | `@playwright/test` | `devDependencies`'te |
 | Tarayıcı | `npx playwright install chromium` (CI'da bu yapılır) |
+
+Java, emülatör veya bulut kimlik bilgisi gerekmez.
 
 **Hazır tarayıcı taşıyan ortamlar** (bazı geliştirme/ajan konteynerleri) için
 kaçış kapısı vardır — orada `playwright install` çalıştırmak yerine ikiliyi
 gösterin:
 
 ```bash
-PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e
+PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test:e2e
 ```
 
 Bu değişken CI'da **tanımsızdır**; orada Playwright kendi sürümüne birebir uyan
@@ -54,40 +55,34 @@ tarayıcıyı indirir ve kullanır.
 
 ## Üretim verisi güvenliği
 
-Testler gerçek Firebase projesine hiçbir koşulda dokunamaz:
+Testler canlı Neon veritabanına hiçbir koşulda dokunamaz:
 
-1. `tests/e2e/seed.js`, `FIRESTORE_EMULATOR_HOST` tanımlı değilse **çalışmayı
-   reddeder** ve hata fırlatır.
-2. `tests/e2e/firestore.ts` aynı kontrolü yapar.
-3. İstemci SDK'sı yalnızca `NEXT_PUBLIC_FIREBASE_EMULATOR === '1'` iken
-   emülatöre bağlanır; bu değişken `.env` dosyalarında **bulunmaz**, sadece
-   `playwright.config.ts` içindeki `webServer.env`'den gelir.
-4. Admin SDK, `FIRESTORE_EMULATOR_HOST` varsa kimlik bilgisi olmadan
-   `projectId` ile başlatılır — üretim kimlik bilgisiyle asla karışmaz.
+1. `webServer.env` yalnızca `QORE_LOCAL_DATABASE` verir; `DATABASE_URL`
+   tanımlanmaz. Yerel seçenek üretimde etkinleştirilemez.
+2. `tests/e2e/seed.js`, `APP_BASE_URL` loopback (`127.0.0.1`/`localhost`)
+   değilse **çalışmayı reddeder**.
+3. `tests/e2e/fixtures.ts` aynı kontrolü yapar.
+4. Testler dış alıcılara e-posta/WhatsApp göndermez; cron ucu kendi
+   `CRON_SECRET`'ı olmadan 401/503 döner (`database.spec.ts` bunu doğrular).
 
 ## Şirket kapsamı — en kritik ayar
 
-Firestore kuralları `request.auth.token.companyId` ile doküman `companyId`sini
-karşılaştırır. Tohumlanan her doküman `E2E_COMPANY_ID` taşır ve kullanıcıya
-**aynı** değer özel talep (custom claim) olarak yazılır.
-
-İkisi ayrışırsa uygulama açılır ama her sorgu `permission-denied` alır — ve bu
-testte "veri yok" gibi görünür, "yetki hatası" gibi değil. Bu yüzden ikisi tek
-yerden (`seed.js`) gelir.
-
-Kurallar emülatörde **gerçekten uygulanır**: `firebase.e2e.json`, kök
-`firebase.json` ile aynı `firestore.rules` dosyasını gösterir. Tohumlama Admin
-SDK ile kuralları bypass eder; uygulamanın istemci SDK'sıyla okuyabilmesi
-kuralların doğru olduğunun kanıtıdır.
+Uygulamada giriş yoktur; paylaşılan çalışma alanı kimliği
+(`src/lib/workspace.ts`) `__legacy__` şirket kapsamıyla çalışır. Tohumlanan
+her doküman **aynı** kapsamı (`COMPANY_ID`) taşır. İkisi ayrışırsa uygulama
+açılır ama paneller boş kalır — ve bu testte "veri yok" gibi görünür. Bu yüzden
+kapsam tek yerden (`seed.js`) gelir.
 
 ## Yapı
 
 ```
 tests/e2e/
-  seed.js          Emülatör tohumlaması + testlerin paylaştığı sabitler
+  setup.ts         globalSetup — seed.js'i çalıştırır
+  seed.js          Yerel veritabanı tohumlaması + testlerin paylaştığı sabitler
   helpers.ts       girisYap, barkodOkut, panelHazir
-  firestore.ts     Admin SDK ile aranjman ve doğrulama
+  fixtures.ts      Doğrudan veriyle (loopback /api/data) aranjman ve doğrulama
   specs/
+    database.spec.ts        /api/data yaz-oku-say-sil, sağlık ve cron yetkisi
     oturum.spec.ts          Duman testi — yığın ayakta mı?
     direkt-transfer.spec.ts Stok yaşam döngüsü (Faz 4 · dilim 01)
 ```
@@ -97,12 +92,11 @@ tests/e2e/
 **Aranjman UI'dan yapılmaz.** Bir lotu depoya koymak için mal kabul ekranı
 kullanılırsa, transfer testi mal kabul ekranına bağımlı hâle gelir; biri
 kırılınca ikisi birden kırmızıya döner ve hata nereden geliyor belli olmaz.
-Aranjman ve doğrulama Admin SDK ile yapılır, arada kalan tek şey test edilen
-akıştır.
+Aranjman ve doğrulama doğrudan veriyle (`fixtures.ts`) yapılır, arada kalan
+tek şey test edilen akıştır.
 
-**Doğrulama ekrandan değil veriden yapılır.** Transfer yazımı arka planda
-("fire and forget") yürür; ekranda "başarılı" yazması stoğun taşındığı anlamına
-gelmez. Testler `expect.poll` ile Firestore belgesinin gerçekten
+**Doğrulama ekrandan değil veriden yapılır.** Ekranda "başarılı" yazması
+stoğun taşındığı anlamına gelmez. Testler `expect.poll` ile belgenin gerçekten
 `isShipped: true` ve `hedefKurumId` almış olmasını bekler.
 
 **Barkod gerçek yoldan okutulur.** Uygulama fiziksel okuyucuyu klavye olayı
@@ -113,31 +107,6 @@ karakterleri tuş tuş yazıp Enter'a basar.
 **Sabit bekleme yok.** Paneller açılışta "hazırlanıyor" durumunda kalır ve erken
 yapılan tıklama sessizce kaybolur (bkz. direkt transfer `transferDataReady`).
 Testler gerçek hazır sinyalini bekler, `waitForTimeout` kullanmaz.
-
-## Tuzak: emülatör bağlantısı bir kereden fazla kurulmamalı
-
-Kurulum sırasında yakalanan, teşhisi zor bir hata:
-
-```
-FIRESTORE (11.10.0) INTERNAL ASSERTION FAILED: Unexpected state (ID: b815)
-```
-
-Next.js geliştirme sunucusu `src/lib/firebase.ts`'i sıcak yeniden yükleme
-sırasında yeniden değerlendirir. `getApps()` koruması uygulamanın yeniden
-başlatılmasını önler ama `getFirestore(app)` **aynı örneği** döndürür ve
-`connectFirestoreEmulator` o örnek üzerinde ikinci kez çağrılır. SDK'nın iç
-durumu bozulur.
-
-Belirti sinsidir: **ilk sorgu geçer, sonrakiler sessizce boş döner.** Pratikte
-depolar yükleniyor ama laboratuvarlar yüklenmiyordu; panelde "laboratuvar yok"
-gibi görünüyordu, bir bağlantı hatası gibi değil. Bir kural/kapsam sorunu
-sanılıp saatler harcanabilirdi.
-
-Çözüm `globalThis` üzerinde tek seferlik bir bayrak. Üretimi etkilemez —
-orada `EMULATOR_MODE` kapalı olduğu için bağlantı hiç kurulmaz.
-
-Aynı sebeple emülatör kipinde **Analytics de atlanır**: emülatörü yoktur,
-Google'a çıkmaya çalışır ve testlerde "Failed to fetch" gürültüsü üretir.
 
 ## Testlerin tutunma noktaları
 
@@ -156,8 +125,7 @@ kırılması davranışın değiştiğini göstermeli, seçicinin eskidiğini de
 
 | Koleksiyon | İçerik |
 |---|---|
-| Auth | `e2e@qore.test` · özel talep `companyId` |
-| `users` | admin rolü, tüm panel yetkileri |
+| `users` | personel kaydı (`e2e@qore.test`, admin rolü); kimlik doğrulama hesabı değildir |
 | `depots` | E2E Merkez Depo |
 | `hospitals` | E2E Laboratuvar (`consumptionTrackingEnabled`, `fefoEnabled`) |
 | `productCodes` | biri seri takipli, biri lot takipli — iki kod yolu da kapsansın |
@@ -178,7 +146,7 @@ pozisyon 23-32   seri                   10 hane
 
 Plan beş kritik akışın E2E ile kayıtlı olmasını istiyor. Durum:
 
-- [x] **Altyapı** — emülatör, tohumlama, oturum, şirket kapsamı (3 test yeşil)
+- [x] **Altyapı** — yerel PostgreSQL, tohumlama, çalışma alanı, şirket kapsamı, veri API'si
 - [~] Direkt transfer — depodan laboratuvara (yazıldı, `fixme`; aşağıya bakınız)
 - [ ] Mal kabul — barkodla stok girişi
 - [ ] Laboratuvar ürün kullanımı
@@ -186,22 +154,24 @@ Plan beş kritik akışın E2E ile kayıtlı olmasını istiyor. Durum:
 
 Kalan akışlar, ilgili dilimler taşınmadan **önce** yazılmalıdır.
 
-### Açık kalan: hedef laboratuvar seçicisi emülatörde devre dışı
+### Açık kalan: hedef laboratuvar seçicisi devre dışı
 
-Transfer testi hedef laboratuvarı seçemiyor. Panel `disabled={hospitals.length === 0}`
+> Aşağıdaki teşhis eski belge deposu emülatörü döneminde yapıldı. Yerel
+> PostgreSQL ortamında yeniden değerlendirilmeli; test hâlâ `fixme`.
+
+Transfer testi hedef laboratuvarı seçemiyordu. Panel `disabled={hospitals.length === 0}`
 diyor, yani `useHospitals()` boş dönüyor. Şunlar **elendi** — hepsi tek tek
 doğrulandı, tekrar denenmesine gerek yok:
 
 | Şüpheli | Sonuç |
 |---|---|
-| Veri yok mu? | `hospitals/e2e-lab` tohumlanıyor, `companyId='e2e-co'` — emülatörden okunarak doğrulandı |
-| Kurallar mı engelliyor? | `@firebase/rules-unit-testing` ile aynı özel talep altında liste **okunabiliyor** (1 belge) |
+| Veri yok mu? | `hospitals/e2e-lab` tohumlanıyordu — veriden okunarak doğrulandı |
+| Kurallar mı engelliyor? | Eski erişim kuralları altında liste **okunabiliyordu** (1 belge); artık kural katmanı yok |
 | Şirket kapsamı mı bozuk? | Aynı kapsamla `depots` yükleniyor; kaynak depo seçicisi "E2E Merkez Depo" gösteriyor |
 | Hook gölgelenmesi mi? | Tek bir `useHospitals` tanımı var, panel doğru import ediyor |
-| SDK durumu mu bozuk? | `INTERNAL ASSERTION FAILED (b815)` düzeltildi; konsol temiz, `permission-denied` yok |
 
 **Kalan şüpheli:** React Query'nin `['hospitals', companyId, …]` anahtarını,
-şirket talebi (custom claim) yerleşmeden önce boş sonuçla önbelleğe alması —
+şirket kapsamı yerleşmeden önce boş sonuçla önbelleğe alması —
 `staleTime` bir saat olduğu için sonuç o koşu boyunca boş kalır. `useDepots`
 aynı yapıda olduğu hâlde etkilenmemesi, sorunun bir YARIŞ DURUMU olduğunu
 düşündürüyor; bu da neden depoların yüklenip laboratuvarların yüklenmediğini

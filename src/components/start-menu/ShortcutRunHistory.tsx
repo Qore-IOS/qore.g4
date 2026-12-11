@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, addDoc, limit, onSnapshot, orderBy, query as firestoreQuery, serverTimestamp, where } from '../../lib/data/client';
+import { collection, addDoc, limit, onSnapshot, orderBy, query as documentQuery, serverTimestamp, where } from '../../lib/data/client';
 import { AlertCircle, FileText, Play, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -146,7 +146,7 @@ export function ShortcutRunHistory({ compact = false }: { compact?: boolean }) {
       setRuns([]);
       return;
     }
-    const runsQuery = firestoreQuery(collection(db, 'shortcutRuns'), where('createdByUid', '==', currentUser.uid), orderBy('createdAt', 'desc'), limit(compact ? 5 : 30));
+    const runsQuery = documentQuery(collection(db, 'shortcutRuns'), where('createdByUid', '==', currentUser.uid), orderBy('createdAt', 'desc'), limit(compact ? 5 : 30));
     return onSnapshot(runsQuery, (snapshot) => setRuns(snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Omit<ShortcutRun, 'id'>) }))));
   }, [compact, currentUser?.uid]);
 
@@ -155,7 +155,7 @@ export function ShortcutRunHistory({ compact = false }: { compact?: boolean }) {
       setShortcuts([]);
       return;
     }
-    const shortcutsQuery = firestoreQuery(collection(db, 'shortcuts'), where('createdByUid', '==', currentUser.uid), orderBy('createdAt', 'desc'), limit(100));
+    const shortcutsQuery = documentQuery(collection(db, 'shortcuts'), where('createdByUid', '==', currentUser.uid), orderBy('createdAt', 'desc'), limit(100));
     return onSnapshot(shortcutsQuery, (snapshot) => setShortcuts(snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Omit<SavedShortcut, 'id'>) }))));
   }, [currentUser?.uid]);
 
@@ -166,7 +166,7 @@ export function ShortcutRunHistory({ compact = false }: { compact?: boolean }) {
       return;
     }
     const unsubscribers = runIds.map((runId) => {
-      const logsQuery = firestoreQuery(collection(db, 'shortcutRunLogs'), where('runId', '==', runId), orderBy('createdAt', 'desc'), limit(8));
+      const logsQuery = documentQuery(collection(db, 'shortcutRunLogs'), where('runId', '==', runId), orderBy('createdAt', 'desc'), limit(8));
       return onSnapshot(logsQuery, (snapshot) => {
         setLogs((prev) => {
           const rest = prev.filter((log) => log.runId !== runId);

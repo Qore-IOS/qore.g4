@@ -286,7 +286,7 @@ test('doc.irsaliyeNo çevrilmiş değeri taşır, ham form numarasını değil',
 // --- Form numarası → irsaliye no dönüşümü ------------------------------------
 // Sıra numarası farklıysa dönüşüm de farklı irsaliye numarası üretir. Sıranın
 // KİM tarafından tekilleştirileceği ayrı bir konu: şirket bazlı sayaç denendi
-// ama Firestore list kuralına takıldı ve geri alındı (bkz. ORACLE-IRSALIYE.md).
+// ama eski belge deposunun liste erişim kuralına takıldı ve geri alındı (bkz. ORACLE-IRSALIYE.md).
 
 test('farklı sıra numarası farklı irsaliye numarası üretir', () => {
   const batuhan = ceomedIrsaliyeNo('BT-T0042');
@@ -301,7 +301,7 @@ test('AÇIK RİSK: aynı baş harf + aynı sıra = aynı irsaliye numarası', ()
   // Sayaç kullanıcı bazlı olduğu için iki personel de kendi sayacında 42'ye
   // ulaşırsa aynı numarayı üretir. Ceomed mükerrer numarayı REDDEDİYOR
   // (sahada gözlendi), yani ikincisinin irsaliyesi gönderilemez.
-  // Çözüm bekliyor; şirket bazlı sayaç denemesi kural hatası verdi.
+  // Çözüm bekliyor; şirket bazlı sayaç denemesi eski erişim kuralına takılmıştı.
   assert.equal(ceomedIrsaliyeNo('BT-T0042'), ceomedIrsaliyeNo('BT-T0042'));
 });
 
@@ -316,8 +316,9 @@ test('AÇIK RİSK: aynı baş harf + aynı sıra = aynı irsaliye numarası', ()
 // Kullanmayı denedik (#1825) ve üretim durdu. Yeni sayaç dokümanı hiçbir
 // kullanıcıda mevcut olmadığı için ilk okuma `permission-denied` aldı;
 // `inCompany()` kuralı var olmayan belgeye okuma izni vermiyor. #1837 ile geri
-// alındı. Devam etmek için önce firestore.rules'da var olmayan belgeye get izni
-// verilmeli ve o kural CANLIYA ÇIKMALI.
+// alındı. O erişim kuralı PostgreSQL geçişiyle ortadan kalktı (veri /api/data
+// üzerinden okunur); şirket bazlı sayaca geçiş artık kural değişikliği
+// gerektirmez ama ayrı bir değişiklik olarak doğrulanmalıdır.
 //
 // Bu testler o gün gelene kadar hedefi ve nedenini yaşatıyor.
 // ---------------------------------------------------------------------------

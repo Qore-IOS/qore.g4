@@ -56,7 +56,7 @@ const APP = path.join(SRC, 'app');
  */
 const KOK_DOSYALAR = [
   'src/hooks/use-dock.ts',
-  'src/components/dock.tsx',
+  'src/components/shell/GlassSidebar.tsx',
   'src/lib/shortcuts/catalog.ts',
   'src/components/start-menu/data.ts',
   'src/components/start-menu/StartMenu.tsx',
@@ -69,7 +69,7 @@ const KOK_DOSYALAR = [
 /** Menü kaydı sayılanlar — sınıflandırmada "MENÜ" etiketi için. */
 const MENU_KAYNAKLARI = new Set([
   'src/hooks/use-dock.ts',
-  'src/components/dock.tsx',
+  'src/components/shell/GlassSidebar.tsx',
   'src/lib/shortcuts/catalog.ts',
   'src/components/start-menu/data.ts',
   'src/components/start-menu/StartMenu.tsx',
@@ -89,8 +89,8 @@ const HARIC_DIZIN = new Set(['api']);
 const NEXT_OZEL = /(^|\/)(route|template|loading|error|global-error|not-found|default|middleware|instrumentation|opengraph-image|icon|apple-icon|sitemap|robots|manifest)\.(ts|tsx)$/;
 
 /**
- * `src/` dışından import edilen dosyalar da canlıdır: testler, Cloud Functions
- * ve betikler uygulama modüllerini kullanır. Bu ağaçlar taranıp bağımlılıkları
+ * `src/` dışından import edilen dosyalar da canlıdır: testler, arka plan işleri
+ * (`src/lib/jobs`) ve betikler uygulama modüllerini kullanır. Bu ağaçlar taranıp bağımlılıkları
  * köke eklenir.
  */
 const DIS_TUKETICILER = ['tests', 'functions/src', 'scripts', 'terminal-app', 'desktop'];

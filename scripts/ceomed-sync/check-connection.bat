@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================================
-REM Firestore baglanti tanisi.
+REM Uygulama veri API'si baglanti tanisi.
 REM
 REM Worker "PERMISSION_DENIED" verdiginde calistirin. .env dosyasini worker'in
 REM kullandigi YONTEMLE ayni sekilde yukler, boylece worker'in gordugu ortamin
@@ -34,7 +34,7 @@ REM Cikti hem ekrana hem dosyaya: pencere kapanirsa ya da hata uzunsa geriye
 REM bakilacak bir yer kalsin. Cift tiklamayla calistirildiginda pencere is biter
 REM bitmez kapaniyordu ve operator hicbir sey goremiyordu.
 set "LOG=%~n0.log"
-node check-firestore.js %* > "%LOG%" 2>&1
+node check-connection.js %* > "%LOG%" 2>&1
 set RC=%ERRORLEVEL%
 type "%LOG%"
 echo.

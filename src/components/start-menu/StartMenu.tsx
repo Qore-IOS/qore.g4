@@ -23,10 +23,11 @@ import {
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import { spring } from '@/lib/motion';
 import { useAuth } from '@/contexts/auth-context';
 import { useAI } from '@/contexts/ai-context';
 import { useStartMenu } from '@/contexts/start-menu-context';
-import { addDoc, collection, limit, onSnapshot, orderBy, query as firestoreQuery, serverTimestamp, updateDoc, doc, where, getDocs } from '../../lib/data/client';
+import { addDoc, collection, limit, onSnapshot, orderBy, query as documentQuery, serverTimestamp, updateDoc, doc, where, getDocs } from '../../lib/data/client';
 import { toast } from 'sonner';
 import { db } from '../../lib/data/client';
 
@@ -46,15 +47,16 @@ const SURFACE =
 const SECTION_LABEL =
   'text-[11.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground';
 const SEE_ALL =
-  'text-[12.5px] font-semibold text-orange-600 dark:text-orange-400 inline-flex items-center gap-0.5 hover:opacity-80 transition';
+  'text-[12.5px] font-semibold text-[color:var(--qc-accent-fill)] dark:text-[color:var(--qc-accent)] inline-flex items-center gap-0.5 hover:opacity-80 transition';
 const FIELD =
   'bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/10 shadow-[inset_2px_2px_6px_rgba(150,160,180,0.22),inset_-2px_-2px_6px_rgba(255,255,255,0.55)] dark:shadow-[inset_2px_2px_6px_rgba(0,0,0,0.4)]';
 const TILE =
   'bg-white dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] shadow-[0_5px_16px_-8px_rgba(20,28,50,0.35)] dark:shadow-none';
 const ROW =
   'flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-left transition hover:bg-black/[0.04] dark:hover:bg-white/[0.06]';
-/** On-brand orange gradient — the app's primary identity (hue ~35). */
-const BRAND = 'bg-gradient-to-br from-[#f99a52] to-[#f06f2c]';
+/** On-brand accent fill — the app primary identity (bronze). */
+// Marka vurgusu uygulamanın bronz dolgusudur (beyaz metinle 4.70:1).
+const BRAND = 'bg-[color:var(--qc-accent-fill)] bg-[image:var(--qc-accent-glass)] shadow-[var(--qc-accent-glass-shadow)]';
 
 /**
  * Henüz yayında olmayan alanları bulanıklaştırıp "Çok Yakında" rozetiyle
@@ -67,7 +69,7 @@ function ComingSoon({ children, label = 'Çok Yakında' }: { children: React.Rea
         {children}
       </div>
       <div className="absolute inset-0 grid place-items-center rounded-2xl bg-white/25 dark:bg-black/25">
-        <span className="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold tracking-wide text-white shadow-[0_8px_18px_-8px_rgba(240,111,44,.9)] bg-gradient-to-br from-[#f99a52] to-[#f06f2c]">
+        <span className="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold tracking-wide text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)] bg-[color:var(--qc-accent-fill)]">
           {label}
         </span>
       </div>
@@ -138,7 +140,7 @@ function renderEmphasis(text: string) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((seg, i) => {
     if (seg.startsWith('**') && seg.endsWith('**')) {
       return (
-        <b key={i} className="font-bold text-orange-600 dark:text-orange-400">
+        <b key={i} className="font-bold text-[color:var(--qc-accent-fill)] dark:text-[color:var(--qc-accent)]">
           {seg.slice(2, -2)}
         </b>
       );
@@ -204,7 +206,7 @@ export function StartMenu() {
       setSavedShortcuts([]);
       return;
     }
-    const shortcutsQuery = firestoreQuery(
+    const shortcutsQuery = documentQuery(
       collection(db, 'shortcuts'),
       where('createdByUid', '==', currentUser.uid),
       orderBy('createdAt', 'desc'),
@@ -288,7 +290,7 @@ export function StartMenu() {
   };
 
   const showLastRunLog = async (shortcut: SavedShortcut) => {
-    const runsQuery = firestoreQuery(collection(db, 'shortcutRuns'), where('shortcutId', '==', shortcut.id), orderBy('createdAt', 'desc'), limit(1));
+    const runsQuery = documentQuery(collection(db, 'shortcutRuns'), where('shortcutId', '==', shortcut.id), orderBy('createdAt', 'desc'), limit(1));
     const runs = await getDocs(runsQuery);
     if (runs.empty) {
       toast.info('Bu kestirme için çalışma logu yok.');
@@ -397,6 +399,11 @@ export function StartMenu() {
   const role = currentUserProfile?.role?.replace(/_/g, ' ');
 
   const summary = PLACEHOLDER_DAILY_SUMMARY;
+  // Masaüstü kenar çubuğu varken menü onun başlığına bağlıdır (globals.css).
+  const fromSidebar =
+    typeof document !== 'undefined' &&
+    document.documentElement.dataset.qcNav === 'sidebar' &&
+    window.innerWidth >= 768;
 
   return (
     <AnimatePresence>
@@ -417,7 +424,7 @@ export function StartMenu() {
               horizontal centering can't be clobbered by framer-motion's own
               transform (which is why it drifted right before). */}
           <div
-            className="fixed inset-x-0 flex justify-center px-3 pointer-events-none"
+            className="qc-startmenu-anchor fixed inset-x-0 flex justify-center px-3 pointer-events-none"
             style={{
               bottom: 'calc(var(--dock-gap) + var(--dock-h) + 12px)',
               zIndex: 510,
@@ -427,10 +434,11 @@ export function StartMenu() {
               role="dialog"
               aria-modal="true"
               aria-label="Başlat menüsü"
-              initial={{ opacity: 0, y: 18, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 18, scale: 0.985 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              // Kenar çubuğunda başlıktan (sol üst), dock'ta alttan doğar (§7).
+              initial={fromSidebar ? { opacity: 0, x: -14, scale: 0.985 } : { opacity: 0, y: 18, scale: 0.985 }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              exit={fromSidebar ? { opacity: 0, x: -14, scale: 0.985 } : { opacity: 0, y: 18, scale: 0.985 }}
+              transition={spring.snappy}
               className={cn(
                 'pointer-events-auto w-[min(96vw,900px)] rounded-[24px] p-3.5 flex flex-col gap-2.5 overflow-y-auto',
                 SURFACE,
@@ -451,7 +459,7 @@ export function StartMenu() {
                     'grid place-items-center h-8 w-8 rounded-xl text-white shrink-0',
                     BRAND,
                   )}
-                  style={{ boxShadow: '0 6px 13px -4px rgba(240,111,44,0.7)' }}
+                  style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.14)' }}
                   aria-label="Qore AI'ya sor"
                 >
                   <Sparkles className="h-[17px] w-[17px]" />
@@ -553,12 +561,12 @@ export function StartMenu() {
                         'grid place-items-center h-9 w-9 rounded-xl text-white shrink-0',
                         BRAND,
                       )}
-                      style={{ boxShadow: '0 8px 16px -6px rgba(240,111,44,.7)' }}
+                      style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.14)' }}
                     >
                       <Sparkles className="h-[18px] w-[18px]" />
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[11px] font-bold uppercase tracking-wide text-orange-600 dark:text-orange-400">
+                      <div className="text-[11px] font-bold uppercase tracking-wide text-[color:var(--qc-accent-fill)] dark:text-[color:var(--qc-accent)]">
                         {summary.eyebrow}
                       </div>
                       <p className="mt-0.5 text-[13.5px] font-semibold leading-snug text-foreground">
@@ -575,7 +583,7 @@ export function StartMenu() {
                               a.variant === 'primary'
                                 ? cn(
                                     BRAND,
-                                    'text-white shadow-[0_9px_18px_-7px_rgba(240,111,44,.8)]',
+                                    'text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]',
                                   )
                                 : cn(TILE, 'text-foreground'),
                             )}
@@ -644,7 +652,7 @@ export function StartMenu() {
                         type="button"
                         onClick={() => openShortcutBuilder()}
                         className={cn(
-                          'inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl text-[13px] font-semibold text-white transition hover:-translate-y-0.5 shadow-[0_9px_18px_-8px_rgba(240,111,44,.8)]',
+                          'inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl text-[13px] font-semibold text-white transition hover:-translate-y-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.14)]',
                           BRAND,
                         )}
                       >
@@ -658,7 +666,7 @@ export function StartMenu() {
                         onClick={() => go('/kestirmeler')}
                         className="inline-flex items-center gap-2 rounded-xl border border-black/[0.05] bg-white px-3 py-1.5 text-[13px] font-semibold text-foreground transition hover:-translate-y-0.5 hover:bg-black/[0.03] dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
                       >
-                        <FileClock className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                        <FileClock className="h-4 w-4 text-[color:var(--qc-accent-fill)] dark:text-[color:var(--qc-accent)]" />
                         Çalışma geçmişi
                       </button>
                       <div className="grid w-full gap-2 sm:grid-cols-2">
@@ -669,7 +677,7 @@ export function StartMenu() {
                                 <div className="flex items-center gap-1.5">
                                   <span className="truncate text-[13px] font-bold text-foreground">{shortcut.title || 'Kestirme'}</span>
                                   {isScheduledShortcut(shortcut) && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-bold text-orange-600 dark:text-orange-400" title={shortcut.scheduleLabel}>
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--qc-accent)_10%,transparent)] px-1.5 py-0.5 text-[10px] font-bold text-[color:var(--qc-accent-fill)] dark:text-[color:var(--qc-accent)]" title={shortcut.scheduleLabel}>
                                       <Clock3 className="h-3 w-3" /> <Repeat2 className="h-3 w-3" />
                                     </span>
                                   )}
@@ -741,7 +749,7 @@ export function StartMenu() {
                 <div className="flex items-center gap-2.5">
                   <span
                     className="grid place-items-center h-9 w-9 rounded-full text-white font-extrabold text-[14px]"
-                    style={{ background: 'linear-gradient(140deg,#7a5cf0,#f06f2c)' }}
+                    style={{ background: 'var(--qc-accent-glass)' }}
                   >
                     {initials}
                   </span>
@@ -766,7 +774,7 @@ export function StartMenu() {
                         className={cn(
                           'grid place-items-center h-8 w-8 rounded-lg transition',
                           !isDark
-                            ? 'bg-white text-orange-500 shadow-sm'
+                            ? 'bg-white text-[color:var(--qc-accent)] shadow-sm'
                             : 'text-muted-foreground hover:text-foreground',
                         )}
                         aria-label="Açık tema"
@@ -811,7 +819,7 @@ export function StartMenu() {
                       logout();
                     }}
                     className={cn(
-                      'grid place-items-center h-9 w-9 rounded-xl text-muted-foreground hover:text-orange-500 transition',
+                      'grid place-items-center h-9 w-9 rounded-xl text-muted-foreground hover:text-[color:var(--qc-accent)] transition',
                       TILE,
                     )}
                     aria-label="Çıkış Yap"

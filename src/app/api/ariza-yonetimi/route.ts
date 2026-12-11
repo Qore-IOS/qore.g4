@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '../../../lib/data/admin';
 import { matchesCompanyScope } from '@/lib/company-scope';
 
-// Firestore Timestamp to Date converter
+// Timestamp to Date converter
 function convertTimestamp(timestamp: any): string | null {
   if (!timestamp) return null;
   if (timestamp._seconds !== undefined) {
